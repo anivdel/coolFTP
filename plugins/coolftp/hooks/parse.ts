@@ -32,7 +32,7 @@ export function touchedOf(action: string, text: string, j: Record<string, unknow
   return { touched, more }
 }
 
-/** The live file's name for a project folder: the same rule as coolFTP's MCP server (liveFileName). */
+/** The live file's name for a project folder: the same rule as coolFTP's MCP server (liveName). */
 export const liveFileName = (cwd: string) =>
   cwd.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(-80) + '.json'
 

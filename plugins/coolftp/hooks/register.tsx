@@ -3,6 +3,7 @@ import type { EngineInterface, Register, Timer } from 'claude-code'
 
 import type { Op, OpStatus, Place, Touched } from '../types'
 import { clock, cliAction, doing, elapsed, liveFileName, mcpAction, outcome, placeOf, progressOf, resultJson, targetOf } from './parse'
+import { liveDir, lookForSnaps, registerSnaps } from './snaps'
 import { QUIET, ago, heroSvg, iconSvg, progressBar, progressSvg, progressWords, tallyAlt, tallyOf, tallySvg, took, words } from './scene'
 
 const PANE = 'coolftp'
@@ -90,9 +91,6 @@ function fileList($: EngineInterface, e: { surface: string }, op: Op, isOpen: bo
   )
 }
 
-/** Where the MCP server writes live files: COOLFTP_LIVE_DIR in .mcp.json, under the plugin's folder. */
-const liveDir = ($: EngineInterface) => `${$.plugin.root.replace(/[\\/]\.claude-plugin[\\/]?$/, '')}/.live`
-
 /** Reads how far a running step is. A missing or stale file leaves the step as it was. */
 async function follow($: EngineInterface, op: Op) {
   const text = await $.fs.read(`${liveDir($)}/${liveFileName(op.cwd!)}`).catch(() => undefined)
@@ -178,6 +176,8 @@ async function relabel($: EngineInterface, cwd: string, explicit: string | undef
 }
 
 export const register: Register = on => {
+  registerSnaps(on)
+
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'coolftp-panel',
@@ -190,6 +190,7 @@ export const register: Register = on => {
     }
     ticker ??= $.clock.every(1000, () => void tick($))
     openPane($).catch(() => undefined)
+    $.clock.every(1000, () => lookForSnaps($))
 
     return next(e)
   })

@@ -6,7 +6,7 @@
 /plugin install coolftp --marketplace anivdel/coolFTP
 ```
 
-Then say "set up coolFTP for this project" and "deploy this". Only files whose content changed go up, the git commit is recorded next to the deploy, the site is fetched afterward to prove it answers, and "undo that" puts the previous version back, no git needed. Works with any host that speaks SFTP or FTP: Hostinger, HostGator, Bluehost, GoDaddy, any cPanel box, your own VPS. Free for 1 site and MIT; [Pro](https://coolftp.com/#pro) ($49 once) unlocks unlimited sites. Website: [coolftp.com](https://coolftp.com).
+Then say "set up coolFTP for this project" and "deploy this". Only files whose content changed go up, the git commit is recorded next to the deploy, the site is fetched afterward to prove it answers, and "undo that" puts the previous version back, no git needed. Works with any host that speaks SFTP or FTP: Hostinger, HostGator, Bluehost, GoDaddy, any cPanel box, your own VPS. Free for 1 site; [Pro](https://coolftp.com/#pro) ($49 once) unlocks unlimited sites. Website: [coolftp.com](https://coolftp.com).
 
 The plugin, the `coolftp` CLI and the MCP server run on macOS, Linux and Windows with Node 18 or newer, and Cursor, Codex or any agent with a shell can drive them too. The Windows desktop app is an optional companion: with it open, you watch every agent call live and click to approve deletes, undos and rollbacks.
 
@@ -28,14 +28,6 @@ Every FTP client assumes a human is clicking. coolFTP assumes a human is watchin
 - **Live agent feed and approval dialog,** in the desktop app. Deletes, `--delete` deploys, rollbacks and undos wait for your click while the app is open. Deploys show as a progress card, and a Windows notification tells you how they ended.
 - **Safety by default.** Pinned SSH host keys, passwords encrypted with your Windows account, a first-deploy guard that refuses to delete files it never uploaded, changed files swapped into place rather than overwritten, sizes confirmed by the server, resumable deploys.
 
-```
-packages/core   shared TypeScript library: transports, sites, hash manifest, sync, deploy
-packages/cli    `coolftp` command line + `coolftp mcp` MCP server for agents
-packages/app    Electron desktop app (two-pane browser, transfer queue, live agent feed)
-site/           landing page for coolftp.com
-scripts/        build + end-to-end test
-```
-
 ## Install
 
 The CLI and the MCP server run anywhere Node 18 or newer does: Windows, macOS, Linux, a headless box, CI.
@@ -48,17 +40,6 @@ coolftp --version
 No install at all: `npx coolftp ...` runs the same thing.
 
 The desktop app is Windows for now: the installer, a portable `.exe` and the Claude Desktop extension (`.mcpb`) are on the [download page](https://coolftp.com/docs.html#files) with their SHA-256s.
-
-### Build from source
-
-```bash
-npm install
-npm run build
-npm run app          # opens the desktop app
-node packages/cli/dist/coolftp.js --help
-```
-
-To get a global `coolftp` command from this checkout instead of npm: `cd packages/cli && npm link`.
 
 ## Add a server
 
@@ -158,13 +139,40 @@ From a source checkout instead of npm, point at the built file:
 claude mcp add coolftp -- node "C:\path\to\cool FTP\packages\cli\dist\coolftp.js" mcp
 ```
 
-Tools exposed: `coolftp_add_site`, `coolftp_sites`, `coolftp_ignore`, `coolftp_license`, `coolftp_status`, `coolftp_init`, `coolftp_diff`, `coolftp_deploy`, `coolftp_undo`, `coolftp_verify`, `coolftp_rollback`, `coolftp_history`, `coolftp_ls`, `coolftp_stat`, `coolftp_read`, `coolftp_write`, `coolftp_upload`, `coolftp_download`, `coolftp_mkdir`, `coolftp_delete`, `coolftp_rename`. Results are summarised for an agent: counts and a folder breakdown instead of thousands of paths, a `live` verdict on every deploy, and the transfer log collapsed after 20 files. The server checks on every call whether the desktop app is running, so the app can be opened and closed during a session.
+Tools exposed: `coolftp_add_site`, `coolftp_sites`, `coolftp_ignore`, `coolftp_license`, `coolftp_status`, `coolftp_init`, `coolftp_diff`, `coolftp_deploy`, `coolftp_undo`, `coolftp_verify`, `coolftp_rollback`, `coolftp_history`, `coolftp_ls`, `coolftp_stat`, `coolftp_read`, `coolftp_write`, `coolftp_upload`, `coolftp_download`, `coolftp_mkdir`, `coolftp_delete`, `coolftp_rename`, and for the database `coolftp_db_connect`, `coolftp_db_tables`, `coolftp_db_query`, `coolftp_db_undo`, `coolftp_db_history`, `coolftp_db_backup`, and on Windows, for snaps, `coolftp_snap_get`, `coolftp_snap_list`, `coolftp_snap_update`, `coolftp_snap_done`. Results are summarised for an agent: counts and a folder breakdown instead of thousands of paths, a `live` verdict on every deploy, and the transfer log collapsed after 20 files. The server checks on every call whether the desktop app is running, so the app can be opened and closed during a session.
+
+## The owl: your site's database
+
+```bash
+coolftp db connect                          # finds the login in the site's own settings and connects
+coolftp db tables                           # or: coolftp db tables orders
+coolftp db query "SELECT * FROM orders" -n 20
+coolftp db changes on                       # allow changes; off until a person says so
+coolftp db query "UPDATE orders SET status = ? WHERE id = ?" -p paid 41
+coolftp db undo
+coolftp db backup -o before.sql
+```
+
+MySQL and MariaDB. The login comes from `wp-config.php`, `.env`, and the settings files of Joomla, Drupal, Magento, PrestaShop, OpenCart and hand-written PHP; it is stored encrypted on Windows and never shown, to you or to an agent. The way in is the site's SSH login where the host allows tunnels, a direct connection when it is encrypted and its certificate checks out, or, after you agree, a small helper file on the site with a random name that answers only coolFTP. `coolftp db remove` takes it off again.
+
+Reads run in a read-only transaction. Before a change runs, the rows (or the table) it touches are saved on your computer, and `undo` puts them back, unless something changed them since: then it lists the conflicts and stops. What cannot be undone says so and asks first. So do changes without a `WHERE`, ones that match every row or more than 500, and `DROP` and `TRUNCATE`. In the app, the Database button beside Files shows the same thing with an Undo on every change, and with the app open an agent's risky changes wait for your click there. Reading is free; changes are part of Pro. PostgreSQL and SQLite sites are recognized but not opened yet.
+
+## The magpie: show Claude your screen
+
+Windows, with the desktop app open. In the app, click Snaps, then Turn on snaps. From then on: Print Screen, drag a box, say what you want, Enter. Claude Code starts on it in the project you picked, and a small card tells you how far it is, asks when there is a choice, and says when it is fixed.
+
+- With the plugin, a snap starts Claude by itself. With the npm MCP server, Claude can keep `coolftp snaps wait --cwd <project>` running in the background, which ends when a snap comes; or just say "look at my snap".
+- Claude gets only the box you draw. Tick "Whole screen too" when it helps to see where it sits, or click without drawing a box to send the whole screen.
+- Snaps are off until you turn them on. The pictures stay on your computer, in `~/.coolftp/magpie`, until Claude opens one: then that picture is part of your chat with Claude, like any image you paste. While snaps are on, the plugin lets Claude use the four snap tools without asking each time.
+- If Windows keeps Print Screen for its Snipping Tool, the app shows the setting to change and uses Ctrl + Alt + M until then.
+- "Always ready" keeps coolFTP by the clock when you close the window, and starts it with Windows.
+- `coolftp snaps` lists them.
+
+Free sends snaps to one project, Pro to every project.
 
 ## Use it from the Claude Desktop app
 
-The same MCP server ships as a Claude Desktop extension. `npm run mcpb` packs it into `release/coolFTP-<version>.mcpb` (the download page carries the built one); open that file in Claude Desktop and hit Install. Claude gets the `coolftp_*` tools, and every call still routes through the desktop app while it is open, so deploys show up there and deletes, undos and rollbacks wait for your click. A chat has no working directory, so set **Default project folder** in the extension's settings or name the folder in the chat; a project's own `.coolftp.json` is found either way. The bundle is unsigned for now, which the install dialog points out.
-
-`server.json` describes the server for the [MCP Registry](https://github.com/modelcontextprotocol/registry) twice over: as the `coolftp` npm package (run with `npx coolftp mcp`) and as the `.mcpb` bundle. `npm run mcpb` keeps the versions and the bundle hash current. The release steps, npm publish included, are in [docs/PUBLISHING.md](docs/PUBLISHING.md).
+The same MCP server ships as a Claude Desktop extension. Download it from [coolftp.com](https://coolftp.com/#download); open that file in Claude Desktop and hit Install. Claude gets the `coolftp_*` tools, and every call still routes through the desktop app while it is open, so deploys show up there and deletes, undos and rollbacks wait for your click. A chat has no working directory, so set **Default project folder** in the extension's settings or name the folder in the chat; a project's own `.coolftp.json` is found either way. The bundle is unsigned for now, which the install dialog points out.
 
 ## Safety rails for agent-driven deploys
 
@@ -203,45 +211,8 @@ The manifest directory gets a `.htaccess` with `Require all denied`. On nginx, d
 
 `coolftp status`, a deploy in a terminal, and the MCP server ask npm (the Claude Code plugin asks GitHub) whether a newer version is out, at most once a day. The request carries nothing about you or your sites, a failure is ignored, and `COOLFTP_NO_UPDATE_CHECK=1` turns it off.
 
-## Tests
-
-```bash
-npm run e2e
-npm run test:features
-npm run test:config
-npm run test:license
-```
-
-`test:features` covers partial deploys, the review of private and unexpected files, edits made on the server, finding the connection and the web folder, the setup page and the terminal questions, the update notice, and an older desktop app in the middle. `test:config` covers the config folder. `e2e` is the full workflow:
-
-Starts a local FTP server (ftp-srv) and a local SFTP server (ssh2, in `scripts/lib/sftp-server.cjs`) in temp directories and drives the CLI through site setup, init, the first-deploy delete guard, deploy, manifest diff, delete sync, `--commit`, undo and redo from the server-side backup, backup pruning, rollback by previous commit and by deploy id, push (size confirmation, created-folder warning, manifest recording), pull, stat, rename, mkdir, remove, a 30-file deploy over four FTP connections, verification against a local web server (a passing deploy, a stale copy, an unreachable site with exit code 3, quiet mode), history, encrypted passwords, SSH host key pinning (a swapped server key is refused, then trusted), and the MCP server driven over stdio. 190 checks in total.
-
-## Try it without a real host
-
-```bash
-npm run dev:ftp     # ftp://demo:secret@127.0.0.1:2121, remote root /public_html
-npm run dev:sftp    # sftp://demo:secret@127.0.0.1:2222, remote root /public_html
-```
-
-Both seed a temp folder with a few files. Add a site pointing at one, connect in the app, and deploy any folder at it.
-
 ## Free and Pro
 
-All of the code is MIT. coolFTP Free has every feature for one site. **coolFTP Pro** is a one-time $49 payment for unlimited sites, with updates for life and priority support, sold at [coolftp.com](https://coolftp.com/#pro).
+The code is here to read, use and change under the [Elastic License 2.0](LICENSE). Two things it does not allow: removing or getting around the Pro limits, and selling coolFTP as a hosted service. Copies of 0.3.1 and earlier stay MIT.
 
-Keys are `CFP1.<payload>.<signature>`, Ed25519-signed, verified offline against the public key in `packages/core/src/license-pubkey.ts`. A genuine key unlocks Pro in every build. Keys are issued with `updatesUntil` 9999-12-31 so they also work in older builds, which still check that date.
-
-- `node scripts/license/keygen.cjs` creates the signing key pair once. The private half lives in `scripts/license/private/` (git-ignored). Back it up; losing it invalidates every key ever issued.
-- `node scripts/license/issue.cjs --email x@y.z` issues a key by hand.
-- `npm run test:license` exercises activation, tampering, expiry, and removal through the CLI.
-- `coolftp license`, `coolftp license activate <key>`, `coolftp license remove`, or the Pro button in the app.
-
-Purchases run through Stripe Checkout. `site/api/stripe-webhook.php` receives `checkout.session.completed`, signs a key with the libsodium copy of the private key, stores a record outside the web root, and emails the key from `licenses@coolftp.com`. `site/api/resend.php` re-sends a key for an email address, rate limited. Real values go in `site/api/config.php`, which is git-ignored; `config.example.php` shows the shape.
-
-## Package the app
-
-```bash
-npm run dist
-```
-
-Uses electron-builder with `packages/app/electron-builder.yml`. Output lands in `release/`. Builds are unsigned.
+coolFTP Free has every deploy feature for one site, reads its database, and sends snaps to one project. **coolFTP Pro** is a one-time $49 payment for unlimited sites, database changes with an undo, and snaps in every project (Windows), with updates for life and priority support, sold at [coolftp.com](https://coolftp.com/upgrade.html). A key bought for OwlSQL opens database changes here too, and one bought for magpieSnap opens snaps in every project.

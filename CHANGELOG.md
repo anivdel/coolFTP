@@ -1,5 +1,14 @@
 # Changelog
 
+## coolFTP 0.4.0, Claude Code plugin 0.6.0 (2026-12-23)
+
+- **The owl: your site's database, built in.** Ask "how many orders came in this week?" and Claude looks. The owl finds the MySQL or MariaDB login by itself, in the site's own settings or by following its code, and Claude never sees the password. Changes are off until you switch them on; risky ones ask first, and what can be saved gets an undo. In the app it is the Database button, in a terminal `coolftp db`, in Claude Code `/coolftp:database`.
+- **The magpie: show Claude your screen, built in.** In the Windows app, turn on Snaps, press Print Screen, box the problem and say what you want. Claude starts on it by itself and a small card tells you when it is fixed. Claude gets only the box you drew.
+- **Free and Pro.** Free: one site, looking at its database, snaps to one project. Pro, $49 once: every site, database changes with an undo, snaps in every project. Keys bought for OwlSQL and magpieSnap work here too.
+- **License.** From this version on, coolFTP is under the Elastic License 2.0 in place of MIT. Copies of 0.3.1 and earlier stay MIT.
+- The upgrade window has a "Not now" button and keeps the key box out of the way until you have a key.
+- **Fixed:** the Sites window said passwords are stored in plain text. On Windows they are encrypted for your account.
+
 ## coolFTP 0.3.1, Claude Code plugin 0.5.1 (2026-12-22)
 
 - Fixed: images were reported as "an old copy" on hosts that recompress them on the way out, such as Hostinger's CDN. They now read "live, repacked by your host". Real old copies are still reported.
