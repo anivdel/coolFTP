@@ -13,18 +13,20 @@ If the `coolftp_*` tools are not available, the same commands exist as a CLI: `c
 
 1. `coolftp_status`. If it reports a linked site, go to Deploying.
 2. `coolftp_sites` lists the saved servers.
-   - **None saved:** the user has to add their server once, and passwords never go through this chat. Tell them the two ways and stop until they say it is done:
-     - open the coolFTP desktop app (Windows, coolftp.com) and click **Sites**, or
-     - in their own terminal: `npx coolftp site add <name> --host <host> --user <user> --protocol ftps --password '<password>' --root /public_html --url https://their-domain.com` (for SFTP with an SSH key, `--protocol sftp` and no password), then `npx coolftp site test <name>`.
+   - **None saved, or the user names a new one:** call `coolftp_add_site` with what you already know (`url`, `hosting`, a `name` such as the domain). It opens a form on the user's own computer; they type the login there, and coolFTP tests it and finds the web folder. Tell them in one or two sentences that the form is open, give them the link it returned, and say the password goes in the form, not here. If the result is "waiting for the user", end your turn; when they say they are done, call `coolftp_add_site` again with no arguments to get the saved site.
+     - No browser on that machine (a remote shell): they run `npx coolftp site add` in their own terminal instead. It asks the same questions and hides the password.
+     - "not started" means Free's one site is taken. Relay the options it lists; do not remove a site to make room.
    - **One or more saved:** ask which one this project goes to unless it is obvious.
-3. `coolftp_init` with that `site`. Set `localDir` when the deployable output is a build folder such as `dist` or `build`, and `build` when it needs a build step (`npm run build`). If the site's login lands above the web root (shared hosts often show `public_html` at the top), set `remoteRoot: "/public_html"` and `url` to the public address so the live checks fetch the real pages. If you are unsure where the web root is, `coolftp_ls` the top of the server and look.
-
-If a call says the app is not running and mentions a sandboxed copy of the config, ask the user to open the coolFTP app: sites saved in the app are only visible through it.
+3. `coolftp_init` with that `site`. Set `localDir` when the deployable output is a build folder such as `dist` or `build`, and `build` when it needs a build step (`npm run build`). A site added with `coolftp_add_site` already points at its web folder and knows its address. Set `remoteRoot` and `url` only when this project goes somewhere else on that server (a subfolder, another domain); if you are unsure where, `coolftp_ls` and look.
 
 ## Deploying
 
-1. **Preview:** `coolftp_diff`. Summarise the plan in one line (new, changed, stale, size). If it is unexpectedly large, would send files that look private (keys, `.env` variants, backups, database dumps), or this is the first deploy to a server that already has a site on it, stop and ask.
-2. **Deploy:** `coolftp_deploy` with a one-line `message` describing the change. Set `commit: true` only when the user asked to commit. Never set `delete` unless the user explicitly asked for files removed locally to be removed from the server too.
+1. **Preview:** `coolftp_diff`. Summarise the plan in one line (new, changed, stale, size). Tell the user about each entry in `warnings`:
+   - `private` or `gitignored` with `needsYes`: the deploy will not run until this is settled. Name the files and offer to ignore them for good (`coolftp_ignore` with the patterns in `ignoreWith`), which is nearly always right, or to deploy without them this once (`only`). `confirm: true` sends them, and needs the user's own yes after seeing the names; never set it on your own.
+   - `server`: someone changed those files on the server since the last deploy. Say which. If the user may want those edits, `coolftp_read` or `coolftp_download` the server's version first.
+   - `large`: say the size before you send it.
+   If this is the first deploy to a server that already has a site on it, stop and ask.
+2. **Deploy:** `coolftp_deploy` with a one-line `message` describing the change. To put only some files live, pass them in `only` (files, folders or patterns such as `*.css`); the rest stays pending, and undo and live checks work the same. Set `commit: true` only when the user asked to commit. Never set `delete` unless the user explicitly asked for files removed locally to be removed from the server too.
 3. **Report the verdict, exactly:**
    - `live`: done. Give the counts and the URL.
    - live checks failed: the files landed but the site did not answer as expected. Say "uploaded, but not verified live", with the URL and the status it answered. Never call it live.
@@ -46,11 +48,12 @@ While the coolFTP desktop app is open, deletes, `delete` deploys, rollbacks and 
 
 ## Single files
 
-`coolftp_upload` sends one file; `coolftp_read`, `coolftp_write`, `coolftp_ls`, `coolftp_mkdir`, `coolftp_rename`, `coolftp_delete` work on the server. Relative remote paths resolve against the project's remote directory, the same place deploys go, so never add `public_html/` yourself; only paths starting with `/` are absolute. An upload that had to create a new top-level folder warns, which almost always means a doubled prefix. Prefer a deploy over many single uploads.
+`coolftp_upload` sends one file; `coolftp_read`, `coolftp_write`, `coolftp_ls`, `coolftp_mkdir`, `coolftp_rename`, `coolftp_delete` work on the server. Relative remote paths resolve against the project's remote directory, the same place deploys go, so never add `public_html/` yourself; only paths starting with `/` are absolute. An upload that had to create a new top-level folder warns, which almost always means a doubled prefix. To put a project's own files live use `coolftp_deploy` with `only` instead: it can be undone and is checked live, and `coolftp_upload` is neither.
 
 ## Notes
 
-- Files matching `.coolftpignore`, `.git`, `node_modules`, `.env*`, `*.log` are never uploaded. Suggest a `.coolftpignore` (gitignore syntax) for anything else that must stay private.
+- Files matching `.coolftpignore`, `.git`, `node_modules`, `.env*`, `*.log` are never uploaded. `coolftp_ignore` adds patterns to it. A pattern listed under `"allow"` in `.coolftp.json` never raises a warning; use it when the user says such files belong on the site.
 - The build in `.coolftp.json` runs before each deploy; set `skipBuild` only if the user asks.
-- An auth error means the saved credentials are wrong. Do not guess; ask the user to fix the site in the app or with `coolftp site add` again.
+- An auth error means the saved login is wrong or was changed at the host. Do not guess: `coolftp_add_site` with that site's `name` opens the form with everything filled in except the password.
+- When a result says a newer version is out, pass that on to the user once, at the end, with the steps it gives. Do not update anything yourself.
 - "Could not open connection" warnings mean the host allows fewer parallel connections; the deploy carried on.

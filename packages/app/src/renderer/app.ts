@@ -12,7 +12,7 @@ interface ProgressInfo { op: string; site: string; files: number; totalFiles: nu
 /** What one operation (an agent call, or a user action) did, gathered from its events. */
 interface OpDetail { files: Array<{ remote: string; size: number; direction: string }>; created: string[]; topLevel: string[]; warnings: string[]; verify?: VerifyResult; record?: DeployRecord }
 interface Transfer { id: string; direction: "upload" | "download"; local: string; remote: string; size: number; transferred: number; status: string; error?: string }
-interface Plan { add: string[]; change: string[]; delete: string[]; unchanged: number; bytes: number; basis: string }
+interface Plan { add: string[]; change: string[]; delete: string[]; unchanged: number; bytes: number; basis: string; warnings?: Array<{ kind: string; stop: boolean; message: string; files: string[] }> }
 interface DeployRecord {
   id: string; at: string; site: string; agent?: string; message?: string; git?: { commit: string; short: string; branch: string; subject: string; dirty: boolean };
   rollbackOf?: string; undoOf?: string; added: number; changed: number; deleted: number; bytes: number; durationMs: number; project?: string; remoteRoot?: string; files?: string[];
@@ -1001,9 +1001,10 @@ function renderPlan() {
   const group = (title: string, items: string[], cls: string) =>
     items.length ? `<div class="group">${title} (${items.length})</div>` + items.map((f) => `<div class="p ${cls}">${cls === "add" ? "+" : cls === "change" ? "~" : "−"} ${esc(f)}</div>`).join("") : "";
   const total = p.add.length + p.change.length;
+  const notes = (p.warnings ?? []).map((w) => `<div class="note">${w.stop ? "✋" : "⚠"} ${esc(w.message)}</div>` + (w.kind === "large" ? "" : w.files.slice(0, 8).map((f) => `<div class="p change">${esc(f)}</div>`).join("") + (w.files.length > 8 ? `<div class="p">… and ${w.files.length - 8} more</div>` : ""))).join("");
   $("planBox").innerHTML =
     total || p.delete.length
-      ? group("New", p.add, "add") + group("Changed", p.change, "change") + group(del ? "Will delete" : "Stale on server (kept)", p.delete, del ? "delete" : "delete kept")
+      ? notes + group("New", p.add, "add") + group("Changed", p.change, "change") + group(del ? "Will delete" : "Stale on server (kept)", p.delete, del ? "delete" : "delete kept")
       : `<div class="empty">Remote is up to date. Nothing to upload.</div>`;
   $("planSummary").textContent = `${state.planCtx!.site}:${state.planCtx!.remoteRoot} · ${p.add.length} new, ${p.change.length} changed, ${p.delete.length} stale, ${p.unchanged} unchanged · ${fmtBytes(p.bytes)} · basis: ${p.basis}`;
   $<HTMLButtonElement>("planDeployBtn").disabled = !(total || (del && p.delete.length));
@@ -1011,8 +1012,11 @@ function renderPlan() {
 
 async function runDeploy() {
   const { cwd, site } = deployArgs();
+  const held = (state.plan?.warnings ?? []).filter((w) => w.stop);
+  if (held.length && !(await confirmDialog(`${held.map((w) => w.message).join(" ")} Send anyway?`))) return;
   const options = {
     site,
+    confirm: held.length > 0 || undefined,
     message: $<HTMLInputElement>("deployMessage").value.trim() || undefined,
     delete: $<HTMLInputElement>("deployDelete").checked,
     force: $<HTMLInputElement>("deployForce").checked,

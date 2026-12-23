@@ -57,7 +57,11 @@ export class SftpTransport implements Transport {
       cfg.privateKey = fs.readFileSync(keyPath);
       if (s.passphrase) cfg.passphrase = s.passphrase;
     }
-    if (s.password) cfg.password = s.password;
+    if (s.password) {
+      cfg.password = s.password;
+      // Some hosts only ask for the password as a prompt.
+      cfg.tryKeyboard = true;
+    }
     const agent =
       process.env.SSH_AUTH_SOCK || (process.platform === "win32" ? "\\\\.\\pipe\\openssh-ssh-agent" : undefined);
     if (agent) cfg.agent = agent;
@@ -74,6 +78,7 @@ export class SftpTransport implements Transport {
       const client = new Client();
       const cfg = this.buildConfig();
       client
+        .on("keyboard-interactive", (_name, _text, _lang, prompts, finish) => finish(prompts.map((p) => (p.echo ? "" : (this.site.password ?? "")))))
         .on("ready", () => {
           client.sftp((err, sftp) => {
             if (err) {
@@ -86,6 +91,9 @@ export class SftpTransport implements Transport {
           });
         })
         .on("error", (err) => {
+          // No ssh agent running is not the answer: ssh2 goes on with the other ways to log in and
+          // reports it when all of them failed.
+          if (!this.sftp && (err as { level?: string }).level === "agent") return;
           if (!this.sftp) reject(this.hostKeyError ? new Error(this.hostKeyError) : err);
           else {
             this.sftp = null;

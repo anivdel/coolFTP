@@ -19,10 +19,12 @@ if (!fs.existsSync(server)) throw new Error("packages/cli/dist/coolftp.js is mis
 const tools = [
   ["coolftp_status", "Which site the current project deploys to, whether the coolFTP desktop app is running, and live connections."],
   ["coolftp_sites", "List the saved sites."],
+  ["coolftp_add_site", "Add a server or change a saved login, on a form in your own browser. The password never goes through the chat."],
+  ["coolftp_ignore", "Never deploy the given files or patterns from this project."],
   ["coolftp_license", "Show the Pro license status, or activate a Pro key."],
   ["coolftp_init", "Link a project folder to a site by writing its .coolftp.json."],
-  ["coolftp_diff", "Preview a deploy: which files would be added, changed, or are stale on the server. Uploads nothing."],
-  ["coolftp_deploy", "Upload the project's changed files, keep the previous versions on the server for undo, then check that the site is live."],
+  ["coolftp_diff", "Preview a deploy: which files would be added, changed, or are stale on the server, and which look like they should not go up. Uploads nothing."],
+  ["coolftp_deploy", "Upload the project's changed files, or only the ones you name, keep the previous versions on the server for undo, then check that the site is live."],
   ["coolftp_verify", "Fetch the site's public URL and the last deploy's files and report what answered, including stale caches."],
   ["coolftp_history", "Recent deploys with their git commit, who deployed, whether the live checks passed, and whether each can be undone."],
   ["coolftp_undo", "Put back the previous versions the last deploy overwrote and remove the files it added. No git needed."],
@@ -45,7 +47,7 @@ const manifest = {
   version: pkg.version,
   description: "Deploy a website to its SFTP or FTP server: only changed files go up, undo without git, live checks, approvals in the coolFTP desktop app.",
   long_description:
-    "coolFTP gives Claude the tools to put a site on its server the way a careful developer would. A deploy uploads only the files whose content changed, keeps the previous versions on the server so it can be undone, records the git commit that went live, and checks that the site actually answers afterwards. Deletes, undos and rollbacks wait for your click in the coolFTP desktop app, and everything shows up there live. Install the desktop app from coolftp.com, add your site in it, and Claude can deploy from any folder that carries a .coolftp.json.",
+    "coolFTP gives Claude the tools to put a site on its server the way a careful developer would. A deploy uploads only the files whose content changed, keeps the previous versions on the server so it can be undone, records the git commit that went live, and checks that the site actually answers afterwards. Ask Claude to add your site: a form opens in your browser, so your password never goes through the chat. The coolFTP desktop app from coolftp.com is optional: while it is open, deploys show up there live, and deletes, undos and rollbacks wait for your click.",
   author: { name: "Justin Ledvina", url: "https://coolftp.com" },
   homepage: "https://coolftp.com",
   documentation: "https://github.com/anivdel/coolFTP#readme",

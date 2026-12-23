@@ -1,4 +1,4 @@
-import type { DiffPlan } from "@coolftp/core";
+import type { DiffPlan, PlanWarning } from "@coolftp/core";
 
 /** Show the first `max` entries and say how many follow. */
 export function capList<T>(items: T[], max = 20): Array<T | string> {
@@ -44,6 +44,10 @@ export interface CompactPlan {
   add: Array<string>;
   change: Array<string>;
   delete: Array<string>;
+  /** Tell the person about these before deploying; `needsYes` ones hold the deploy. */
+  warnings?: Array<{ kind: PlanWarning["kind"]; needsYes: boolean; message: string; files: string[]; ignoreWith?: string[] }>;
+  /** Files that also differ but were not chosen for this deploy. */
+  leftAlone?: { add: number; change: number; delete: number };
   folders?: { add?: Record<string, number>; change?: Record<string, number>; delete?: Record<string, number> };
 }
 
@@ -57,6 +61,10 @@ export function compactPlan(plan: DiffPlan, max = 20): CompactPlan {
     change: capList(plan.change, max),
     delete: capList(plan.delete, max),
   };
+  if (plan.warnings?.length) {
+    out.warnings = plan.warnings.map((w) => ({ kind: w.kind, needsYes: w.stop, message: w.message, files: capList(w.files, 10), ...(w.suggest.length ? { ignoreWith: w.suggest } : {}) }));
+  }
+  if (plan.others) out.leftAlone = plan.others;
   for (const key of ["add", "change", "delete"] as const) {
     if (plan[key].length > max) {
       out.folders ??= {};

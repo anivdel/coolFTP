@@ -963,8 +963,8 @@ var require_command = __commonJS({
   "node_modules/commander/lib/command.js"(exports2) {
     var EventEmitter = require("node:events").EventEmitter;
     var childProcess = require("node:child_process");
-    var path12 = require("node:path");
-    var fs10 = require("node:fs");
+    var path16 = require("node:path");
+    var fs12 = require("node:fs");
     var process3 = require("node:process");
     var { Argument: Argument2, humanReadableArgName } = require_argument();
     var { CommanderError: CommanderError2 } = require_error();
@@ -1896,11 +1896,11 @@ Expecting one of '${allowedValues.join("', '")}'`);
         let launchWithNode = false;
         const sourceExt = [".js", ".ts", ".tsx", ".mjs", ".cjs"];
         function findFile(baseDir, baseName) {
-          const localBin = path12.resolve(baseDir, baseName);
-          if (fs10.existsSync(localBin)) return localBin;
-          if (sourceExt.includes(path12.extname(baseName))) return void 0;
+          const localBin = path16.resolve(baseDir, baseName);
+          if (fs12.existsSync(localBin)) return localBin;
+          if (sourceExt.includes(path16.extname(baseName))) return void 0;
           const foundExt = sourceExt.find(
-            (ext) => fs10.existsSync(`${localBin}${ext}`)
+            (ext) => fs12.existsSync(`${localBin}${ext}`)
           );
           if (foundExt) return `${localBin}${foundExt}`;
           return void 0;
@@ -1912,21 +1912,21 @@ Expecting one of '${allowedValues.join("', '")}'`);
         if (this._scriptPath) {
           let resolvedScriptPath;
           try {
-            resolvedScriptPath = fs10.realpathSync(this._scriptPath);
+            resolvedScriptPath = fs12.realpathSync(this._scriptPath);
           } catch (err) {
             resolvedScriptPath = this._scriptPath;
           }
-          executableDir = path12.resolve(
-            path12.dirname(resolvedScriptPath),
+          executableDir = path16.resolve(
+            path16.dirname(resolvedScriptPath),
             executableDir
           );
         }
         if (executableDir) {
           let localFile = findFile(executableDir, executableFile);
           if (!localFile && !subcommand._executableFile && this._scriptPath) {
-            const legacyName = path12.basename(
+            const legacyName = path16.basename(
               this._scriptPath,
-              path12.extname(this._scriptPath)
+              path16.extname(this._scriptPath)
             );
             if (legacyName !== this._name) {
               localFile = findFile(
@@ -1937,7 +1937,7 @@ Expecting one of '${allowedValues.join("', '")}'`);
           }
           executableFile = localFile || executableFile;
         }
-        launchWithNode = sourceExt.includes(path12.extname(executableFile));
+        launchWithNode = sourceExt.includes(path16.extname(executableFile));
         let proc;
         if (process3.platform !== "win32") {
           if (launchWithNode) {
@@ -2777,7 +2777,7 @@ Expecting one of '${allowedValues.join("', '")}'`);
        * @return {Command}
        */
       nameFromFilename(filename) {
-        this._name = path12.basename(filename, path12.extname(filename));
+        this._name = path16.basename(filename, path16.extname(filename));
         return this;
       }
       /**
@@ -2791,9 +2791,9 @@ Expecting one of '${allowedValues.join("', '")}'`);
        * @param {string} [path]
        * @return {(string|null|Command)}
        */
-      executableDir(path13) {
-        if (path13 === void 0) return this._executableDir;
-        this._executableDir = path13;
+      executableDir(path17) {
+        if (path17 === void 0) return this._executableDir;
+        this._executableDir = path17;
         return this;
       }
       /**
@@ -3253,17 +3253,17 @@ var require_ignore = __commonJS({
     var throwError = (message, Ctor) => {
       throw new Ctor(message);
     };
-    var checkPath = (path12, originalPath, doThrow) => {
-      if (!isString(path12)) {
+    var checkPath = (path16, originalPath, doThrow) => {
+      if (!isString(path16)) {
         return doThrow(
           `path must be a string, but got \`${originalPath}\``,
           TypeError
         );
       }
-      if (!path12) {
+      if (!path16) {
         return doThrow(`path must not be empty`, TypeError);
       }
-      if (checkPath.isNotRelative(path12)) {
+      if (checkPath.isNotRelative(path16)) {
         const r = "`path.relative()`d";
         return doThrow(
           `path should be a ${r} string, but got "${originalPath}"`,
@@ -3272,7 +3272,7 @@ var require_ignore = __commonJS({
       }
       return true;
     };
-    var isNotRelative = (path12) => REGEX_TEST_INVALID_PATH.test(path12);
+    var isNotRelative = (path16) => REGEX_TEST_INVALID_PATH.test(path16);
     checkPath.isNotRelative = isNotRelative;
     checkPath.convert = (p) => p;
     var Ignore = class {
@@ -3331,7 +3331,7 @@ var require_ignore = __commonJS({
       //   setting `checkUnignored` to `false` could reduce additional
       //   path matching.
       // @returns {TestResult} true if a file is ignored
-      _testOne(path12, checkUnignored) {
+      _testOne(path16, checkUnignored) {
         let ignored = false;
         let unignored = false;
         this._rules.forEach((rule) => {
@@ -3339,7 +3339,7 @@ var require_ignore = __commonJS({
           if (unignored === negative && ignored !== unignored || negative && !ignored && !unignored && !checkUnignored) {
             return;
           }
-          const matched = rule.regex.test(path12);
+          const matched = rule.regex.test(path16);
           if (matched) {
             ignored = !negative;
             unignored = negative;
@@ -3352,24 +3352,24 @@ var require_ignore = __commonJS({
       }
       // @returns {TestResult}
       _test(originalPath, cache, checkUnignored, slices) {
-        const path12 = originalPath && checkPath.convert(originalPath);
+        const path16 = originalPath && checkPath.convert(originalPath);
         checkPath(
-          path12,
+          path16,
           originalPath,
           this._allowRelativePaths ? RETURN_FALSE : throwError
         );
-        return this._t(path12, cache, checkUnignored, slices);
+        return this._t(path16, cache, checkUnignored, slices);
       }
-      _t(path12, cache, checkUnignored, slices) {
-        if (path12 in cache) {
-          return cache[path12];
+      _t(path16, cache, checkUnignored, slices) {
+        if (path16 in cache) {
+          return cache[path16];
         }
         if (!slices) {
-          slices = path12.split(SLASH);
+          slices = path16.split(SLASH);
         }
         slices.pop();
         if (!slices.length) {
-          return cache[path12] = this._testOne(path12, checkUnignored);
+          return cache[path16] = this._testOne(path16, checkUnignored);
         }
         const parent = this._t(
           slices.join(SLASH) + SLASH,
@@ -3377,24 +3377,24 @@ var require_ignore = __commonJS({
           checkUnignored,
           slices
         );
-        return cache[path12] = parent.ignored ? parent : this._testOne(path12, checkUnignored);
+        return cache[path16] = parent.ignored ? parent : this._testOne(path16, checkUnignored);
       }
-      ignores(path12) {
-        return this._test(path12, this._ignoreCache, false).ignored;
+      ignores(path16) {
+        return this._test(path16, this._ignoreCache, false).ignored;
       }
       createFilter() {
-        return (path12) => !this.ignores(path12);
+        return (path16) => !this.ignores(path16);
       }
       filter(paths) {
         return makeArray(paths).filter(this.createFilter());
       }
       // @returns {TestResult}
-      test(path12) {
-        return this._test(path12, this._testCache, true);
+      test(path16) {
+        return this._test(path16, this._testCache, true);
       }
     };
     var factory = (options) => new Ignore(options);
-    var isPathValid = (path12) => checkPath(path12 && checkPath.convert(path12), path12, RETURN_FALSE);
+    var isPathValid = (path16) => checkPath(path16 && checkPath.convert(path16), path16, RETURN_FALSE);
     factory.isPathValid = isPathValid;
     factory.default = factory;
     module2.exports = factory;
@@ -3405,7 +3405,7 @@ var require_ignore = __commonJS({
       const makePosix = (str) => /^\\\\\?\\/.test(str) || /["<>|\u0000-\u001F]+/u.test(str) ? str : str.replace(/\\/g, "/");
       checkPath.convert = makePosix;
       const REGIX_IS_WINDOWS_PATH_ABSOLUTE = /^[a-z]:\//i;
-      checkPath.isNotRelative = (path12) => REGIX_IS_WINDOWS_PATH_ABSOLUTE.test(path12) || isNotRelative(path12);
+      checkPath.isNotRelative = (path16) => REGIX_IS_WINDOWS_PATH_ABSOLUTE.test(path16) || isNotRelative(path16);
     }
   }
 });
@@ -6170,22 +6170,22 @@ var require_nacl_fast = __commonJS({
         randombytes = fn;
       };
       (function() {
-        var crypto5 = typeof self !== "undefined" ? self.crypto || self.msCrypto : null;
-        if (crypto5 && crypto5.getRandomValues) {
+        var crypto6 = typeof self !== "undefined" ? self.crypto || self.msCrypto : null;
+        if (crypto6 && crypto6.getRandomValues) {
           var QUOTA = 65536;
           nacl.setPRNG(function(x, n) {
             var i, v = new Uint8Array(n);
             for (i = 0; i < n; i += QUOTA) {
-              crypto5.getRandomValues(v.subarray(i, i + Math.min(n - i, QUOTA)));
+              crypto6.getRandomValues(v.subarray(i, i + Math.min(n - i, QUOTA)));
             }
             for (i = 0; i < n; i++) x[i] = v[i];
             cleanup(v);
           });
         } else if (typeof require !== "undefined") {
-          crypto5 = require("crypto");
-          if (crypto5 && crypto5.randomBytes) {
+          crypto6 = require("crypto");
+          if (crypto6 && crypto6.randomBytes) {
             nacl.setPRNG(function(x, n) {
-              var i, v = crypto5.randomBytes(n);
+              var i, v = crypto6.randomBytes(n);
               for (i = 0; i < n; i++) x[i] = v[i];
               cleanup(v);
             });
@@ -7453,7 +7453,7 @@ var require_bcrypt_pbkdf = __commonJS({
 var require_constants = __commonJS({
   "node_modules/ssh2/lib/protocol/constants.js"(exports2, module2) {
     "use strict";
-    var crypto5 = require("crypto");
+    var crypto6 = require("crypto");
     var cpuInfo;
     try {
       cpuInfo = require("cpu-features")();
@@ -7461,21 +7461,21 @@ var require_constants = __commonJS({
     }
     var { bindingAvailable, CIPHER_INFO, MAC_INFO } = require_crypto();
     var eddsaSupported = (() => {
-      if (typeof crypto5.sign === "function" && typeof crypto5.verify === "function") {
+      if (typeof crypto6.sign === "function" && typeof crypto6.verify === "function") {
         const key = "-----BEGIN PRIVATE KEY-----\r\nMC4CAQAwBQYDK2VwBCIEIHKj+sVa9WcD/q2DJUJaf43Kptc8xYuUQA4bOFj9vC8T\r\n-----END PRIVATE KEY-----";
         const data = Buffer.from("a");
         let sig;
         let verified;
         try {
-          sig = crypto5.sign(null, data, key);
-          verified = crypto5.verify(null, data, key, sig);
+          sig = crypto6.sign(null, data, key);
+          verified = crypto6.verify(null, data, key, sig);
         } catch {
         }
         return Buffer.isBuffer(sig) && sig.length === 64 && verified === true;
       }
       return false;
     })();
-    var curve25519Supported = typeof crypto5.diffieHellman === "function" && typeof crypto5.generateKeyPairSync === "function" && typeof crypto5.createPublicKey === "function";
+    var curve25519Supported = typeof crypto6.diffieHellman === "function" && typeof crypto6.generateKeyPairSync === "function" && typeof crypto6.createPublicKey === "function";
     var DEFAULT_KEX = [
       // https://tools.ietf.org/html/rfc5656#section-10.1
       "ecdh-sha2-nistp256",
@@ -7518,7 +7518,7 @@ var require_constants = __commonJS({
       "ssh-dss"
     ]);
     var canUseCipher = (() => {
-      const ciphers = crypto5.getCiphers();
+      const ciphers = crypto6.getCiphers();
       return (name) => ciphers.includes(CIPHER_INFO[name].sslName);
     })();
     var DEFAULT_CIPHER = [
@@ -7556,7 +7556,7 @@ var require_constants = __commonJS({
       "arcfour"
     ].filter(canUseCipher));
     var canUseMAC = (() => {
-      const hashes = crypto5.getHashes();
+      const hashes = crypto6.getHashes();
       return (name) => hashes.includes(MAC_INFO[name].sslName);
     })();
     var DEFAULT_MAC = [
@@ -11159,7 +11159,7 @@ var require_agent = __commonJS({
     var { Duplex } = require("stream");
     var { resolve } = require("path");
     var { readFile } = require("fs");
-    var { execFile, spawn: spawn2 } = require("child_process");
+    var { execFile, spawn: spawn3 } = require("child_process");
     var { isParsedKey, parseKey } = require_keyParser();
     var {
       makeBufferParser,
@@ -11336,7 +11336,7 @@ var require_agent = __commonJS({
             return cb(new Error("Unexpected multiple agent requests"));
           this.buffer = null;
           let error2;
-          const proc = this.proc = spawn2(EXEPATH, [data.length]);
+          const proc = this.proc = spawn3(EXEPATH, [data.length]);
           proc.stdout.on("data", (data2) => {
             this.push(data2);
           });
@@ -11459,11 +11459,11 @@ var require_agent = __commonJS({
       };
     })();
     var WINDOWS_PIPE_REGEX = /^[/\\][/\\]\.[/\\]pipe[/\\].+/;
-    function createAgent(path12) {
-      if (process.platform === "win32" && !WINDOWS_PIPE_REGEX.test(path12)) {
-        return path12 === "pageant" ? new PageantAgent() : new CygwinAgent(path12);
+    function createAgent(path16) {
+      if (process.platform === "win32" && !WINDOWS_PIPE_REGEX.test(path16)) {
+        return path16 === "pageant" ? new PageantAgent() : new CygwinAgent(path16);
       }
-      return new OpenSSHAgent(path12);
+      return new OpenSSHAgent(path16);
     }
     var AgentProtocol = (() => {
       const SSH_AGENTC_REQUEST_IDENTITIES = 11;
@@ -16438,8 +16438,8 @@ var require_SFTP = __commonJS({
   "node_modules/ssh2/lib/protocol/SFTP.js"(exports2, module2) {
     "use strict";
     var EventEmitter = require("events");
-    var fs10 = require("fs");
-    var { constants } = fs10;
+    var fs12 = require("fs");
+    var { constants } = fs12;
     var {
       Readable: ReadableStream,
       Writable: WritableStream
@@ -16707,17 +16707,17 @@ var require_SFTP = __commonJS({
       // ===========================================================================
       // Client-specific ===========================================================
       // ===========================================================================
-      createReadStream(path12, options) {
+      createReadStream(path16, options) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        return new ReadStream(this, path12, options);
+        return new ReadStream(this, path16, options);
       }
-      createWriteStream(path12, options) {
+      createWriteStream(path16, options) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        return new WriteStream(this, path12, options);
+        return new WriteStream(this, path16, options);
       }
-      open(path12, flags_, attrs, cb) {
+      open(path16, flags_, attrs, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         if (typeof attrs === "function") {
@@ -16736,7 +16736,7 @@ var require_SFTP = __commonJS({
           attrsFlags = attrs.flags;
           attrsLen = attrs.nb;
         }
-        const pathLen = Buffer.byteLength(path12);
+        const pathLen = Buffer.byteLength(path16);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen + 4 + 4 + attrsLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -16744,7 +16744,7 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path12, p += 4, pathLen);
+        buf.utf8Write(path16, p += 4, pathLen);
         writeUInt32BE(buf, flags, p += pathLen);
         writeUInt32BE(buf, attrsFlags, p += 4);
         if (attrsLen) {
@@ -16868,14 +16868,14 @@ var require_SFTP = __commonJS({
       fastGet(remotePath, localPath2, opts, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        fastXfer(this, fs10, remotePath, localPath2, opts, cb);
+        fastXfer(this, fs12, remotePath, localPath2, opts, cb);
       }
       fastPut(localPath2, remotePath, opts, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        fastXfer(fs10, this, localPath2, remotePath, opts, cb);
+        fastXfer(fs12, this, localPath2, remotePath, opts, cb);
       }
-      readFile(path12, options, callback_) {
+      readFile(path16, options, callback_) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         let callback;
@@ -16948,13 +16948,13 @@ var require_SFTP = __commonJS({
             return callback && callback(er, buffer);
           });
         };
-        this.open(path12, flag, 438, (er, handle_) => {
+        this.open(path16, flag, 438, (er, handle_) => {
           if (er)
             return callback && callback(er);
           handle = handle_;
           const tryStat = (er2, st) => {
             if (er2) {
-              this.stat(path12, (er_, st_) => {
+              this.stat(path16, (er_, st_) => {
                 if (er_) {
                   return this.close(handle, () => {
                     callback && callback(er2);
@@ -16975,7 +16975,7 @@ var require_SFTP = __commonJS({
           this.fstat(handle, tryStat);
         });
       }
-      writeFile(path12, data, options, callback_) {
+      writeFile(path16, data, options, callback_) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         let callback;
@@ -16994,7 +16994,7 @@ var require_SFTP = __commonJS({
         if (options.encoding && !Buffer.isEncoding(options.encoding))
           throw new Error(`Unknown encoding: ${options.encoding}`);
         const flag = options.flag || "w";
-        this.open(path12, flag, options.mode, (openErr, handle) => {
+        this.open(path16, flag, options.mode, (openErr, handle) => {
           if (openErr) {
             callback && callback(openErr);
           } else {
@@ -17003,7 +17003,7 @@ var require_SFTP = __commonJS({
             if (position === null) {
               const tryStat = (er, st) => {
                 if (er) {
-                  this.stat(path12, (er_, st_) => {
+                  this.stat(path16, (er_, st_) => {
                     if (er_) {
                       return this.close(handle, () => {
                         callback && callback(er);
@@ -17022,7 +17022,7 @@ var require_SFTP = __commonJS({
           }
         });
       }
-      appendFile(path12, data, options, callback_) {
+      appendFile(path16, data, options, callback_) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         let callback;
@@ -17040,12 +17040,12 @@ var require_SFTP = __commonJS({
           throw new TypeError("Bad arguments");
         if (!options.flag)
           options = Object.assign({ flag: "a" }, options);
-        this.writeFile(path12, data, options, callback);
+        this.writeFile(path16, data, options, callback);
       }
-      exists(path12, cb) {
+      exists(path16, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        this.stat(path12, (err) => {
+        this.stat(path16, (err) => {
           cb && cb(err ? false : true);
         });
       }
@@ -17088,7 +17088,7 @@ var require_SFTP = __commonJS({
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} RENAME`
         );
       }
-      mkdir(path12, attrs, cb) {
+      mkdir(path16, attrs, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         let flags = 0;
@@ -17102,7 +17102,7 @@ var require_SFTP = __commonJS({
           flags = attrs.flags;
           attrsLen = attrs.nb;
         }
-        const pathLen = Buffer.byteLength(path12);
+        const pathLen = Buffer.byteLength(path16);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen + 4 + attrsLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -17110,7 +17110,7 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path12, p += 4, pathLen);
+        buf.utf8Write(path16, p += 4, pathLen);
         writeUInt32BE(buf, flags, p += pathLen);
         if (attrsLen) {
           p += 4;
@@ -17126,10 +17126,10 @@ var require_SFTP = __commonJS({
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} MKDIR`
         );
       }
-      rmdir(path12, cb) {
+      rmdir(path16, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        const pathLen = Buffer.byteLength(path12);
+        const pathLen = Buffer.byteLength(path16);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -17137,7 +17137,7 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path12, p += 4, pathLen);
+        buf.utf8Write(path16, p += 4, pathLen);
         this._requests[reqid] = { cb };
         const isBuffered = sendOrBuffer(this, buf);
         this._debug && this._debug(
@@ -17227,10 +17227,10 @@ var require_SFTP = __commonJS({
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} FSTAT`
         );
       }
-      stat(path12, cb) {
+      stat(path16, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        const pathLen = Buffer.byteLength(path12);
+        const pathLen = Buffer.byteLength(path16);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -17238,17 +17238,17 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path12, p += 4, pathLen);
+        buf.utf8Write(path16, p += 4, pathLen);
         this._requests[reqid] = { cb };
         const isBuffered = sendOrBuffer(this, buf);
         this._debug && this._debug(
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} STAT`
         );
       }
-      lstat(path12, cb) {
+      lstat(path16, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        const pathLen = Buffer.byteLength(path12);
+        const pathLen = Buffer.byteLength(path16);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -17256,17 +17256,17 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path12, p += 4, pathLen);
+        buf.utf8Write(path16, p += 4, pathLen);
         this._requests[reqid] = { cb };
         const isBuffered = sendOrBuffer(this, buf);
         this._debug && this._debug(
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} LSTAT`
         );
       }
-      opendir(path12, cb) {
+      opendir(path16, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        const pathLen = Buffer.byteLength(path12);
+        const pathLen = Buffer.byteLength(path16);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -17274,14 +17274,14 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path12, p += 4, pathLen);
+        buf.utf8Write(path16, p += 4, pathLen);
         this._requests[reqid] = { cb };
         const isBuffered = sendOrBuffer(this, buf);
         this._debug && this._debug(
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} OPENDIR`
         );
       }
-      setstat(path12, attrs, cb) {
+      setstat(path16, attrs, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         let flags = 0;
@@ -17293,7 +17293,7 @@ var require_SFTP = __commonJS({
         } else if (typeof attrs === "function") {
           cb = attrs;
         }
-        const pathLen = Buffer.byteLength(path12);
+        const pathLen = Buffer.byteLength(path16);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen + 4 + attrsLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -17301,7 +17301,7 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path12, p += 4, pathLen);
+        buf.utf8Write(path16, p += 4, pathLen);
         writeUInt32BE(buf, flags, p += pathLen);
         if (attrsLen) {
           p += 4;
@@ -17361,8 +17361,8 @@ var require_SFTP = __commonJS({
           mtime: toUnixTimestamp(mtime)
         }, cb);
       }
-      utimes(path12, atime, mtime, cb) {
-        return this.setstat(path12, {
+      utimes(path16, atime, mtime, cb) {
+        return this.setstat(path16, {
           atime: toUnixTimestamp(atime),
           mtime: toUnixTimestamp(mtime)
         }, cb);
@@ -17373,8 +17373,8 @@ var require_SFTP = __commonJS({
           gid
         }, cb);
       }
-      chown(path12, uid, gid, cb) {
-        return this.setstat(path12, {
+      chown(path16, uid, gid, cb) {
+        return this.setstat(path16, {
           uid,
           gid
         }, cb);
@@ -17384,15 +17384,15 @@ var require_SFTP = __commonJS({
           mode
         }, cb);
       }
-      chmod(path12, mode, cb) {
-        return this.setstat(path12, {
+      chmod(path16, mode, cb) {
+        return this.setstat(path16, {
           mode
         }, cb);
       }
-      readlink(path12, cb) {
+      readlink(path16, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        const pathLen = Buffer.byteLength(path12);
+        const pathLen = Buffer.byteLength(path16);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -17400,7 +17400,7 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path12, p += 4, pathLen);
+        buf.utf8Write(path16, p += 4, pathLen);
         this._requests[reqid] = {
           cb: (err, names) => {
             if (typeof cb !== "function")
@@ -17445,10 +17445,10 @@ var require_SFTP = __commonJS({
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} SYMLINK`
         );
       }
-      realpath(path12, cb) {
+      realpath(path16, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
-        const pathLen = Buffer.byteLength(path12);
+        const pathLen = Buffer.byteLength(path16);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -17456,7 +17456,7 @@ var require_SFTP = __commonJS({
         const reqid = this._writeReqid = this._writeReqid + 1 & MAX_REQID;
         writeUInt32BE(buf, reqid, 5);
         writeUInt32BE(buf, pathLen, p);
-        buf.utf8Write(path12, p += 4, pathLen);
+        buf.utf8Write(path16, p += 4, pathLen);
         this._requests[reqid] = {
           cb: (err, names) => {
             if (typeof cb !== "function")
@@ -17501,13 +17501,13 @@ var require_SFTP = __commonJS({
           this._debug(`SFTP: Outbound: ${which} posix-rename@openssh.com`);
         }
       }
-      ext_openssh_statvfs(path12, cb) {
+      ext_openssh_statvfs(path16, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         const ext = this._extensions["statvfs@openssh.com"];
         if (!ext || ext !== "2")
           throw new Error("Server does not support this extended request");
-        const pathLen = Buffer.byteLength(path12);
+        const pathLen = Buffer.byteLength(path16);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + 19 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -17517,7 +17517,7 @@ var require_SFTP = __commonJS({
         writeUInt32BE(buf, 19, p);
         buf.utf8Write("statvfs@openssh.com", p += 4, 19);
         writeUInt32BE(buf, pathLen, p += 19);
-        buf.utf8Write(path12, p += 4, pathLen);
+        buf.utf8Write(path16, p += 4, pathLen);
         this._requests[reqid] = { extended: "statvfs@openssh.com", cb };
         const isBuffered = sendOrBuffer(this, buf);
         if (this._debug) {
@@ -17603,7 +17603,7 @@ var require_SFTP = __commonJS({
           `SFTP: Outbound: ${isBuffered ? "Buffered" : "Sending"} fsync@openssh.com`
         );
       }
-      ext_openssh_lsetstat(path12, attrs, cb) {
+      ext_openssh_lsetstat(path16, attrs, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         const ext = this._extensions["lsetstat@openssh.com"];
@@ -17618,7 +17618,7 @@ var require_SFTP = __commonJS({
         } else if (typeof attrs === "function") {
           cb = attrs;
         }
-        const pathLen = Buffer.byteLength(path12);
+        const pathLen = Buffer.byteLength(path16);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + 20 + 4 + pathLen + 4 + attrsLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -17628,7 +17628,7 @@ var require_SFTP = __commonJS({
         writeUInt32BE(buf, 20, p);
         buf.utf8Write("lsetstat@openssh.com", p += 4, 20);
         writeUInt32BE(buf, pathLen, p += 20);
-        buf.utf8Write(path12, p += 4, pathLen);
+        buf.utf8Write(path16, p += 4, pathLen);
         writeUInt32BE(buf, flags, p += pathLen);
         if (attrsLen) {
           p += 4;
@@ -17645,13 +17645,13 @@ var require_SFTP = __commonJS({
           this._debug(`SFTP: Outbound: ${status} lsetstat@openssh.com`);
         }
       }
-      ext_openssh_expandPath(path12, cb) {
+      ext_openssh_expandPath(path16, cb) {
         if (this.server)
           throw new Error("Client-only method called in server mode");
         const ext = this._extensions["expand-path@openssh.com"];
         if (ext !== "1")
           throw new Error("Server does not support this extended request");
-        const pathLen = Buffer.byteLength(path12);
+        const pathLen = Buffer.byteLength(path16);
         let p = 9;
         const buf = Buffer.allocUnsafe(4 + 1 + 4 + 4 + 23 + 4 + pathLen);
         writeUInt32BE(buf, buf.length - 4, 0);
@@ -17661,7 +17661,7 @@ var require_SFTP = __commonJS({
         writeUInt32BE(buf, 23, p);
         buf.utf8Write("expand-path@openssh.com", p += 4, 23);
         writeUInt32BE(buf, pathLen, p += 20);
-        buf.utf8Write(path12, p += 4, pathLen);
+        buf.utf8Write(path16, p += 4, pathLen);
         this._requests[reqid] = {
           cb: (err, names) => {
             if (typeof cb !== "function")
@@ -18134,13 +18134,13 @@ var require_SFTP = __commonJS({
             if (--left === 0)
               cb(err);
           };
-          if (srcHandle && (src === fs10 || src.outgoing.state === "open"))
+          if (srcHandle && (src === fs12 || src.outgoing.state === "open"))
             ++left;
-          if (dstHandle && (dst === fs10 || dst.outgoing.state === "open"))
+          if (dstHandle && (dst === fs12 || dst.outgoing.state === "open"))
             ++left;
-          if (srcHandle && (src === fs10 || src.outgoing.state === "open"))
+          if (srcHandle && (src === fs12 || src.outgoing.state === "open"))
             src.close(srcHandle, cbfinal);
-          if (dstHandle && (dst === fs10 || dst.outgoing.state === "open"))
+          if (dstHandle && (dst === fs12 || dst.outgoing.state === "open"))
             dst.close(dstHandle, cbfinal);
         } else {
           cb(err);
@@ -18156,7 +18156,7 @@ var require_SFTP = __commonJS({
           tryStat(null, { size: fileSize });
         function tryStat(err2, attrs) {
           if (err2) {
-            if (src !== fs10) {
+            if (src !== fs12) {
               src.stat(srcPath, (err_, attrs_) => {
                 if (err_)
                   return onerror(err2);
@@ -18939,12 +18939,12 @@ var require_SFTP = __commonJS({
       [REQUEST.LSTAT]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path12 = bufferParser.readString(true);
+        const path16 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path12 === void 0)
+        if (path16 === void 0)
           return doFatalSFTPError(sftp, "Malformed LSTAT packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received LSTAT (id:${reqID})`);
-        if (!sftp.emit("LSTAT", reqID, path12)) {
+        if (!sftp.emit("LSTAT", reqID, path16)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
@@ -18963,13 +18963,13 @@ var require_SFTP = __commonJS({
       [REQUEST.SETSTAT]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path12 = bufferParser.readString(true);
+        const path16 = bufferParser.readString(true);
         const attrs = readAttrs(sftp._biOpt);
         bufferParser.clear();
         if (attrs === void 0)
           return doFatalSFTPError(sftp, "Malformed SETSTAT packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received SETSTAT (id:${reqID})`);
-        if (!sftp.emit("SETSTAT", reqID, path12, attrs)) {
+        if (!sftp.emit("SETSTAT", reqID, path16, attrs)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
@@ -18991,12 +18991,12 @@ var require_SFTP = __commonJS({
       [REQUEST.OPENDIR]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path12 = bufferParser.readString(true);
+        const path16 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path12 === void 0)
+        if (path16 === void 0)
           return doFatalSFTPError(sftp, "Malformed OPENDIR packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received OPENDIR (id:${reqID})`);
-        if (!sftp.emit("OPENDIR", reqID, path12)) {
+        if (!sftp.emit("OPENDIR", reqID, path16)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
@@ -19015,63 +19015,63 @@ var require_SFTP = __commonJS({
       [REQUEST.REMOVE]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path12 = bufferParser.readString(true);
+        const path16 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path12 === void 0)
+        if (path16 === void 0)
           return doFatalSFTPError(sftp, "Malformed REMOVE packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received REMOVE (id:${reqID})`);
-        if (!sftp.emit("REMOVE", reqID, path12)) {
+        if (!sftp.emit("REMOVE", reqID, path16)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
       [REQUEST.MKDIR]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path12 = bufferParser.readString(true);
+        const path16 = bufferParser.readString(true);
         const attrs = readAttrs(sftp._biOpt);
         bufferParser.clear();
         if (attrs === void 0)
           return doFatalSFTPError(sftp, "Malformed MKDIR packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received MKDIR (id:${reqID})`);
-        if (!sftp.emit("MKDIR", reqID, path12, attrs)) {
+        if (!sftp.emit("MKDIR", reqID, path16, attrs)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
       [REQUEST.RMDIR]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path12 = bufferParser.readString(true);
+        const path16 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path12 === void 0)
+        if (path16 === void 0)
           return doFatalSFTPError(sftp, "Malformed RMDIR packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received RMDIR (id:${reqID})`);
-        if (!sftp.emit("RMDIR", reqID, path12)) {
+        if (!sftp.emit("RMDIR", reqID, path16)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
       [REQUEST.REALPATH]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path12 = bufferParser.readString(true);
+        const path16 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path12 === void 0)
+        if (path16 === void 0)
           return doFatalSFTPError(sftp, "Malformed REALPATH packet");
         sftp._debug && sftp._debug(
           `SFTP: Inbound: Received REALPATH (id:${reqID})`
         );
-        if (!sftp.emit("REALPATH", reqID, path12)) {
+        if (!sftp.emit("REALPATH", reqID, path16)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
       [REQUEST.STAT]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path12 = bufferParser.readString(true);
+        const path16 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path12 === void 0)
+        if (path16 === void 0)
           return doFatalSFTPError(sftp, "Malformed STAT packet");
         sftp._debug && sftp._debug(`SFTP: Inbound: Received STAT (id:${reqID})`);
-        if (!sftp.emit("STAT", reqID, path12)) {
+        if (!sftp.emit("STAT", reqID, path16)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
@@ -19091,14 +19091,14 @@ var require_SFTP = __commonJS({
       [REQUEST.READLINK]: (sftp, payload) => {
         bufferParser.init(payload, 1);
         const reqID = bufferParser.readUInt32BE();
-        const path12 = bufferParser.readString(true);
+        const path16 = bufferParser.readString(true);
         bufferParser.clear();
-        if (path12 === void 0)
+        if (path16 === void 0)
           return doFatalSFTPError(sftp, "Malformed READLINK packet");
         sftp._debug && sftp._debug(
           `SFTP: Inbound: Received READLINK (id:${reqID})`
         );
-        if (!sftp.emit("READLINK", reqID, path12)) {
+        if (!sftp.emit("READLINK", reqID, path16)) {
           sftp.status(reqID, STATUS_CODE.OP_UNSUPPORTED);
         }
       },
@@ -19169,7 +19169,7 @@ var require_SFTP = __commonJS({
     function roundUpToMultipleOf8(n) {
       return n + 7 & ~7;
     }
-    function ReadStream(sftp, path12, options) {
+    function ReadStream(sftp, path16, options) {
       if (options === void 0)
         options = {};
       else if (typeof options === "string")
@@ -19183,7 +19183,7 @@ var require_SFTP = __commonJS({
       options.emitClose = false;
       options.autoDestroy = false;
       ReadableStream.call(this, options);
-      this.path = path12;
+      this.path = path16;
       this.flags = options.flags === void 0 ? "r" : options.flags;
       this.mode = options.mode === void 0 ? 438 : options.mode;
       this.start = options.start;
@@ -19314,7 +19314,7 @@ var require_SFTP = __commonJS({
       },
       configurable: true
     });
-    function WriteStream(sftp, path12, options) {
+    function WriteStream(sftp, path16, options) {
       if (options === void 0)
         options = {};
       else if (typeof options === "string")
@@ -19326,7 +19326,7 @@ var require_SFTP = __commonJS({
       options.emitClose = false;
       options.autoDestroy = false;
       WritableStream.call(this, options);
-      this.path = path12;
+      this.path = path16;
       this.flags = options.flags === void 0 ? "w" : options.flags;
       this.mode = options.mode === void 0 ? 438 : options.mode;
       this.start = options.start;
@@ -24996,8 +24996,8 @@ var require_Client = __commonJS({
       /**
        * Set the working directory.
        */
-      async cd(path12) {
-        const validPath = await this.protectWhitespace(path12);
+      async cd(path16) {
+        const validPath = await this.protectWhitespace(path16);
         return this.send("CWD " + validPath);
       }
       /**
@@ -25010,8 +25010,8 @@ var require_Client = __commonJS({
        * Get the last modified time of a file. This is not supported by every FTP server, in which case
        * calling this method will throw an exception.
        */
-      async lastMod(path12) {
-        const validPath = await this.protectWhitespace(path12);
+      async lastMod(path16) {
+        const validPath = await this.protectWhitespace(path16);
         const res = await this.send(`MDTM ${validPath}`);
         const date3 = res.message.slice(4);
         return (0, parseListMLSD_1.parseMLSxDate)(date3);
@@ -25019,8 +25019,8 @@ var require_Client = __commonJS({
       /**
        * Get the size of a file.
        */
-      async size(path12) {
-        const validPath = await this.protectWhitespace(path12);
+      async size(path16) {
+        const validPath = await this.protectWhitespace(path16);
         const command = `SIZE ${validPath}`;
         const res = await this.send(command);
         const size = parseInt(res.message.slice(4), 10);
@@ -25047,8 +25047,8 @@ var require_Client = __commonJS({
        * You can ignore FTP error return codes which won't throw an exception if e.g.
        * the file doesn't exist.
        */
-      async remove(path12, ignoreErrorCodes = false) {
-        const validPath = await this.protectWhitespace(path12);
+      async remove(path16, ignoreErrorCodes = false) {
+        const validPath = await this.protectWhitespace(path16);
         if (ignoreErrorCodes) {
           return this.sendIgnoringError(`DELE ${validPath}`);
         }
@@ -25202,8 +25202,8 @@ var require_Client = __commonJS({
        *
        * @param [path]  Path to remote file or directory.
        */
-      async list(path12 = "") {
-        const validPath = await this.protectWhitespace(path12);
+      async list(path16 = "") {
+        const validPath = await this.protectWhitespace(path16);
         let lastError;
         for (const candidate of this.availableListCommands) {
           const command = validPath === "" ? candidate : `${candidate} ${validPath}`;
@@ -25373,21 +25373,21 @@ var require_Client = __commonJS({
       /**
        * Remove an empty directory, will fail if not empty.
        */
-      async removeEmptyDir(path12) {
-        const validPath = await this.protectWhitespace(path12);
+      async removeEmptyDir(path16) {
+        const validPath = await this.protectWhitespace(path16);
         return this.send(`RMD ${validPath}`);
       }
       /**
        * FTP servers can't handle filenames that have leading whitespace. This method transforms
        * a given path to fix that issue for most cases.
        */
-      async protectWhitespace(path12) {
-        if (!path12.startsWith(" ")) {
-          return path12;
+      async protectWhitespace(path16) {
+        if (!path16.startsWith(" ")) {
+          return path16;
         }
         const pwd = await this.pwd();
         const absolutePathPrefix = pwd.endsWith("/") ? pwd : pwd + "/";
-        return absolutePathPrefix + path12;
+        return absolutePathPrefix + path16;
       }
       async _exitAtCurrentDirectory(func) {
         const userDir = await this.pwd();
@@ -25464,11 +25464,11 @@ var require_Client = __commonJS({
       }
     };
     exports2.Client = Client2;
-    async function ensureLocalDirectory(path12) {
+    async function ensureLocalDirectory(path16) {
       try {
-        await fsStat(path12);
+        await fsStat(path16);
       } catch (_a) {
-        await fsMkDir(path12, { recursive: true });
+        await fsMkDir(path16, { recursive: true });
       }
     }
     async function ignoreError(func) {
@@ -28755,8 +28755,8 @@ var require_utils3 = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path12) {
-      let input = path12;
+    function removeDotSegments(path16) {
+      let input = path16;
       const output = [];
       let nextSlash = -1;
       let len = 0;
@@ -29165,8 +29165,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path12 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path12 && path12 !== "/" ? path12 : void 0;
+        const path16 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path16 && path16 !== "/" ? path16 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -29225,7 +29225,7 @@ var require_schemes = __commonJS({
       urnComponent.nss = (uuidComponent.uuid || "").toLowerCase();
       return urnComponent;
     }
-    var http = (
+    var http2 = (
       /** @type {SchemeHandler} */
       {
         scheme: "http",
@@ -29238,7 +29238,7 @@ var require_schemes = __commonJS({
       /** @type {SchemeHandler} */
       {
         scheme: "https",
-        domainHost: http.domainHost,
+        domainHost: http2.domainHost,
         parse: httpParse,
         serialize: httpSerialize
       }
@@ -29282,7 +29282,7 @@ var require_schemes = __commonJS({
     var SCHEMES = (
       /** @type {Record<SchemeName, SchemeHandler>} */
       {
-        http,
+        http: http2,
         https,
         ws,
         wss,
@@ -38373,12 +38373,12 @@ var require_dist2 = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list, fs10, exportName) {
+    function addFormats(ajv, list, fs12, exportName) {
       var _a;
       var _b;
       (_a = (_b = ajv.opts.code).formats) !== null && _a !== void 0 ? _a : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs10[f]);
+        ajv.addFormat(f, fs12[f]);
     }
     module2.exports = exports2 = formatsPlugin;
     Object.defineProperty(exports2, "__esModule", { value: true });
@@ -38387,7 +38387,7 @@ var require_dist2 = __commonJS({
 });
 
 // packages/cli/src/coolftp.ts
-var import_node_path12 = __toESM(require("node:path"));
+var import_node_path16 = __toESM(require("node:path"));
 
 // node_modules/commander/esm.mjs
 var import_index = __toESM(require_commander(), 1);
@@ -38411,6 +38411,8 @@ var import_node_os = __toESM(require("node:os"));
 var import_node_path = __toESM(require("node:path"));
 var import_node_fs = __toESM(require("node:fs"));
 var migrated = false;
+var syncedAt = 0;
+var SYNC_EVERY_MS = 5e3;
 function configDir() {
   if (process.env.COOLFTP_HOME) {
     import_node_fs.default.mkdirSync(process.env.COOLFTP_HOME, { recursive: true });
@@ -38427,6 +38429,13 @@ function configDir() {
     migrated = true;
     try {
       migrateLegacyConfig(base);
+    } catch {
+    }
+  }
+  if (Date.now() - syncedAt >= SYNC_EVERY_MS) {
+    syncedAt = Date.now();
+    try {
+      syncLegacyConfig(base);
     } catch {
     }
   }
@@ -38475,6 +38484,89 @@ function migrateLegacyConfig(target) {
   }
   writeJson(import_node_path.default.join(target, MIGRATED_MARKER), { from: legacy, sandboxCopies: shadows, files: copied.length, at: (/* @__PURE__ */ new Date()).toISOString() });
 }
+var readSites = (file) => (readJson(file, {}).sites ?? []).filter((s) => s?.name);
+var siteKey = (s) => s.name.toLowerCase();
+var siteShape = (s) => JSON.stringify(Object.entries(s).sort(([a], [b]) => a < b ? -1 : 1));
+function mtimeOf(file) {
+  try {
+    return Math.floor(import_node_fs.default.statSync(file).mtimeMs);
+  } catch {
+    return 0;
+  }
+}
+function syncLegacyConfig(target) {
+  const markerFile = import_node_path.default.join(target, MIGRATED_MARKER);
+  const legacy = legacyConfigDir();
+  if (!legacy || !import_node_fs.default.existsSync(markerFile)) return;
+  const marker = readJson(markerFile, {});
+  const migratedAt = Date.parse(marker.at ?? "") || 0;
+  const shadows = sandboxShadowDirs();
+  const sitesFile = import_node_path.default.join(target, "sites.json");
+  let changed = false;
+  for (const dir of [legacy, ...shadows]) {
+    if (!import_node_fs.default.existsSync(dir)) continue;
+    const known = marker.sources?.[dir];
+    const files = { ...known?.files };
+    const fresh = (rel) => {
+      const m = mtimeOf(import_node_path.default.join(dir, rel));
+      if (!m || files[rel] === m) return false;
+      files[rel] = m;
+      changed = true;
+      return true;
+    };
+    let shapes = known?.sites;
+    if (fresh("sites.json")) {
+      const theirs = readSites(import_node_path.default.join(dir, "sites.json"));
+      const ours = readSites(sitesFile);
+      const untouched = mtimeOf(sitesFile) <= migratedAt;
+      if (!shapes) {
+        const base = files["sites.json"] <= migratedAt ? theirs : untouched ? ours : [];
+        shapes = Object.fromEntries(base.map((s) => [siteKey(s), siteShape(s)]));
+        if (files["sites.json"] <= migratedAt) marker.seenSites = [...marker.seenSites ?? [], ...theirs.map(siteKey)];
+      }
+      const seen = /* @__PURE__ */ new Set([...marker.seenSites ?? [], ...ours.map(siteKey)]);
+      let wrote = false;
+      for (const s of theirs) {
+        const i = ours.findIndex((o) => siteKey(o) === siteKey(s));
+        if (i < 0) {
+          if (seen.has(siteKey(s))) continue;
+          ours.push(s);
+          wrote = true;
+        } else if (dir === legacy && !shadows.length) {
+          const before = shapes[siteKey(s)];
+          if (before && siteShape(s) !== before && siteShape(ours[i]) === before) {
+            ours[i] = s;
+            wrote = true;
+          }
+        }
+        seen.add(siteKey(s));
+      }
+      if (wrote) writeJson(sitesFile, { sites: ours }, 384);
+      marker.seenSites = [...seen].sort();
+      shapes = Object.fromEntries(theirs.map((s) => [siteKey(s), siteShape(s)]));
+    }
+    let histories = [];
+    try {
+      histories = import_node_fs.default.readdirSync(import_node_path.default.join(dir, "history")).filter((n) => n.endsWith(".json"));
+    } catch {
+    }
+    for (const n of histories) if (fresh(`history/${n}`)) mergeHistory(import_node_path.default.join(dir, "history", n), import_node_path.default.join(target, "history", n));
+    if (fresh("license.json") && files["license.json"] > migratedAt && !import_node_fs.default.existsSync(import_node_path.default.join(target, "license.json"))) {
+      import_node_fs.default.copyFileSync(import_node_path.default.join(dir, "license.json"), import_node_path.default.join(target, "license.json"));
+    }
+    marker.sources = { ...marker.sources, [dir]: { files, sites: shapes } };
+  }
+  if (changed) writeJson(markerFile, marker);
+}
+function mergeHistory(from, to) {
+  const theirs = readJson(from, []);
+  const ours = readJson(to, []);
+  if (!Array.isArray(theirs) || !Array.isArray(ours)) return;
+  const have = new Set(ours.map((r) => r.id));
+  const add = theirs.filter((r) => r?.id && !have.has(r.id));
+  if (!add.length) return;
+  writeJson(to, [...ours, ...add].sort((a, b) => String(b.at ?? "").localeCompare(String(a.at ?? ""))).slice(0, 200));
+}
 function copyMissing(from, to, copied) {
   for (const entry of import_node_fs.default.readdirSync(from, { withFileTypes: true })) {
     if (SKIP.has(entry.name) || entry.name.endsWith(".tmp")) continue;
@@ -38506,10 +38598,10 @@ function readJson(file, fallback) {
     return fallback;
   }
 }
-function writeJson(file, data) {
+function writeJson(file, data, mode) {
   import_node_fs.default.mkdirSync(import_node_path.default.dirname(file), { recursive: true });
   const tmp = file + ".tmp";
-  import_node_fs.default.writeFileSync(tmp, JSON.stringify(data, null, 2));
+  import_node_fs.default.writeFileSync(tmp, JSON.stringify(data, null, 2), { mode });
   import_node_fs.default.renameSync(tmp, file);
 }
 function rjoin(...parts) {
@@ -38603,7 +38695,7 @@ var PRODUCT = "coolftp";
 var PRODUCT_NAMES = { coolftp: "coolFTP", owlsql: "OwlSQL", woodpecker: "woodpeckerDig", magpie: "magpieSnap" };
 var SPKI_ED25519_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
 function buildDate() {
-  return true ? "2026-10-17" : (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  return true ? "2026-12-23" : (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
 }
 function unb64url(s) {
   return Buffer.from(s.replace(/-/g, "+").replace(/_/g, "/"), "base64");
@@ -38655,7 +38747,7 @@ function activateLicense(rawKey, build = buildDate()) {
   const key = normaliseLicenseKey(rawKey);
   const status = evaluateLicense(key, build);
   if (!status.valid) throw new Error(status.reason || "Invalid license key.");
-  writeJson(licenseFile(), { key, activatedAt: (/* @__PURE__ */ new Date()).toISOString() });
+  writeJson(licenseFile(), { key, activatedAt: (/* @__PURE__ */ new Date()).toISOString() }, 384);
   return status;
 }
 function removeLicense() {
@@ -38673,7 +38765,7 @@ function loadSites() {
   return data.sites ?? [];
 }
 function saveSites(sites) {
-  writeJson(FILE(), { sites });
+  writeJson(FILE(), { sites }, 384);
 }
 function getSite(name) {
   const s = loadSites().find((x) => x.name.toLowerCase() === name.toLowerCase());
@@ -38892,6 +38984,239 @@ function walkLocalFiles(root) {
   return out;
 }
 
+// packages/core/src/select.ts
+var import_node_fs6 = __toESM(require("node:fs"));
+var import_node_path6 = __toESM(require("node:path"));
+var import_ignore2 = __toESM(require_ignore());
+function selectFiles(only, where, known) {
+  const fold = (s) => process.platform === "win32" ? s.toLowerCase() : s;
+  const names = known.map(fold);
+  const matchers = [];
+  for (const raw of only) {
+    const entry = raw.trim();
+    if (!entry) continue;
+    const covers = (rel) => {
+      const r = fold(rel);
+      return r === "" ? () => true : (f) => fold(f) === r || fold(f).startsWith(r + "/");
+    };
+    let outside;
+    let excluded;
+    let found;
+    for (const base of [where.localDir, where.cwd, where.root]) {
+      const abs = import_node_path6.default.resolve(base, entry);
+      const rel = toPosix(import_node_path6.default.relative(where.localDir, abs));
+      const exists = import_node_fs6.default.existsSync(abs);
+      if (rel === ".." || rel.startsWith("../") || import_node_path6.default.isAbsolute(rel)) {
+        if (exists) outside = abs;
+        continue;
+      }
+      const match = covers(rel);
+      if (names.some(match)) {
+        found = match;
+        break;
+      }
+      if (exists) excluded = rel;
+    }
+    if (!found && /[*?[]/.test(entry)) {
+      const ig = (0, import_ignore2.default)().add(toPosix(entry).replace(/^\.\//, "").replace(/^([!#])/, "\\$1"));
+      const match = (rel) => ig.ignores(rel);
+      if (known.some(match)) found = match;
+    }
+    if (!found) {
+      if (excluded) throw new Error(`"${entry}" is never deployed: coolFTP's ignore rules (.coolftpignore, "ignore" in .coolftp.json, or a built-in rule) exclude it, or the folder is empty. Nothing was uploaded.`);
+      if (outside) throw new Error(`"${entry}" is outside the folder this project deploys (${where.localDir}). Nothing was uploaded.`);
+      throw new Error(`Nothing matches "${entry}" in ${where.localDir}. Nothing was uploaded.`);
+    }
+    matchers.push(found);
+  }
+  if (!matchers.length) return () => true;
+  return (rel) => matchers.some((m) => m(rel));
+}
+
+// packages/core/src/review.ts
+var import_node_fs7 = __toESM(require("node:fs"));
+var import_node_path7 = __toESM(require("node:path"));
+var import_ignore3 = __toESM(require_ignore());
+
+// packages/core/src/git.ts
+var import_node_child_process2 = require("node:child_process");
+function git(cwd, args) {
+  return (0, import_node_child_process2.execFileSync)("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+}
+function gitInfo(cwd) {
+  try {
+    const commit = git(cwd, ["rev-parse", "HEAD"]);
+    const branch = git(cwd, ["rev-parse", "--abbrev-ref", "HEAD"]);
+    const subject = git(cwd, ["log", "-1", "--format=%s"]);
+    const dirty = git(cwd, ["status", "--porcelain"]).length > 0;
+    return { commit, short: commit.slice(0, 7), branch, subject, dirty };
+  } catch {
+    return void 0;
+  }
+}
+function gitRevParse(cwd, ref) {
+  try {
+    return git(cwd, ["rev-parse", "--verify", `${ref}^{commit}`]);
+  } catch {
+    return void 0;
+  }
+}
+function gitIgnored(root, dir, files) {
+  const run = (cwd, args, input) => {
+    const r = (0, import_node_child_process2.spawnSync)("git", args, { cwd, input, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, windowsHide: true });
+    return { code: r.status, out: r.stdout ?? "" };
+  };
+  try {
+    if (dir !== root && run(root, ["check-ignore", "-q", dir]).code === 0) return [];
+    const r = run(dir, ["check-ignore", "--stdin", "-z"], files.join("\0") + "\0");
+    if (r.code !== 0) return [];
+    const hit = new Set(r.out.split("\0").filter(Boolean));
+    return files.filter((f) => hit.has(f));
+  } catch {
+    return [];
+  }
+}
+function gitWorktreeAdd(cwd, dir, commit) {
+  git(cwd, ["worktree", "add", "--detach", dir, commit]);
+}
+function gitWorktreeRemove(cwd, dir) {
+  try {
+    git(cwd, ["worktree", "remove", "--force", dir]);
+  } catch {
+  }
+}
+function gitCommitAll(cwd, message) {
+  try {
+    git(cwd, ["add", "-A"]);
+    if (git(cwd, ["status", "--porcelain"]).length === 0) return void 0;
+    git(cwd, ["commit", "-m", message]);
+    return git(cwd, ["rev-parse", "HEAD"]);
+  } catch (e) {
+    throw new Error(`git commit failed: ${e.message}`);
+  }
+}
+
+// packages/core/src/review.ts
+var MB = 1024 * 1024;
+var UNEXPECTED_BYTES = 10 * MB;
+var LARGE_FILE_BYTES = 25 * MB;
+var LARGE_TOTAL_BYTES = 100 * MB;
+var PRIVATE = [
+  /(^|\/)id_(rsa|dsa|ecdsa|ed25519)$/i,
+  /\.(pem|p12|pfx|ppk|kdbx|jks|keystore)$/i,
+  /(^|\/)(\.?env|[^/]+\.env)(\.(local|dev|development|prod|production|staging|test|txt|bak|old))?$/i,
+  /\.(sql|sqlite3?|dump)(\.(gz|zip|bz2|xz|zst))?$/i,
+  /\.(php|html?|js|ts|json|ini|conf|config|ya?ml|py|rb|aspx?)\.(bak|old|orig|save|swp)$/i,
+  /(^|\/)[^/]+\.(php|ini|conf)~$/i,
+  /(^|\/)(credentials|secrets?|service[-_]account)[^/]*\.(json|ya?ml|txt|ini|toml)$/i,
+  /(^|\/)\.(htpasswd|npmrc|netrc|pypirc|git-credentials|my\.cnf|pgpass)$/i,
+  /(^|\/)\.(aws|ssh|gnupg|docker)\//i,
+  /(^|\/)(\.vscode\/sftp|sftp-config|\.ftpconfig|\.mcp)(\.json)?$/i,
+  /(^|\/)\.claude\/settings\.local\.json$/i,
+  /(^|\/)backups?\/.+\.(zip|tar|tgz|gz|7z|rar)$/i
+];
+var isPrivateName = (rel, size) => PRIVATE.some((r) => r.test(rel)) || /\.key$/i.test(rel) && size < 64 * 1024;
+function suggestPatterns(files, all) {
+  const hit = new Set(files);
+  const out = [];
+  const rest = [];
+  const byExt = /* @__PURE__ */ new Map();
+  for (const f of files) {
+    const ext = import_node_path7.default.posix.extname(f).toLowerCase();
+    if (!ext) rest.push(f);
+    else byExt.set(ext, [...byExt.get(ext) ?? [], f]);
+  }
+  for (const [ext, list] of byExt) {
+    if (list.length >= 3 && all.every((f) => import_node_path7.default.posix.extname(f).toLowerCase() !== ext || hit.has(f))) out.push(`*${ext}`);
+    else rest.push(...list);
+  }
+  return [...out, ...rest.map((f) => "/" + f.replace(/([*?[\]\\])/g, "\\$1"))].slice(0, 20);
+}
+function reviewPlan(plan, local, project) {
+  const allow = project.config.allow?.length ? (0, import_ignore3.default)().add(project.config.allow) : void 0;
+  const fresh = plan.add.filter((f) => !allow?.ignores(f));
+  const all = Object.keys(local);
+  const size = (list) => list.reduce((n, f) => n + local[f].size, 0);
+  const plural = (n) => `${n} new file${n === 1 ? "" : "s"}`;
+  const out = [];
+  const secret = fresh.filter((f) => isPrivateName(f, local[f].size));
+  if (secret.length) {
+    out.push({
+      kind: "private",
+      stop: true,
+      files: secret,
+      bytes: size(secret),
+      suggest: suggestPatterns(secret, all),
+      message: `${plural(secret.length)} look${secret.length === 1 ? "s" : ""} private (keys, passwords, databases or backup copies). On a web server anyone who guesses the address could download ${secret.length === 1 ? "it" : "them"}.`
+    });
+  }
+  const others = fresh.filter((f) => !secret.includes(f));
+  const unversioned = others.length ? gitIgnored(project.root, project.localDir, others) : [];
+  if (unversioned.length) {
+    const bytes = size(unversioned);
+    out.push({
+      kind: "gitignored",
+      stop: bytes >= UNEXPECTED_BYTES,
+      files: unversioned,
+      bytes,
+      suggest: suggestPatterns(unversioned, all),
+      message: `${plural(unversioned.length)} (${formatBytes(bytes)}) ${unversioned.length === 1 ? "is" : "are"} ignored by this project's git, so ${unversioned.length === 1 ? "it" : "they"} may not be meant for the site.`
+    });
+  }
+  const rest = [...others.filter((f) => !unversioned.includes(f)), ...plan.change];
+  const big = rest.filter((f) => local[f].size >= LARGE_FILE_BYTES);
+  if (big.length || plan.bytes >= LARGE_TOTAL_BYTES && !out.some((w) => w.stop)) {
+    const top = (big.length ? big : rest).sort((a, b) => local[b].size - local[a].size).slice(0, 10);
+    out.push({
+      kind: "large",
+      stop: false,
+      files: top,
+      bytes: plan.bytes,
+      suggest: [],
+      message: `This is a large upload: ${formatBytes(plan.bytes)}${top[0] ? `, the biggest file is ${top[0]} (${formatBytes(local[top[0]].size)})` : ""}.`
+    });
+  }
+  return out;
+}
+function stopMessage(warnings) {
+  const stops = warnings.filter((w) => w.stop);
+  if (!stops.length) return void 0;
+  const lines = stops.map((w) => `${w.message}
+  ${w.files.slice(0, 8).join("\n  ")}${w.files.length > 8 ? `
+  \u2026 and ${w.files.length - 8} more` : ""}`);
+  const suggest = [...new Set(stops.flatMap((w) => w.suggest))];
+  return `Nothing was uploaded, because this deploy needs a yes first.
+${lines.join("\n")}
+To keep them off the server for good, ignore them (coolftp_ignore, or: coolftp ignore ${suggest.slice(0, 5).map((s) => `"${s}"`).join(" ")}${suggest.length > 5 ? " \u2026" : ""}), then deploy again. To deploy other files only, name them (only, or: coolftp deploy <paths>). To send these too, confirm (confirm: true, or --yes).`;
+}
+function asPattern(p, localDir) {
+  if (!import_node_path7.default.isAbsolute(p) || p.startsWith("/") && !import_node_fs7.default.existsSync(p)) return p;
+  const rel = toPosix(import_node_path7.default.relative(localDir, p));
+  if (rel && rel !== ".." && !rel.startsWith("../") && !import_node_path7.default.isAbsolute(rel)) return "/" + rel;
+  const git2 = /^[a-z]:[\\/](?:Program Files(?: \(x86\))?[\\/])?Git[\\/](.+)$/i.exec(p);
+  return git2 ? "/" + toPosix(git2[1]) : cleanRemotePath(p);
+}
+function addIgnore(cwd, patterns) {
+  const configPath = findProjectFile(cwd);
+  if (!configPath) throw new Error(`No .coolftp.json in ${cwd} or above it. Link the project first (coolftp_init, or: coolftp init <site>).`);
+  const project = resolveProject(cwd);
+  const wanted = [...new Set(patterns.map((p) => asPattern(p.trim(), project.localDir).replace(/\\(?![*?[\]\\!#])/g, "/")).filter(Boolean))];
+  if (!wanted.length) throw new Error("Name at least one file or pattern to ignore.");
+  if (import_node_path7.default.resolve(project.localDir) !== import_node_path7.default.resolve(project.root)) {
+    const config2 = readJson(configPath, { site: "" });
+    const have2 = new Set(config2.ignore ?? []);
+    const added2 = wanted.filter((p) => !have2.has(p));
+    if (added2.length) writeJson(configPath, { ...config2, ignore: [...config2.ignore ?? [], ...added2] });
+    return { file: configPath, added: added2, already: wanted.filter((p) => have2.has(p)) };
+  }
+  const file = import_node_path7.default.join(project.root, ".coolftpignore");
+  const text = import_node_fs7.default.existsSync(file) ? import_node_fs7.default.readFileSync(file, "utf8") : "";
+  const have = new Set(text.split(/\r?\n/).map((l) => l.trim()));
+  const added = wanted.filter((p) => !have.has(p));
+  if (added.length) import_node_fs7.default.writeFileSync(file, text + (text && !text.endsWith("\n") ? "\n" : "") + added.join("\n") + "\n");
+  return { file, added, already: wanted.filter((p) => have.has(p)) };
+}
+
 // packages/core/src/events.ts
 var Events = class _Events {
   constructor(meta) {
@@ -38926,14 +39251,14 @@ var silentEvents = () => new Events({ agent: "internal", op: "none" });
 var CANCELLED_MESSAGE = "Cancelled in the coolFTP app";
 
 // packages/core/src/sftp.ts
-var import_node_fs6 = __toESM(require("node:fs"));
-var import_node_path7 = __toESM(require("node:path"));
+var import_node_fs8 = __toESM(require("node:fs"));
+var import_node_path9 = __toESM(require("node:path"));
 var import_ssh2 = __toESM(require_lib2());
 
 // packages/core/src/knownhosts.ts
 var import_node_crypto3 = __toESM(require("node:crypto"));
-var import_node_path6 = __toESM(require("node:path"));
-var FILE2 = () => import_node_path6.default.join(configDir(), "known_hosts.json");
+var import_node_path8 = __toESM(require("node:path"));
+var FILE2 = () => import_node_path8.default.join(configDir(), "known_hosts.json");
 function fingerprintOf(key) {
   return "SHA256:" + import_node_crypto3.default.createHash("sha256").update(key).digest("base64").replace(/=+$/, "");
 }
@@ -39002,11 +39327,14 @@ var SftpTransport = class {
       keepaliveInterval: 15e3
     };
     const keyPath = s.privateKeyPath || (!s.password ? defaultPrivateKey() : void 0);
-    if (keyPath && import_node_fs6.default.existsSync(keyPath)) {
-      cfg.privateKey = import_node_fs6.default.readFileSync(keyPath);
+    if (keyPath && import_node_fs8.default.existsSync(keyPath)) {
+      cfg.privateKey = import_node_fs8.default.readFileSync(keyPath);
       if (s.passphrase) cfg.passphrase = s.passphrase;
     }
-    if (s.password) cfg.password = s.password;
+    if (s.password) {
+      cfg.password = s.password;
+      cfg.tryKeyboard = true;
+    }
     const agent = process.env.SSH_AUTH_SOCK || (process.platform === "win32" ? "\\\\.\\pipe\\openssh-ssh-agent" : void 0);
     if (agent) cfg.agent = agent;
     if (!cfg.privateKey && !cfg.password && !cfg.agent) {
@@ -39020,7 +39348,7 @@ var SftpTransport = class {
     return new Promise((resolve, reject) => {
       const client = new import_ssh2.Client();
       const cfg = this.buildConfig();
-      client.on("ready", () => {
+      client.on("keyboard-interactive", (_name, _text, _lang, prompts, finish) => finish(prompts.map((p) => p.echo ? "" : this.site.password ?? ""))).on("ready", () => {
         client.sftp((err, sftp) => {
           if (err) {
             client.end();
@@ -39031,6 +39359,7 @@ var SftpTransport = class {
           resolve();
         });
       }).on("error", (err) => {
+        if (!this.sftp && err.level === "agent") return;
         if (!this.sftp) reject(this.hostKeyError ? new Error(this.hostKeyError) : err);
         else {
           this.sftp = null;
@@ -39086,7 +39415,7 @@ var SftpTransport = class {
           return reject(err);
         }
         resolve({
-          name: import_node_path7.default.posix.basename(p),
+          name: import_node_path9.default.posix.basename(p),
           path: p,
           type: attrs.isDirectory() ? "dir" : attrs.isSymbolicLink() ? "link" : "file",
           size: attrs.size,
@@ -39133,7 +39462,7 @@ var SftpTransport = class {
     });
   }
   download(remote, local, onProgress) {
-    import_node_fs6.default.mkdirSync(import_node_path7.default.dirname(local), { recursive: true });
+    import_node_fs8.default.mkdirSync(import_node_path9.default.dirname(local), { recursive: true });
     return new Promise((resolve, reject) => {
       this.s().fastGet(
         remote,
@@ -39174,8 +39503,8 @@ var SftpTransport = class {
 };
 
 // packages/core/src/ftp.ts
-var import_node_fs7 = __toESM(require("node:fs"));
-var import_node_path8 = __toESM(require("node:path"));
+var import_node_fs9 = __toESM(require("node:fs"));
+var import_node_path10 = __toESM(require("node:path"));
 var import_basic_ftp = __toESM(require_dist());
 var FtpTransport = class {
   constructor(site2) {
@@ -39241,8 +39570,8 @@ var FtpTransport = class {
   }
   stat(p) {
     return this.run(async () => {
-      const dir = import_node_path8.default.posix.dirname(p);
-      const name = import_node_path8.default.posix.basename(p);
+      const dir = import_node_path10.default.posix.dirname(p);
+      const name = import_node_path10.default.posix.basename(p);
       try {
         const items = await this.client.list(dir);
         const f = items.find((x) => x.name === name);
@@ -39304,7 +39633,7 @@ var FtpTransport = class {
   }
   upload(local, remote, onProgress) {
     return this.run(async () => {
-      const total = import_node_fs7.default.statSync(local).size;
+      const total = import_node_fs9.default.statSync(local).size;
       if (onProgress) this.client.trackProgress((info) => onProgress(info.bytes, total));
       try {
         await this.client.uploadFrom(local, remote);
@@ -39316,7 +39645,7 @@ var FtpTransport = class {
   }
   download(remote, local, onProgress) {
     return this.run(async () => {
-      import_node_fs7.default.mkdirSync(import_node_path8.default.dirname(local), { recursive: true });
+      import_node_fs9.default.mkdirSync(import_node_path10.default.dirname(local), { recursive: true });
       let total = 0;
       try {
         total = await this.client.size(remote);
@@ -39333,8 +39662,8 @@ var FtpTransport = class {
   readFile(remote) {
     return this.run(async () => {
       const chunks = [];
-      const { Writable } = await import("node:stream");
-      const sink = new Writable({
+      const { Writable: Writable2 } = await import("node:stream");
+      const sink = new Writable2({
         write(chunk, _enc, cb) {
           chunks.push(Buffer.from(chunk));
           cb();
@@ -39491,53 +39820,317 @@ var ConnectionPool = class {
 };
 
 // packages/core/src/commands.ts
-var import_node_fs8 = __toESM(require("node:fs"));
+var import_node_fs10 = __toESM(require("node:fs"));
 var import_node_os3 = __toESM(require("node:os"));
-var import_node_path9 = __toESM(require("node:path"));
+var import_node_path11 = __toESM(require("node:path"));
 var import_node_crypto4 = __toESM(require("node:crypto"));
 var import_node_child_process3 = require("node:child_process");
 
-// packages/core/src/git.ts
-var import_node_child_process2 = require("node:child_process");
-function git(cwd, args) {
-  return (0, import_node_child_process2.execFileSync)("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+// packages/core/src/connect.ts
+var import_node_net = __toESM(require("node:net"));
+var import_basic_ftp2 = __toESM(require_dist());
+
+// packages/core/src/hosts.ts
+var FTPS = { protocol: "ftps", port: 21 };
+var SSH = { protocol: "sftp", port: 22 };
+var HOST_PRESETS = [
+  {
+    id: "hostinger",
+    name: "Hostinger",
+    tries: [FTPS, { protocol: "sftp", port: 65002 }],
+    where: "In hPanel open your website's dashboard, then Files, FTP Accounts. It shows the FTP hostname and username, and lets you set a new FTP password.",
+    hostHint: "ftp.example.com or the IP address",
+    userHint: "u123456789"
+  },
+  {
+    id: "bluehost",
+    name: "Bluehost",
+    tries: [FTPS, SSH],
+    where: "In your hosting panel look for FTP Accounts (under cPanel, Files). Use the account's username and password.",
+    hostHint: "ftp.example.com",
+    userHint: "name@example.com"
+  },
+  {
+    id: "godaddy",
+    name: "GoDaddy",
+    tries: [FTPS, SSH],
+    where: "In your hosting dashboard open cPanel, then Files, FTP Accounts. Your cPanel username and password work too.",
+    hostHint: "example.com or the IP address",
+    userHint: "your cPanel username"
+  },
+  {
+    id: "hostgator",
+    name: "HostGator",
+    tries: [FTPS, SSH, { protocol: "sftp", port: 2222 }],
+    where: "In cPanel open Files, FTP Accounts. Your cPanel username and password work too.",
+    hostHint: "ftp.example.com",
+    userHint: "your cPanel username"
+  },
+  {
+    id: "namecheap",
+    name: "Namecheap",
+    tries: [FTPS, { protocol: "sftp", port: 21098 }],
+    where: "In cPanel open Files, FTP Accounts. Your cPanel username and password work too.",
+    hostHint: "ftp.example.com",
+    userHint: "your cPanel username"
+  },
+  {
+    id: "siteground",
+    name: "SiteGround",
+    tries: [FTPS, { protocol: "sftp", port: 18765 }],
+    where: "In Site Tools open Site, FTP Accounts, and create or pick an account.",
+    hostHint: "ftp.example.com",
+    userHint: "name@example.com"
+  },
+  {
+    id: "dreamhost",
+    name: "DreamHost",
+    tries: [SSH, FTPS],
+    where: "In the DreamHost panel open FTP Users (or Manage Websites). It shows the server and username.",
+    hostHint: "example.com",
+    userHint: "dh_abc123"
+  },
+  {
+    id: "ionos",
+    name: "IONOS",
+    tries: [SSH, FTPS],
+    where: "In your IONOS account open Hosting, then SFTP & SSH. It shows the server and username.",
+    hostHint: "home123456789.1and1-data.host",
+    userHint: "u12345678"
+  },
+  {
+    id: "cpanel",
+    name: "Another host with cPanel",
+    tries: [FTPS, SSH],
+    where: "In cPanel open Files, FTP Accounts. Your cPanel username and password work too.",
+    hostHint: "ftp.example.com",
+    userHint: "your cPanel username"
+  },
+  {
+    id: "vps",
+    name: "My own server (VPS)",
+    tries: [SSH],
+    where: "Use the same address and username you use with ssh. With an SSH key, leave the password empty.",
+    hostHint: "example.com or the IP address",
+    userHint: "deploy"
+  },
+  {
+    id: "other",
+    name: "Something else, or not sure",
+    tries: [FTPS, SSH],
+    where: "Look for FTP, SFTP or File access in your host's control panel, or in the welcome email from when you signed up.",
+    hostHint: "ftp.example.com",
+    userHint: "your FTP username"
+  }
+];
+var hostPreset = (id) => HOST_PRESETS.find((h) => h.id === id);
+
+// packages/core/src/connect.ts
+var ConnectError = class extends Error {
+  constructor(problem, message) {
+    super(message);
+    this.problem = problem;
+  }
+};
+var PORT_WAIT_MS = 6e3;
+var FETCH_WAIT_MS = 6e3;
+var MAX_LOOKS = 24;
+function parseHost(input) {
+  let s = input.trim();
+  const scheme = /^([a-z]+):\/\//i.exec(s)?.[1]?.toLowerCase();
+  s = s.replace(/^[a-z]+:\/\//i, "").replace(/[/?#].*$/, "").replace(/^[^@]*@/, "").trim();
+  let port;
+  const m = /^(\[[^\]]+\]|[^:]+):(\d{1,5})$/.exec(s);
+  if (m) {
+    s = m[1];
+    port = Number(m[2]);
+  }
+  const protocol = scheme === "sftp" || scheme === "ftps" ? scheme : void 0;
+  return { host: s.replace(/^\[|\]$/g, "").toLowerCase(), port: scheme === "http" || scheme === "https" ? void 0 : port, protocol };
 }
-function gitInfo(cwd) {
+var domainOf = (url) => {
   try {
-    const commit = git(cwd, ["rev-parse", "HEAD"]);
-    const branch = git(cwd, ["rev-parse", "--abbrev-ref", "HEAD"]);
-    const subject = git(cwd, ["log", "-1", "--format=%s"]);
-    const dirty = git(cwd, ["status", "--porcelain"]).length > 0;
-    return { commit, short: commit.slice(0, 7), branch, subject, dirty };
+    return url?.trim() ? new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`).hostname.toLowerCase().replace(/^www\./, "") : void 0;
   } catch {
     return void 0;
   }
+};
+function knock(host, port) {
+  return new Promise((resolve) => {
+    const socket = import_node_net.default.connect({ host, port });
+    const end = (r) => {
+      socket.destroy();
+      resolve(r);
+    };
+    socket.setTimeout(PORT_WAIT_MS, () => end("closed"));
+    socket.once("connect", () => end("open"));
+    socket.once("error", (err) => end(err.code === "ENOTFOUND" || err.code === "EAI_AGAIN" ? "dns" : "closed"));
+  });
 }
-function gitRevParse(cwd, ref) {
+async function offersTls(host, port) {
+  const client = new import_basic_ftp2.Client(PORT_WAIT_MS * 2);
   try {
-    return git(cwd, ["rev-parse", "--verify", `${ref}^{commit}`]);
+    await client.connect(host, port);
+    await client.useTLS({ rejectUnauthorized: false });
+    return true;
   } catch {
-    return void 0;
+    return false;
+  } finally {
+    client.close();
   }
 }
-function gitWorktreeAdd(cwd, dir, commit) {
-  git(cwd, ["worktree", "add", "--detach", dir, commit]);
-}
-function gitWorktreeRemove(cwd, dir) {
-  try {
-    git(cwd, ["worktree", "remove", "--force", dir]);
-  } catch {
+function describe(err, details) {
+  if (err instanceof ConnectError) return err;
+  const e = err;
+  let raw = String(e?.message || err);
+  for (const secret of [details.password, details.passphrase]) if (secret && secret.length > 2) raw = raw.split(secret).join("***");
+  if (/^HOST KEY CHANGED/.test(raw)) {
+    return new ConnectError("hostkey", `The identity of ${details.host} is not the one recorded earlier. If your host moved or rebuilt the server, run "coolftp site trust ${details.host}" in a terminal and try again. If not, stop here: someone may be intercepting the connection.`);
   }
-}
-function gitCommitAll(cwd, message) {
-  try {
-    git(cwd, ["add", "-A"]);
-    if (git(cwd, ["status", "--porcelain"]).length === 0) return void 0;
-    git(cwd, ["commit", "-m", message]);
-    return git(cwd, ["rev-parse", "HEAD"]);
-  } catch (e) {
-    throw new Error(`git commit failed: ${e.message}`);
+  if (/passphrase|Cannot parse privateKey|encrypted.*key/i.test(raw)) return new ConnectError("key", `The SSH key could not be used: ${raw}`);
+  if (e?.code === 530 || /authentication methods failed|login (incorrect|failed)|not logged in|authentication failed|access denied/i.test(raw)) {
+    return new ConnectError("login", `${details.host} answered, but did not accept that username and password. Check them in your host's control panel, or set a new password there. Some hosts want the full username, such as name@your-domain.com.`);
   }
+  return new ConnectError("other", raw);
+}
+async function probeServer(details, note = () => void 0) {
+  const parsed = parseHost(details.host);
+  const host = parsed.host;
+  if (!host || /\s/.test(host)) throw new ConnectError("address", "Type the server name your host gave you, for example ftp.example.com.");
+  if (!details.username.trim()) throw new ConnectError("address", "Type the username your host gave you.");
+  const d = { ...details, host, username: details.username.trim() };
+  const protocol = details.protocol ?? parsed.protocol;
+  const port = details.port || parsed.port;
+  let tries = protocol ? [{ protocol, port: port ?? (protocol === "sftp" ? 22 : 21) }] : (hostPreset(details.preset) ?? hostPreset("other")).tries.map((t) => ({ ...t }));
+  if (!protocol && port) tries = port === 21 ? [{ protocol: "ftps", port }] : [{ protocol: "sftp", port }, { protocol: "ftps", port }];
+  if (d.privateKeyPath && !d.password && !protocol) tries = tries.filter((t) => t.protocol === "sftp").length ? tries.filter((t) => t.protocol === "sftp") : [{ protocol: "sftp", port: port ?? 22 }];
+  const failures = [];
+  let answered = 0;
+  for (const way of tries) {
+    const label = `${way.protocol === "sftp" ? "SFTP" : way.protocol === "ftps" ? "FTP with encryption" : "FTP"} on port ${way.port}`;
+    const door = await knock(host, way.port);
+    if (door === "dns") throw new ConnectError("address", `There is no server called ${host}. Check the spelling, or copy it again from your host's control panel.`);
+    if (door === "closed") {
+      note(`${label}: no answer`);
+      continue;
+    }
+    answered++;
+    let use = way.protocol;
+    if (use === "ftps" && !await offersTls(host, way.port)) {
+      if (!d.allowPlainFtp) {
+        note(`${label}: the server does not offer encryption`);
+        failures.push(new ConnectError("plain-only", `${host} only offers plain FTP, which sends your password unencrypted. SFTP or FTPS is safer if your host has it.`));
+        continue;
+      }
+      use = "ftp";
+    }
+    const site2 = normaliseSite({ name: host, host, port: way.port, protocol: use, username: d.username, password: d.password, privateKeyPath: d.privateKeyPath, passphrase: d.passphrase, remoteRoot: "/" });
+    const t = createTransport(site2);
+    try {
+      note(`${label}: logging in`);
+      await t.connect();
+      const { home, folders } = await findWebFolders(t, d.url, note);
+      return { host, protocol: use, port: way.port, home, folders };
+    } catch (err) {
+      const problem = describe(err, d);
+      note(`${label}: ${problem.problem === "login" ? "login not accepted" : problem.message}`);
+      failures.push(problem);
+      if (problem.problem === "hostkey") break;
+    } finally {
+      await t.close().catch(() => void 0);
+    }
+  }
+  if (!answered) {
+    throw new ConnectError("unreachable", `${host} did not answer on ${tries.map((t) => `port ${t.port}`).join(" or ")}. Check the server name. Some hosts also need FTP or SSH access turned on first, or your network may block it.`);
+  }
+  for (const kind of ["hostkey", "key", "login", "plain-only"]) {
+    const hit = failures.find((f) => f.problem === kind);
+    if (hit) throw hit;
+  }
+  throw failures[failures.length - 1] ?? new ConnectError("other", `Could not connect to ${host}.`);
+}
+var INDEX = /^(index|default|home)\.(html?|php|aspx?)$/i;
+var DOMAIN_LIKE = /^(?!\.)[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
+var WEB_NAMES = [["public_html", 40], ["httpdocs", 38], ["htdocs", 38], ["www", 30], ["html", 28], ["web", 20], ["webroot", 20], ["public", 15]];
+async function findWebFolders(t, url, note = () => void 0) {
+  const home = (await t.realpath(".").catch(() => "/") || "/").replace(/\\/g, "/");
+  const domain = domainOf(url);
+  const seen = /* @__PURE__ */ new Map();
+  let looks = 0;
+  const isDir = (e) => e.type !== "file";
+  const look = async (dir, score) => {
+    const had = seen.get(dir);
+    if (had) {
+      had.score = Math.max(had.score, score + (had.folder.index ? 5 : 0));
+      return had.list;
+    }
+    if (looks++ >= MAX_LOOKS) return [];
+    const list = await t.list(dir).catch(() => null);
+    if (!list) return [];
+    const index = list.some((e) => e.type === "file" && INDEX.test(e.name));
+    seen.set(dir, { folder: { path: dir, entries: list.length, index, confirmed: false }, score: score + (index ? 5 : 0), list });
+    return list;
+  };
+  const ofDomain = (name) => Boolean(domain) && name.toLowerCase().replace(/^www\./, "") === domain;
+  const top = await t.list(home);
+  const dirs = new Map(top.filter(isDir).map((e) => [e.name, e]));
+  for (const [name, score] of WEB_NAMES) {
+    const e = dirs.get(name);
+    if (!e || e.type === "link" && name === "www" && dirs.has("public_html")) continue;
+    const inside = await look(rjoin(home, name), score);
+    for (const sub of inside) if (isDir(sub) && ofDomain(sub.name)) await look(rjoin(home, name, sub.name), 60);
+  }
+  if (dirs.has("domains")) {
+    const names = (await t.list(rjoin(home, "domains")).catch(() => [])).filter((e) => isDir(e) && DOMAIN_LIKE.test(e.name));
+    names.sort((a, b) => Number(ofDomain(b.name)) - Number(ofDomain(a.name)));
+    for (const e of names) await look(rjoin(home, "domains", e.name, "public_html"), ofDomain(e.name) ? 70 : names.length === 1 ? 45 : 25);
+  }
+  for (const [name] of dirs) {
+    if (!DOMAIN_LIKE.test(name)) continue;
+    const inside = await look(rjoin(home, name), ofDomain(name) ? 65 : 12);
+    for (const [web] of WEB_NAMES) if (ofDomain(name) && inside.some((e) => isDir(e) && e.name === web)) await look(rjoin(home, name, web), 70);
+  }
+  if (top.some((e) => e.type === "file" && INDEX.test(e.name))) {
+    seen.set(home, { folder: { path: home, entries: top.length, index: true, confirmed: false }, score: seen.size ? 35 : 50, list: top });
+  }
+  if (!seen.size) {
+    for (const e of await t.list("/var/www").catch(() => [])) {
+      if (!isDir(e)) continue;
+      const inside = await look(rjoin("/var/www", e.name), ofDomain(e.name) ? 60 : e.name === "html" ? 30 : 10);
+      for (const web of ["public_html", "html", "public", "htdocs"]) if (e.name !== web && inside.some((x) => isDir(x) && x.name === web)) await look(rjoin("/var/www", e.name, web), ofDomain(e.name) ? 65 : 12);
+    }
+  }
+  const ranked = [...seen.values()].sort((a, b) => b.score - a.score || a.folder.path.length - b.folder.path.length);
+  if (domain && url && ranked.length) {
+    note(`checking which folder ${domain} is served from`);
+    const base = (/^https?:\/\//i.test(url) ? url : `https://${url}`).replace(/\/+$/, "");
+    for (const c2 of ranked.slice(0, 6)) {
+      if (await servesFrom(base, c2.list)) {
+        c2.folder.confirmed = true;
+        c2.score += 1e3;
+        break;
+      }
+    }
+    ranked.sort((a, b) => b.score - a.score);
+  }
+  return { home, folders: ranked.map((r) => r.folder).slice(0, 12) };
+}
+async function servesFrom(base, list) {
+  const rank = (n) => /\.(css|js|svg|png|jpe?g|webp|gif|ico)$/i.test(n) ? 0 : /\.(txt|xml|json)$/i.test(n) ? 1 : /^index\.html?$/i.test(n) ? 2 : 9;
+  const files = list.filter((e) => e.type === "file" && e.size > 0 && e.size < 1024 * 1024 && rank(e.name) < 9).sort((a, b) => rank(a.name) - rank(b.name) || a.size - b.size);
+  for (const f of files.slice(0, 3)) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), FETCH_WAIT_MS);
+    try {
+      const res = await fetch(`${base}/${encodeURIComponent(f.name)}`, { signal: ctrl.signal, headers: { "cache-control": "no-cache" } });
+      if (res.ok && (await res.arrayBuffer()).byteLength === f.size) return true;
+    } catch {
+      return false;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return false;
 }
 
 // packages/core/src/commands.ts
@@ -39549,6 +40142,7 @@ var DEFAULT_CONNECTIONS = 4;
 var VERIFY_SIZE_MAX_FILES = 50;
 var PARALLEL_MIN_FILES = 8;
 var TMP_SUFFIX = ".coolftp-tmp";
+var SERVER_CHECK_MAX_DIRS = 100;
 var BACKUP_ADDED_MAX = 500;
 var Progress = class {
   constructor(events, op, site2, totalFiles, totalBytes) {
@@ -39804,7 +40398,7 @@ var CoolFtp = class {
           if (direction === "upload") {
             await t.upload(local, remote, onProgress);
             if (opts.verifySize) {
-              const want = import_node_fs8.default.statSync(local).size;
+              const want = import_node_fs10.default.statSync(local).size;
               const got = await t.size(remote);
               if (got !== null && got !== want) throw new Error(`size check failed: the server has ${got} bytes, the local file has ${want}`);
               verified = got !== null;
@@ -39906,9 +40500,9 @@ var CoolFtp = class {
     const site2 = getSite(siteName);
     const t = await this.pool.acquire(site2, events);
     const remote = await this.resolveRemote(site2, t, remotePath);
-    const abs = import_node_path9.default.resolve(localPath2);
-    if (!import_node_fs8.default.existsSync(abs)) throw new Error(`Local path not found: ${abs}`);
-    const st = import_node_fs8.default.statSync(abs);
+    const abs = import_node_path11.default.resolve(localPath2);
+    if (!import_node_fs10.default.existsSync(abs)) throw new Error(`Local path not found: ${abs}`);
+    const st = import_node_fs10.default.statSync(abs);
     const projectRoot = await this.projectRootFor(opts.cwd, site2, t);
     const base = projectRoot ?? await this.resolveRemote(site2, t, site2.remoteRoot);
     const createdDirs = [];
@@ -39918,7 +40512,7 @@ var CoolFtp = class {
     let verified = 0;
     if (st.isFile()) {
       const rst = await t.stat(remote);
-      const target = rst?.type === "dir" ? rjoin(remote, import_node_path9.default.basename(abs)) : remote;
+      const target = rst?.type === "dir" ? rjoin(remote, import_node_path11.default.basename(abs)) : remote;
       createdDirs.push(...await t.mkdirp(rdirname(target)));
       const r = await this.transfer(t, "upload", abs, target, st.size, events, { verifySize: true });
       if (r.verified) verified++;
@@ -39970,10 +40564,10 @@ var CoolFtp = class {
     const base = projectRoot ?? await this.resolveRemote(site2, t, site2.remoteRoot);
     const list = [];
     for (const p of localPaths) {
-      const abs = import_node_path9.default.resolve(p);
-      if (!import_node_fs8.default.existsSync(abs)) throw new Error(`Local path not found: ${abs}`);
-      const st = import_node_fs8.default.statSync(abs);
-      const name = import_node_path9.default.basename(abs);
+      const abs = import_node_path11.default.resolve(p);
+      if (!import_node_fs10.default.existsSync(abs)) throw new Error(`Local path not found: ${abs}`);
+      const st = import_node_fs10.default.statSync(abs);
+      const name = import_node_path11.default.basename(abs);
       if (st.isFile()) list.push({ abs, target: rjoin(remote, name), size: st.size });
       else for (const f of walkLocalFiles(abs)) list.push({ abs: f.abs, target: rjoin(rjoin(remote, name), f.rel), size: f.size });
     }
@@ -40011,7 +40605,7 @@ var CoolFtp = class {
   async downloadMany(siteName, remotePaths, localDir, events = silentEvents()) {
     const site2 = getSite(siteName);
     const t = await this.pool.acquire(site2, events);
-    const local = import_node_path9.default.resolve(localDir);
+    const local = import_node_path11.default.resolve(localDir);
     const all = [];
     const roots = [];
     for (const p of remotePaths) roots.push(await this.resolveRemote(site2, t, p));
@@ -40020,14 +40614,14 @@ var CoolFtp = class {
       const st = known.get(remote);
       if (!st) throw new Error(`Remote path not found: ${remote}`);
       if (st.type !== "dir") {
-        all.push({ remote, local: import_node_path9.default.join(local, st.name), size: st.size });
+        all.push({ remote, local: import_node_path11.default.join(local, st.name), size: st.size });
         continue;
       }
-      const root = import_node_path9.default.join(local, st.name);
+      const root = import_node_path11.default.join(local, st.name);
       const walk = async (dir) => {
         for (const e of await t.list(dir)) {
           if (e.type === "dir") await walk(e.path);
-          else if (e.type === "file") all.push({ remote: e.path, local: import_node_path9.default.join(root, e.path.slice(remote.length).replace(/^\//, "")), size: e.size });
+          else if (e.type === "file") all.push({ remote: e.path, local: import_node_path11.default.join(root, e.path.slice(remote.length).replace(/^\//, "")), size: e.size });
         }
       };
       await walk(remote);
@@ -40058,7 +40652,7 @@ var CoolFtp = class {
     if (!manifest) return 0;
     for (const u of inside) {
       const rel = u.remote.slice(projectRoot.replace(/\/+$/, "").length + 1);
-      const st = import_node_fs8.default.statSync(u.abs);
+      const st = import_node_fs10.default.statSync(u.abs);
       manifest.files[rel] = { size: st.size, mtime: Math.floor(st.mtimeMs), hash: await hashFile(u.abs) };
     }
     manifest.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
@@ -40085,11 +40679,11 @@ var CoolFtp = class {
     const remote = await this.resolveRemote(site2, t, remotePath);
     const st = await t.stat(remote);
     if (!st) throw new Error(`Remote path not found: ${remote}`);
-    let local = import_node_path9.default.resolve(localPath2);
+    let local = import_node_path11.default.resolve(localPath2);
     let files = 0;
     let bytes = 0;
     if (st.type !== "dir") {
-      if (import_node_fs8.default.existsSync(local) && import_node_fs8.default.statSync(local).isDirectory()) local = import_node_path9.default.join(local, st.name);
+      if (import_node_fs10.default.existsSync(local) && import_node_fs10.default.statSync(local).isDirectory()) local = import_node_path11.default.join(local, st.name);
       await this.transfer(t, "download", local, remote, st.size, events);
       files = 1;
       bytes = st.size;
@@ -40106,7 +40700,7 @@ var CoolFtp = class {
       try {
         await this.withWorkers(site2, t, all, events, progress, async (w, e) => {
           const rel = e.path.slice(remote.length).replace(/^\//, "");
-          await this.transfer(w, "download", import_node_path9.default.join(local, rel), e.path, e.size, events, { progress });
+          await this.transfer(w, "download", import_node_path11.default.join(local, rel), e.path, e.size, events, { progress });
           files++;
           bytes += e.size;
         });
@@ -40123,7 +40717,8 @@ var CoolFtp = class {
   // ---------- projects / deploy ----------
   init(dir, config2) {
     getSite(config2.site);
-    return writeProjectConfig(dir, config2);
+    const before = readJson(import_node_path11.default.join(dir, PROJECT_FILE), {});
+    return writeProjectConfig(dir, { ...before.ignore ? { ignore: before.ignore } : {}, ...before.allow ? { allow: before.allow } : {}, ...config2 });
   }
   project(cwd, siteOverride) {
     return resolveProject(cwd, siteOverride);
@@ -40181,9 +40776,10 @@ var CoolFtp = class {
     return out;
   }
   async diff(cwd, opts = {}, events = silentEvents()) {
-    const { manifest: _m, ...rest } = await this.diffProject(resolveProject(cwd, opts.site), opts, events);
+    const { manifest: _m, present: _p, ...rest } = await this.diffProject(resolveProject(cwd, opts.site), { ...opts, cwd }, events);
     return rest;
   }
+  /** `present`: on a first deploy (no manifest yet), what the server already holds of the local files. */
   async diffProject(project, opts, events) {
     const site2 = getSite(project.config.site);
     events.log(`Scanning ${project.localDir}`);
@@ -40197,6 +40793,9 @@ var CoolFtp = class {
     const remoteRoot = await this.resolveRemote(site2, t, this.remoteRootFor(project, site2));
     const plan = { add: [], change: [], delete: [], unchanged: 0, bytes: 0, basis: "manifest" };
     const manifest = opts.force ? null : await this.readManifest(t, remoteRoot);
+    const listing = manifest ? void 0 : await this.remoteListing(t, remoteRoot);
+    const picked = opts.only?.length ? selectFiles(opts.only, { cwd: opts.cwd ?? project.root, root: project.root, localDir: project.localDir }, [.../* @__PURE__ */ new Set([...Object.keys(local), ...Object.keys(manifest?.files ?? listing ?? {})])]) : void 0;
+    const present = {};
     if (manifest) {
       for (const [rel, f] of Object.entries(local)) {
         const r = manifest.files[rel];
@@ -40205,8 +40804,7 @@ var CoolFtp = class {
         else plan.unchanged++;
       }
       for (const rel of Object.keys(manifest.files)) if (!local[rel]) plan.delete.push(rel);
-    } else {
-      const listing = await this.remoteListing(t, remoteRoot);
+    } else if (listing) {
       const empty = Object.keys(listing).length === 0;
       plan.basis = empty ? "fresh" : "listing";
       for (const [rel, f] of Object.entries(local)) {
@@ -40217,19 +40815,91 @@ var CoolFtp = class {
       if (!empty) {
         for (const rel of Object.keys(listing)) if (!local[rel]) plan.delete.push(rel);
       }
+      for (const [rel, f] of Object.entries(local)) if (rel in listing) present[rel] = listing[rel] === f.size ? f : { size: listing[rel], mtime: 0, hash: "" };
     }
+    if (picked) {
+      const total = { add: plan.add.length, change: plan.change.length, delete: plan.delete.length };
+      plan.add = plan.add.filter(picked);
+      plan.change = plan.change.filter(picked);
+      plan.delete = plan.delete.filter(picked);
+      plan.unchanged = Object.keys(local).filter(picked).length - plan.add.length - plan.change.length;
+      plan.others = { add: total.add - plan.add.length, change: total.change - plan.change.length, delete: total.delete - plan.delete.length };
+    }
+    const server = manifest ? await this.checkServer(t, remoteRoot, plan, manifest, project.config.keepBackups ?? DEFAULT_KEEP_BACKUPS) : [];
     for (const rel of [...plan.add, ...plan.change]) plan.bytes += local[rel].size;
     plan.add.sort();
     plan.change.sort();
     plan.delete.sort();
+    const warnings = [...reviewPlan(plan, local, project), ...server];
+    if (warnings.length) plan.warnings = warnings;
     events.emit({ type: "plan", site: site2.name, plan });
     this.pool.touch(site2.name);
-    return { project, site: publicSite(site2), remoteRoot, plan, local, manifest };
+    return { project, site: publicSite(site2), remoteRoot, plan, local, manifest, present };
+  }
+  /**
+   * The manifest says what coolFTP put there; a hosting panel, a CMS or another person may have
+   * changed it since. Look at the folders this deploy writes to and compare: a file that appeared
+   * there on its own becomes a change, so it is kept for undo instead of overwritten for good.
+   */
+  async checkServer(t, remoteRoot, plan, manifest, keep) {
+    const byDir = /* @__PURE__ */ new Map();
+    for (const rel of [...plan.add, ...plan.change]) {
+      const dir = rdirname(rjoin(remoteRoot, rel));
+      byDir.set(dir, [...byDir.get(dir) ?? [], rel]);
+    }
+    if (!byDir.size || byDir.size > SERVER_CHECK_MAX_DIRS) return [];
+    const added = new Set(plan.add);
+    const edited = [];
+    const found = [];
+    const gone = [];
+    for (const [dir, rels] of byDir) {
+      let entries;
+      try {
+        entries = await t.list(dir);
+      } catch (err) {
+        if (!isNotFound(err)) continue;
+        entries = [];
+      }
+      const sizes = new Map(entries.filter((e) => e.type === "file").map((e) => [e.name, e.size]));
+      for (const rel of rels) {
+        const size = sizes.get(import_node_path11.default.posix.basename(rel));
+        if (added.has(rel)) {
+          if (size === void 0) continue;
+          found.push(rel);
+          manifest.files[rel] = { size, mtime: 0, hash: "" };
+        } else if (size === void 0) gone.push(rel);
+        else if (manifest.files[rel]?.hash && manifest.files[rel].size !== size) {
+          edited.push(rel);
+          manifest.files[rel] = { size, mtime: 0, hash: "" };
+        }
+      }
+    }
+    if (found.length || gone.length) {
+      const move = /* @__PURE__ */ new Set([...found, ...gone]);
+      const stay = (rel) => !move.has(rel);
+      plan.add = [...plan.add.filter(stay), ...gone];
+      plan.change = [...plan.change.filter(stay), ...found];
+    }
+    const theirs = [...edited, ...found];
+    if (!theirs.length) return [];
+    const one = theirs.length === 1;
+    const say2 = (list, single, many) => list.length === 1 ? `${list[0]} ${single}` : list.length ? `${list.length} files ${many}` : "";
+    const what = [say2(edited, "was changed on the server since the last deploy", "were changed on the server since the last deploy"), say2(found, "is already on the server, but no deploy put it there", "are already on the server, but no deploy put them there")].filter(Boolean).join(", and ");
+    return [
+      {
+        kind: "server",
+        stop: keep <= 0,
+        files: theirs,
+        bytes: theirs.reduce((n, rel) => n + manifest.files[rel].size, 0),
+        suggest: [],
+        message: `${what}. This deploy replaces ${one ? "it" : "them"}` + (keep > 0 ? `; the server's version${one ? " is" : "s are"} kept, and undo puts ${one ? "it" : "them"} back.` : `, and backups are off for this project, so the server's version${one ? "" : "s"} would be lost.`)
+      }
+    ];
   }
   async deploy(cwd, opts = {}, events = silentEvents()) {
-    return this.deployFrom(resolveProject(cwd, opts.site), opts, events);
+    return this.deployFrom(resolveProject(cwd, opts.site), opts, events, void 0, cwd);
   }
-  async deployFrom(project, opts, events, historyRoot = project.root) {
+  async deployFrom(project, opts, events, historyRoot = project.root, cwd) {
     const started = Date.now();
     const site2 = getSite(project.config.site);
     if (project.config.build && !opts.skipBuild) {
@@ -40241,7 +40911,7 @@ var CoolFtp = class {
       const hash = gitCommitAll(project.root, msg);
       events.log(hash ? `Committed ${hash.slice(0, 7)}: ${msg}` : "Nothing to commit", hash ? "success" : "info");
     }
-    const { plan, local, remoteRoot, manifest: scanned } = await this.diffProject(project, { force: opts.force }, events);
+    const { plan, local, remoteRoot, manifest: scanned, present } = await this.diffProject(project, { force: opts.force, only: opts.only, cwd }, events);
     if (opts.delete && plan.delete.length && plan.basis !== "manifest" && !opts.deleteUntracked) {
       throw new Error(
         `Refusing --delete: the server has no coolFTP manifest yet, so ${plan.delete.length} remote file(s) there were never uploaded by coolFTP (${plan.delete.slice(0, 3).join(", ")}${plan.delete.length > 3 ? ", \u2026" : ""}). Deploy once without --delete to establish the manifest, or pass --delete-untracked if those files really should go.`
@@ -40252,6 +40922,9 @@ var CoolFtp = class {
       events.log(`Dry run: ${plan.add.length} to add, ${plan.change.length} to change, ${plan.delete.length} ${opts.delete ? "to delete" : "stale (use --delete)"}.`);
       return { dryRun: true, plan, remoteRoot, site: site2.name, urls: this.publicUrls(site2, project, remoteRoot, [...plan.add, ...plan.change]), createdDirs: [] };
     }
+    const stop = opts.confirm ? void 0 : stopMessage(plan.warnings ?? []);
+    if (stop) throw new Error(stop);
+    for (const w of plan.warnings ?? []) events.log(w.message, "warn");
     const t = await this.pool.acquire(site2, events);
     const uploads = [...plan.add, ...plan.change];
     const changeSet = new Set(plan.change);
@@ -40264,7 +40937,7 @@ var CoolFtp = class {
     const createdDirs = [];
     let connections = 1;
     if (total === 0) {
-      events.log("Nothing to deploy. Remote is up to date.", "success");
+      events.log(opts.only?.length ? "Nothing to deploy. The chosen files are already up to date." : "Nothing to deploy. Remote is up to date.", "success");
     } else {
       events.log(`Deploying ${uploads.length} file${uploads.length === 1 ? "" : "s"} (${formatBytes(plan.bytes)}) to ${site2.name}:${remoteRoot}`);
       const dirs = /* @__PURE__ */ new Set();
@@ -40282,7 +40955,7 @@ var CoolFtp = class {
       try {
         connections = await this.withWorkers(site2, t, uploads, events, progress, async (w, rel) => {
           const live = rjoin(remoteRoot, rel);
-          const localFile = import_node_path9.default.join(project.localDir, rel);
+          const localFile = import_node_path11.default.join(project.localDir, rel);
           if (backup && changeSet.has(rel)) {
             const tmp = live + TMP_SUFFIX;
             await this.transfer(w, "upload", localFile, tmp, local[rel].size, events, { progress, verifySize, as: live });
@@ -40307,7 +40980,7 @@ var CoolFtp = class {
       } catch (err) {
         progress.fail(err?.message || String(err));
         if (done.length && t.isConnected()) {
-          const partial2 = await this.readManifest(t, remoteRoot).catch(() => null) ?? { version: 1, updatedAt: "", files: {}, deploys: [] };
+          const partial2 = { version: 1, updatedAt: "", files: previous.updatedAt ? { ...prevFiles } : { ...present }, deploys: previous.deploys };
           for (const rel of done) partial2.files[rel] = local[rel];
           partial2.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
           await this.writeManifest(t, remoteRoot, partial2).catch(() => void 0);
@@ -40342,7 +41015,10 @@ var CoolFtp = class {
     }
     const files = { ...prevFiles };
     if (opts.delete) for (const rel of plan.delete) delete files[rel];
-    for (const rel of Object.keys(local)) files[rel] = local[rel];
+    if (opts.only?.length) {
+      if (!previous.updatedAt) Object.assign(files, present);
+      for (const rel of uploads) files[rel] = local[rel];
+    } else for (const rel of Object.keys(local)) files[rel] = local[rel];
     const record2 = {
       id,
       at: (/* @__PURE__ */ new Date()).toISOString(),
@@ -40561,8 +41237,8 @@ var CoolFtp = class {
     for (const rel of rels) {
       const url = this.publicUrlFor(site2, project, remoteRoot, rel);
       if (!url) continue;
-      const local = import_node_path9.default.join(project.localDir, rel);
-      out.push({ url, rel, local: import_node_fs8.default.existsSync(local) ? local : void 0 });
+      const local = import_node_path11.default.join(project.localDir, rel);
+      out.push({ url, rel, local: import_node_fs10.default.existsSync(local) ? local : void 0 });
     }
     return out;
   }
@@ -40654,26 +41330,26 @@ var CoolFtp = class {
       events.log(`This project has a build step. Rollback deploys the committed files of ${commit.slice(0, 7)} as they are; pass --build to run "${project.config.build}" in the checkout first.`, "warn");
     }
     events.log(`Rolling back ${site2.name} to ${label}`);
-    const tmp = import_node_fs8.default.mkdtempSync(import_node_path9.default.join(import_node_os3.default.tmpdir(), "coolftp-rollback-"));
+    const tmp = import_node_fs10.default.mkdtempSync(import_node_path11.default.join(import_node_os3.default.tmpdir(), "coolftp-rollback-"));
     gitWorktreeAdd(project.root, tmp, commit);
     try {
       const snapshot = {
         root: tmp,
-        localDir: import_node_path9.default.join(tmp, import_node_path9.default.relative(project.root, project.localDir)),
+        localDir: import_node_path11.default.join(tmp, import_node_path11.default.relative(project.root, project.localDir)),
         configPath: null,
         config: project.config
       };
-      if (!import_node_fs8.default.existsSync(snapshot.localDir)) throw new Error(`Commit ${commit.slice(0, 7)} has no "${project.config.localDir}" folder to deploy.`);
+      if (!import_node_fs10.default.existsSync(snapshot.localDir)) throw new Error(`Commit ${commit.slice(0, 7)} has no "${project.config.localDir}" folder to deploy.`);
       const result = await this.deployFrom(
         snapshot,
-        { delete: true, skipBuild: !opts.build, message: opts.message ?? `rollback to ${commit.slice(0, 7)}`, rollbackOf: commit },
+        { delete: true, confirm: true, skipBuild: !opts.build, message: opts.message ?? `rollback to ${commit.slice(0, 7)}`, rollbackOf: commit },
         events,
         project.root
       );
       return { ...result, commit };
     } finally {
       gitWorktreeRemove(project.root, tmp);
-      import_node_fs8.default.rmSync(tmp, { recursive: true, force: true });
+      import_node_fs10.default.rmSync(tmp, { recursive: true, force: true });
     }
   }
   // ---------- host keys ----------
@@ -40682,11 +41358,16 @@ var CoolFtp = class {
   }
   /** Forget the recorded SSH host key so the next connection trusts whatever the server presents. */
   trustSite(siteName) {
-    const site2 = getSite(siteName);
-    return { site: site2.name, forgot: forgetHostKey(site2.host, site2.port) };
+    const saved = this.sites().find((s) => s.name.toLowerCase() === siteName.toLowerCase());
+    if (saved) return { site: saved.name, forgot: forgetHostKey(saved.host, saved.port) };
+    const { host, port } = parseHost(siteName);
+    const keys = listHostKeys().filter((k) => port ? k.host === `${host}:${port}` : k.host.replace(/:\d+$/, "") === host);
+    if (!keys.length) getSite(siteName);
+    for (const k of keys) forgetHostKey(host, Number(k.host.slice(k.host.lastIndexOf(":") + 1)));
+    return { site: siteName, forgot: true };
   }
   historyFile(siteName) {
-    return import_node_path9.default.join(configDir(), "history", `${siteName.toLowerCase().replace(/[^a-z0-9_-]/g, "_")}.json`);
+    return import_node_path11.default.join(configDir(), "history", `${siteName.toLowerCase().replace(/[^a-z0-9_-]/g, "_")}.json`);
   }
   recordLocalHistory(siteName, record2, projectRoot) {
     const file = this.historyFile(siteName);
@@ -40760,7 +41441,7 @@ var RPC_METHODS = {
   removeMany: (cf, a, ev) => cf.removeMany(a.site, a.paths, ev),
   init: (cf, a) => cf.init(a.cwd, a.config),
   project: (cf, a) => cf.project(a.cwd, a.site),
-  diff: (cf, a, ev) => cf.diff(a.cwd, { site: a.site, force: a.force }, ev),
+  diff: (cf, a, ev) => cf.diff(a.cwd, { site: a.site, force: a.force, only: a.only }, ev),
   deploy: (cf, a, ev) => cf.deploy(a.cwd, a.options ?? {}, ev),
   history: (cf, a) => cf.history(a.site, a.limit),
   rollback: (cf, a, ev) => cf.rollback(a.cwd, { site: a.site, to: a.to, build: a.build, message: a.message }, ev),
@@ -40780,17 +41461,57 @@ async function dispatch(cf, method, args, events) {
   return h(cf, args ?? {}, events);
 }
 
+// packages/core/src/update.ts
+var import_node_path12 = __toESM(require("node:path"));
+var NPM_LATEST = "https://registry.npmjs.org/coolftp/latest";
+var PLUGIN_LATEST = "https://raw.githubusercontent.com/anivdel/coolFTP/main/plugins/coolftp/.claude-plugin/plugin.json";
+var DAY = 864e5;
+function isOlder(a, b) {
+  const parse3 = (v) => v.replace(/^v/, "").split("-")[0].split(".").map((n) => Number(n) || 0);
+  const [x, y] = [parse3(a), parse3(b)];
+  for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) < (y[i] ?? 0);
+  return false;
+}
+var HOW = {
+  plugin: "In Claude Code run: /plugin marketplace update coolftp, then /plugin update coolftp@coolftp, and restart the session. In the Claude desktop app: Plugins, coolftp, Update.",
+  cli: "Run: npm i -g coolftp@latest"
+};
+async function checkForUpdate(what, current, timeoutMs = 1500) {
+  if (process.env.COOLFTP_NO_UPDATE_CHECK || process.env.CI || !current || current === "0.0.0") return void 0;
+  const file = import_node_path12.default.join(configDir(), "update.json");
+  const cache = readJson(file, {});
+  let latest = cache[what]?.latest;
+  if (!cache[what] || Date.now() - cache[what].at > DAY || cache[what].at > Date.now()) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const url = process.env.COOLFTP_UPDATE_URL || (what === "plugin" ? PLUGIN_LATEST : NPM_LATEST);
+      const res = await fetch(url, { signal: ctrl.signal, headers: { accept: "application/json", "user-agent": "coolftp" } });
+      const body = res.ok ? await res.json() : {};
+      if (typeof body.version === "string" && /^\d+\.\d+\.\d+/.test(body.version)) latest = body.version;
+    } catch {
+    } finally {
+      clearTimeout(timer);
+    }
+    try {
+      writeJson(file, { ...cache, [what]: { at: Date.now(), latest } });
+    } catch {
+    }
+  }
+  return latest && isOlder(current, latest) ? { what, current, latest, how: HOW[what] } : void 0;
+}
+
 // packages/cli/src/runner.ts
-var import_node_fs9 = __toESM(require("node:fs"));
-var import_node_path10 = __toESM(require("node:path"));
+var import_node_fs11 = __toESM(require("node:fs"));
+var import_node_path13 = __toESM(require("node:path"));
 function hubFile() {
-  return import_node_path10.default.join(configDir(), "hub.json");
+  return import_node_path13.default.join(configDir(), "hub.json");
 }
 function readHubInfo() {
   const legacy = legacyConfigDir();
-  for (const file of [hubFile(), ...legacy ? [import_node_path10.default.join(legacy, "hub.json")] : []]) {
+  for (const file of [hubFile(), ...legacy ? [import_node_path13.default.join(legacy, "hub.json")] : []]) {
     try {
-      const info = JSON.parse(import_node_fs9.default.readFileSync(file, "utf8"));
+      const info = JSON.parse(import_node_fs11.default.readFileSync(file, "utf8"));
       if (info.port && info.token) return info;
     } catch {
     }
@@ -40817,7 +41538,7 @@ async function createRunner(opts) {
   const info = opts.direct ? null : readHubInfo();
   if (info) {
     const pong = await pingHub(info);
-    if (pong) return hubRunner(info, opts.agent, pong.version);
+    if (pong) return hubRunner(info, opts.agent, pong.version, opts.direct_cf);
   }
   return directRunner(opts.agent, opts.direct_cf);
 }
@@ -40846,59 +41567,92 @@ function directRunner(agent, cf = new CoolFtp()) {
     close: () => cf.close()
   };
 }
-function hubRunner(info, agent, appVersion) {
-  return {
+var REVIEW_SINCE = "0.3.0";
+function tooNewForApp(method, args, appVersion) {
+  if (appVersion && !isOlder(appVersion, REVIEW_SINCE)) return false;
+  const only = method === "diff" ? args.only : method === "deploy" ? args.options?.only : void 0;
+  if (!only?.length) return false;
+  if (method === "deploy" && args.options?.delete && !args.options?.dryRun) {
+    throw new Error(`The coolFTP app that is open${appVersion ? ` (${appVersion})` : ""} cannot delete chosen files only. Update it from https://coolftp.com, or close it, and run this again. Nothing was changed.`);
+  }
+  return true;
+}
+function hubRunner(info, agent, appVersion, shared) {
+  let own;
+  const reviews = Boolean(appVersion) && !isOlder(appVersion, REVIEW_SINCE);
+  const runner = {
     mode: "hub",
     hubPort: info.port,
     appVersion,
     async run(method, args, onEvent) {
-      let res;
-      try {
-        res = await fetch(`http://127.0.0.1:${info.port}/rpc`, {
-          method: "POST",
-          headers: { "content-type": "application/json", authorization: `Bearer ${info.token}` },
-          body: JSON.stringify({ method, args, agent })
-        });
-      } catch (err) {
-        throw new Error(`The coolFTP app stopped answering on port ${info.port} (${err?.message || String(err)}). Run the command again; it will fall back to a direct connection if the app is closed.`);
+      if (tooNewForApp(method, args, appVersion)) {
+        own ??= directRunner(agent, shared);
+        return own.run(method, args, onEvent);
       }
-      if (!res.ok || !res.body) throw new Error(`coolFTP app returned HTTP ${res.status}`);
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      let result;
-      let error2;
-      let finished = false;
-      const handle = (line) => {
-        if (!line.trim()) return;
-        const msg = JSON.parse(line);
-        if (msg.event && onEvent) onEvent(msg.event, msg.meta);
-        if ("result" in msg) {
-          result = msg.result;
-          finished = true;
-        }
-        if (msg.error) {
-          error2 = msg.error;
-          finished = true;
-        }
-      };
-      for (; ; ) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        let idx;
-        while ((idx = buffer.indexOf("\n")) >= 0) {
-          handle(buffer.slice(0, idx));
-          buffer = buffer.slice(idx + 1);
-        }
+      const options = args.options ?? {};
+      if (!reviews && method === "deploy" && !options.confirm && !options.dryRun) {
+        const d = await send("diff", { cwd: args.cwd, site: options.site, force: options.force });
+        const stop = stopMessage(reviewPlan(d.plan, d.local, d.project));
+        if (stop) throw new Error(stop);
       }
-      if (buffer.trim()) handle(buffer);
-      if (error2) throw new Error(error2);
-      if (!finished) throw new Error("coolFTP app closed the connection before finishing");
+      const result = await send(method, args, onEvent);
+      if (!reviews && method === "diff" && result?.plan && result.local && result.project) {
+        const warnings = reviewPlan(result.plan, result.local, result.project);
+        if (warnings.length) result.plan.warnings = warnings;
+      }
       return result;
     },
-    close: async () => void 0
+    close: async () => {
+      if (!shared) await own?.close();
+    }
   };
+  return runner;
+  async function send(method, args, onEvent) {
+    let res;
+    try {
+      res = await fetch(`http://127.0.0.1:${info.port}/rpc`, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${info.token}` },
+        body: JSON.stringify({ method, args, agent })
+      });
+    } catch (err) {
+      throw new Error(`The coolFTP app stopped answering on port ${info.port} (${err?.message || String(err)}). Run the command again; it will fall back to a direct connection if the app is closed.`);
+    }
+    if (!res.ok || !res.body) throw new Error(`coolFTP app returned HTTP ${res.status}`);
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let result;
+    let error2;
+    let finished = false;
+    const handle = (line) => {
+      if (!line.trim()) return;
+      const msg = JSON.parse(line);
+      if (msg.event && onEvent) onEvent(msg.event, msg.meta);
+      if ("result" in msg) {
+        result = msg.result;
+        finished = true;
+      }
+      if (msg.error) {
+        error2 = msg.error;
+        finished = true;
+      }
+    };
+    for (; ; ) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let idx;
+      while ((idx = buffer.indexOf("\n")) >= 0) {
+        handle(buffer.slice(0, idx));
+        buffer = buffer.slice(idx + 1);
+      }
+    }
+    if (buffer.trim()) handle(buffer);
+    if (error2) throw new Error(error2);
+    if (!finished) throw new Error("coolFTP app closed the connection before finishing");
+    return result;
+  }
 }
 function detectAgent(explicit) {
   if (explicit) return explicit;
@@ -40914,16 +41668,16 @@ function detectAgent(explicit) {
 function sandboxNote() {
   if (process.platform !== "win32" || process.env.COOLFTP_HOME) return void 0;
   for (const dir of sandboxShadowDirs()) {
-    if (import_node_fs9.default.existsSync(import_node_path10.default.join(dir, "sites.json"))) {
-      return `An older coolFTP left a sandboxed copy of its config at ${dir}. It is not used: sites are read from ${configDir()}. If a site is missing, add it again with "coolftp site add", and update any older coolFTP app or CLI so they share that folder.`;
+    if (import_node_fs11.default.existsSync(import_node_path13.default.join(dir, "sites.json"))) {
+      return `An older coolFTP is still saving to ${dir}. Sites added there are copied into ${configDir()}, which is the folder this version uses. Update the older coolFTP app, CLI or plugin so they share it.`;
     }
   }
   return void 0;
 }
 
 // packages/cli/src/mcp.ts
-var import_node_fs10 = __toESM(require("node:fs"));
-var import_node_path11 = __toESM(require("node:path"));
+var import_node_fs12 = __toESM(require("node:fs"));
+var import_node_path14 = __toESM(require("node:path"));
 
 // node_modules/zod/v3/external.js
 var external_exports = {};
@@ -41403,8 +42157,8 @@ function getErrorMap() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path12, errorMaps, issueData } = params;
-  const fullPath = [...path12, ...issueData.path || []];
+  const { data, path: path16, errorMaps, issueData } = params;
+  const fullPath = [...path16, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -41520,11 +42274,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path12, key) {
+  constructor(parent, value, path16, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path12;
+    this._path = path16;
     this._key = key;
   }
   get path() {
@@ -45162,10 +45916,10 @@ function assignProp(target, prop, value) {
     configurable: true
   });
 }
-function getElementAtPath(obj, path12) {
-  if (!path12)
+function getElementAtPath(obj, path16) {
+  if (!path16)
     return obj;
-  return path12.reduce((acc, key) => acc?.[key], obj);
+  return path16.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -45485,11 +46239,11 @@ function aborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path12, issues) {
+function prefixIssues(path16, issues) {
   return issues.map((iss) => {
     var _a;
     (_a = iss).path ?? (_a.path = []);
-    iss.path.unshift(path12);
+    iss.path.unshift(path16);
     return iss;
   });
 }
@@ -48902,11 +49656,11 @@ function normalizeObjectSchema(schema) {
   }
   return void 0;
 }
-function getDotPath(path12) {
-  if (path12.length === 0) {
+function getDotPath(path16) {
+  if (path16.length === 0) {
     return "object root";
   }
-  return path12.reduce((acc, seg, index) => {
+  return path16.reduce((acc, seg, index) => {
     if (index === 0) {
       return String(seg);
     }
@@ -55199,6 +55953,10 @@ function compactPlan(plan, max = 20) {
     change: capList(plan.change, max),
     delete: capList(plan.delete, max)
   };
+  if (plan.warnings?.length) {
+    out.warnings = plan.warnings.map((w) => ({ kind: w.kind, needsYes: w.stop, message: w.message, files: capList(w.files, 10), ...w.suggest.length ? { ignoreWith: w.suggest } : {} }));
+  }
+  if (plan.others) out.leftAlone = plan.others;
   for (const key of ["add", "change", "delete"]) {
     if (plan[key].length > max) {
       out.folders ??= {};
@@ -55213,6 +55971,501 @@ function formatDuration(ms) {
   const m = Math.round(s / 60);
   if (m < 60) return `${m} min`;
   return `${Math.floor(m / 60)}h ${m % 60}m`;
+}
+
+// packages/cli/src/setup.ts
+var import_node_crypto5 = __toESM(require("node:crypto"));
+var import_node_http = __toESM(require("node:http"));
+var import_node_child_process4 = require("node:child_process");
+
+// packages/cli/src/setup-page.ts
+function setupPage(nonce, start) {
+  const data = JSON.stringify(start).replace(/</g, "\\u003c");
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect your website \xB7 coolFTP</title>
+<style nonce="${nonce}">
+:root { color-scheme: dark; --bg: #0b0f17; --card: #101623; --field: #0c121d; --line: #2a3850; --text: #e6edf7; --muted: #94a3bd; --cyan: #38bdf8; --sky: #93c5fd; --accent: #2563eb; --green: #34d399; --yellow: #fbbf24; --red: #fb7185; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; padding: 40px 16px; color: var(--text); font: 15px/1.5 "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif; background: radial-gradient(1000px 500px at 20% -10%, #0c1a3a 0%, transparent 60%), radial-gradient(800px 460px at 100% 0%, #0b2a3a 0%, transparent 55%), var(--bg); }
+main { max-width: 520px; margin: 0 auto; }
+.brand { font-weight: 700; font-size: 18px; letter-spacing: -0.2px; margin-bottom: 20px; }
+.brand span { color: var(--cyan); }
+h1 { font-size: 26px; line-height: 1.2; letter-spacing: -0.4px; margin: 0 0 8px; text-wrap: balance; }
+p { margin: 0 0 16px; }
+.muted { color: var(--muted); }
+.card { background: var(--card); border: 1px solid #1f2a3d; border-radius: 14px; padding: 24px; }
+label, legend { display: block; font-weight: 600; margin: 0 0 6px; padding: 0; }
+.row { margin-bottom: 18px; }
+.hint { color: var(--muted); font-size: 13.5px; margin: 6px 0 0; }
+input:not([type=radio]):not([type=checkbox]), select { width: 100%; font: inherit; color: inherit; background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+input::placeholder { color: #64728c; }
+input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.pass { position: relative; }
+.pass input { padding-right: 68px !important; }
+.pass button { position: absolute; right: 6px; top: 6px; background: none; border: 0; color: var(--sky); font: inherit; font-size: 13.5px; padding: 5px 8px; cursor: pointer; border-radius: 6px; }
+.where { background: #0c1a30; border: 1px solid #1c3557; border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-top: 8px; }
+details { margin-bottom: 18px; }
+summary { cursor: pointer; color: var(--sky); border-radius: 6px; }
+details .row:first-of-type { margin-top: 14px; }
+.two { display: grid; grid-template-columns: 1fr 110px; gap: 12px; }
+.primary { width: 100%; font: inherit; font-weight: 650; color: #fff; background: var(--accent); border: 0; border-radius: 9px; padding: 12px 16px; cursor: pointer; }
+.primary:hover { background: #1d58d8; }
+.primary[disabled] { opacity: .6; cursor: default; }
+.link { background: none; border: 0; color: var(--sky); font: inherit; cursor: pointer; padding: 6px 0; margin-top: 10px; border-radius: 6px; }
+.msg { border-radius: 8px; padding: 11px 13px; margin-bottom: 16px; border: 1px solid; overflow-wrap: anywhere; }
+.bad { background: #2a1420; border-color: #6b2a3c; }
+.good { background: #0d2720; border-color: #1f5a48; }
+.steps { font-size: 13.5px; color: var(--muted); margin: 12px 0 0; padding: 0; list-style: none; }
+.folder { display: flex; gap: 11px; align-items: flex-start; border: 1px solid var(--line); border-radius: 9px; padding: 11px 13px; margin-bottom: 8px; font-weight: 400; cursor: pointer; }
+.folder:has(input:checked) { border-color: var(--cyan); background: #0c1a30; }
+.folder input { margin-top: 5px; accent-color: var(--cyan); }
+.folder code { font: 14px "Cascadia Code", Consolas, "SF Mono", monospace; overflow-wrap: anywhere; }
+.folder small { display: block; color: var(--muted); font-size: 13px; }
+.folder small.yes { color: var(--green); }
+fieldset { border: 0; padding: 0; margin: 0 0 18px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; margin: 10px 0 0; }
+.check input { margin-top: 5px; accent-color: var(--cyan); }
+.safe { font-size: 13.5px; color: var(--muted); margin: 18px 2px 0; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">cool<span>FTP</span></div>
+
+  <section id="details">
+    <h1 id="title">Connect your website</h1>
+    <p class="muted">Enter the login your web host gave you. coolFTP finds the right connection and folder for you.</p>
+    <form class="card" id="form" novalidate>
+      <div class="msg bad" id="error" role="alert" hidden></div>
+      <div class="row">
+        <label for="hosting">Who hosts your site?</label>
+        <select id="hosting"></select>
+        <div class="where" id="where" hidden></div>
+      </div>
+      <div class="row">
+        <label for="url">Website address</label>
+        <input id="url" autocomplete="off" spellcheck="false" placeholder="https://example.com">
+        <p class="hint">Used to check that each upload really went live.</p>
+      </div>
+      <div class="row">
+        <label for="server">Server name</label>
+        <input id="server" autocomplete="off" spellcheck="false" autocapitalize="off">
+      </div>
+      <div class="row">
+        <label for="username">Username</label>
+        <input id="username" autocomplete="off" spellcheck="false" autocapitalize="off">
+      </div>
+      <div class="row">
+        <label for="password">Password</label>
+        <div class="pass"><input id="password" type="password" autocomplete="off"><button type="button" id="show" aria-pressed="false">Show</button></div>
+        <p class="hint" id="keep" hidden>Leave empty to keep the saved password.</p>
+      </div>
+      <details id="more">
+        <summary>More options (SSH key, port)</summary>
+        <div class="row">
+          <label for="key">SSH private key file</label>
+          <input id="key" autocomplete="off" spellcheck="false" placeholder="~/.ssh/id_ed25519">
+          <p class="hint">Instead of a password, on servers that use keys.</p>
+        </div>
+        <div class="row">
+          <label for="passphrase">Key passphrase</label>
+          <input id="passphrase" type="password" autocomplete="off">
+        </div>
+        <div class="row two">
+          <div>
+            <label for="protocol">Connection</label>
+            <select id="protocol"><option value="">Find it for me</option><option value="sftp">SFTP (SSH)</option><option value="ftps">FTPS (encrypted FTP)</option></select>
+          </div>
+          <div>
+            <label for="port">Port</label>
+            <input id="port" inputmode="numeric" autocomplete="off" placeholder="auto">
+          </div>
+        </div>
+      </details>
+      <label class="check row" id="plainRow" hidden><input type="checkbox" id="allowPlain"><span>Connect without encryption. My password can be read by others on the network.</span></label>
+      <button class="primary" id="connect" type="submit">Connect</button>
+      <ul class="steps" id="steps" aria-live="polite" hidden></ul>
+    </form>
+    <p class="safe" id="safe"></p>
+  </section>
+
+  <section id="choose" hidden>
+    <h1>Connected</h1>
+    <p class="muted" id="via"></p>
+    <form class="card" id="saveForm" novalidate>
+      <div class="msg bad" id="saveError" role="alert" hidden></div>
+      <fieldset>
+        <legend>Which folder is your website in?</legend>
+        <div id="folders"></div>
+        <label class="folder"><input type="radio" name="folder" value="" id="otherPick"><span>Another folder</span></label>
+        <input id="otherFolder" aria-label="Another folder" autocomplete="off" spellcheck="false" placeholder="/public_html" hidden>
+      </fieldset>
+      <div class="row">
+        <label for="name">Name for this site</label>
+        <input id="name" autocomplete="off" maxlength="80">
+      </div>
+      <button class="primary" id="save" type="submit">Save site</button>
+      <button class="link" type="button" id="back">Change the login details</button>
+    </form>
+  </section>
+
+  <section id="done" hidden>
+    <h1>Your site is connected</h1>
+    <div class="msg good" id="doneText"></div>
+    <p>You can close this tab and go back to where you started. If you came from Claude, tell it you are done.</p>
+  </section>
+</main>
+<script nonce="${nonce}">
+"use strict";
+const start = ${data};
+const $ = (id) => document.getElementById(id);
+const base = location.pathname.replace(/\\/$/, "");
+const post = async (action, body) => {
+  try {
+    const r = await fetch(base + "/" + action, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    return await r.json();
+  } catch {
+    return { error: "This form is no longer running. Close the tab and start again from where you opened it." };
+  }
+};
+const say = (box, message) => { box.textContent = message || ""; box.hidden = !message; if (message) box.scrollIntoView({ block: "nearest" }); };
+const show = (id) => { for (const s of ["details", "choose", "done"]) $(s).hidden = s !== id; scrollTo(0, 0); };
+
+const pick = $("hosting");
+pick.append(new Option("Choose your host", ""));
+for (const p of start.presets) pick.append(new Option(p.name, p.id));
+const v = start.values;
+pick.value = v.hosting;
+if (!pick.value) pick.value = "";
+for (const id of ["url", "server", "username", "key", "port"]) $(id).value = v[id];
+if (v.protocol === "ftp") $("protocol").append(new Option("Plain FTP (not encrypted)", "ftp"));
+$("protocol").value = v.protocol;
+if (start.editing) $("title").textContent = "Update " + start.editing;
+$("keep").hidden = !v.hasPassword;
+$("more").open = Boolean(v.key);
+$("safe").textContent = "Your password is saved " + (start.encrypted ? "encrypted " : "") + "on this computer and sent only to your server. It does not go through the chat.";
+
+const hostChanged = () => {
+  const p = start.presets.find((x) => x.id === pick.value);
+  $("where").textContent = p ? p.where : "";
+  $("where").hidden = !p;
+  $("server").placeholder = p ? p.hostHint : "ftp.example.com";
+  $("username").placeholder = p ? p.userHint : "";
+};
+pick.addEventListener("change", hostChanged);
+hostChanged();
+const label = () => { const s = $("server").value.trim(); $("connect").textContent = s ? "Connect to " + s : "Connect"; };
+// A yes to sending the password unencrypted is a yes for that server only.
+$("server").addEventListener("input", () => { label(); $("allowPlain").checked = false; $("plainRow").hidden = true; });
+label();
+$("show").addEventListener("click", () => {
+  const hidden = $("password").type === "password";
+  $("password").type = hidden ? "text" : "password";
+  $("show").textContent = hidden ? "Hide" : "Show";
+  $("show").setAttribute("aria-pressed", String(hidden));
+});
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const need = [["server", "Type the server name your host gave you."], ["username", "Type the username your host gave you."]].find(([id]) => !$(id).value.trim());
+  if (need) { say($("error"), need[1]); $(need[0]).focus(); return; }
+  say($("error"), "");
+  $("connect").disabled = true;
+  $("connect").textContent = "Connecting\u2026";
+  $("steps").replaceChildren();
+  $("steps").hidden = false;
+  const poll = setInterval(async () => {
+    try {
+      const { notes } = await (await fetch(base + "/notes")).json();
+      $("steps").replaceChildren(...notes.map((n) => { const li = document.createElement("li"); li.textContent = n; return li; }));
+    } catch {}
+  }, 500);
+  const r = await post("connect", {
+    hosting: pick.value, url: $("url").value, server: $("server").value, username: $("username").value, password: $("password").value,
+    key: $("key").value, passphrase: $("passphrase").value, protocol: $("protocol").value, port: $("port").value, allowPlain: $("allowPlain").checked,
+  });
+  clearInterval(poll);
+  $("connect").disabled = false;
+  $("steps").hidden = true;
+  label();
+  if (r.error) {
+    say($("error"), r.error + (r.problem === "plain-only" ? " To connect anyway, tick the box above the Connect button." : ""));
+    $("plainRow").hidden = r.problem !== "plain-only";
+    if (r.problem === "login") $("password").focus();
+    if (r.problem === "address") $("server").focus();
+    return;
+  }
+  chooseFolder(r);
+});
+
+function chooseFolder(r) {
+  const how = { sftp: "SFTP", ftps: "encrypted FTP", ftp: "plain FTP, not encrypted" }[r.protocol];
+  $("via").textContent = "Logged in to " + r.host + " over " + how + ".";
+  const list = $("folders");
+  list.replaceChildren();
+  const known = r.folders.some((f) => f.path === v.folder);
+  r.folders.forEach((f, i) => {
+    const row = document.createElement("label");
+    row.className = "folder";
+    const radio = document.createElement("input");
+    radio.type = "radio"; radio.name = "folder"; radio.value = f.path;
+    radio.checked = known ? f.path === v.folder : i === 0;
+    const words = document.createElement("span");
+    const code = document.createElement("code");
+    code.textContent = f.path;
+    const small = document.createElement("small");
+    small.textContent = f.confirmed ? "Your website is served from here" : f.entries === 0 ? "Empty" : (f.index ? "Has a home page, " : "") + f.entries + (f.entries === 1 ? " item" : " items");
+    if (f.confirmed) small.className = "yes";
+    words.append(code, small);
+    row.append(radio, words);
+    list.append(row);
+  });
+  if (!r.folders.length || (v.folder && start.editing && !known)) {
+    $("otherPick").checked = true;
+    $("otherFolder").value = v.folder || r.home;
+  }
+  other();
+  $("name").value = r.name;
+  $("name").readOnly = Boolean(start.editing);
+  say($("saveError"), "");
+  show("choose");
+}
+const other = () => { $("otherFolder").hidden = !$("otherPick").checked; };
+$("saveForm").addEventListener("change", other);
+$("back").addEventListener("click", () => show("details"));
+$("saveForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const picked = document.querySelector("input[name=folder]:checked");
+  const folder = picked && picked.value ? picked.value : $("otherFolder").value.trim();
+  $("save").disabled = true;
+  const r = await post("save", { name: $("name").value, folder });
+  $("save").disabled = false;
+  if (r.error) return say($("saveError"), r.error);
+  $("password").value = "";
+  $("passphrase").value = "";
+  $("doneText").textContent = r.name + " is saved. Files go to " + folder + ".";
+  show("done");
+});
+</script>
+</body>
+</html>
+`;
+}
+
+// packages/cli/src/setup.ts
+var EXPIRES_MS = 30 * 6e4;
+var MAX_BODY = 64 * 1024;
+function withSavedSecrets(details, name) {
+  if (details.password || details.privateKeyPath || !name) return { details, reused: false };
+  if (!loadSites().some((s) => s.name.toLowerCase() === name.toLowerCase())) return { details, reused: false };
+  const saved = getSite(name);
+  if (!saved.password || saved.host.toLowerCase() !== details.host.trim().toLowerCase() || saved.username !== details.username.trim()) return { details, reused: false };
+  return { details: { ...details, password: saved.password }, reused: true };
+}
+function siteFrom(name, folder, details, probe, reused) {
+  const before = loadSites().find((s) => s.name.toLowerCase() === name.toLowerCase());
+  const { password: _p, passphrase: _pp, ...rest } = before ?? {};
+  return normaliseSite({
+    ...rest,
+    name,
+    host: probe.host,
+    port: probe.port,
+    protocol: probe.protocol,
+    username: details.username,
+    password: reused ? KEEP_SECRET : details.password || void 0,
+    privateKeyPath: details.privateKeyPath || void 0,
+    passphrase: details.passphrase || void 0,
+    remoteRoot: folder,
+    url: details.url || before?.url
+  });
+}
+function siteNameFrom(url, host) {
+  try {
+    if (url?.trim()) return new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`).hostname.replace(/^www\./, "");
+  } catch {
+  }
+  return host.replace(/^(ftp|sftp|ssh)\./, "");
+}
+function openBrowser(url) {
+  if (process.env.COOLFTP_NO_BROWSER || process.env.SSH_CONNECTION) return false;
+  const [cmd, args] = process.platform === "win32" ? ["rundll32", ["url.dll,FileProtocolHandler", url]] : process.platform === "darwin" ? ["open", [url]] : ["xdg-open", [url]];
+  if (process.platform === "linux" && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) return false;
+  try {
+    const child = (0, import_node_child_process4.spawn)(cmd, args, { detached: true, stdio: "ignore", windowsHide: true });
+    child.on("error", () => void 0);
+    child.unref();
+    return true;
+  } catch {
+    return false;
+  }
+}
+async function startSetup(prefill, save) {
+  const token = import_node_crypto5.default.randomBytes(24).toString("base64url");
+  const nonce = import_node_crypto5.default.randomBytes(16).toString("base64");
+  const editing = prefill.name ? loadSites().find((s) => s.name.toLowerCase() === prefill.name.toLowerCase()) : void 0;
+  let status = "open";
+  let saved;
+  let confirmed = false;
+  let problem;
+  let notes = [];
+  let busy = false;
+  let tested;
+  const waiting = /* @__PURE__ */ new Set();
+  const settle = () => {
+    for (const w of waiting) w();
+    waiting.clear();
+  };
+  const start = {
+    presets: HOST_PRESETS.map(({ tries: _t, ...p }) => p),
+    editing: editing?.name,
+    encrypted: process.platform === "win32",
+    values: {
+      name: editing?.name ?? prefill.name ?? "",
+      url: prefill.url ?? editing?.url ?? "",
+      hosting: prefill.hosting ?? (editing ? "other" : ""),
+      server: prefill.server ?? editing?.host ?? "",
+      username: prefill.username ?? editing?.username ?? "",
+      key: editing?.privateKeyPath ?? "",
+      protocol: editing ? editing.protocol : "",
+      port: editing ? String(editing.port) : "",
+      folder: editing?.remoteRoot ?? "",
+      hasPassword: Boolean(editing?.password)
+    }
+  };
+  const text = (v, max = 500) => typeof v === "string" ? v.trim().slice(0, max) : "";
+  const connect = async (b) => {
+    if (busy) return { error: "Still trying the last details. One moment." };
+    busy = true;
+    notes = [];
+    tested = void 0;
+    try {
+      const typed = {
+        host: text(b.server),
+        username: text(b.username),
+        // Not trimmed: a password may start or end with a space.
+        password: typeof b.password === "string" && b.password ? b.password.slice(0, 1e3) : void 0,
+        privateKeyPath: text(b.key) || void 0,
+        passphrase: typeof b.passphrase === "string" && b.passphrase ? b.passphrase.slice(0, 1e3) : void 0,
+        preset: text(b.hosting) || void 0,
+        protocol: ["sftp", "ftps", "ftp"].find((p) => p === b.protocol),
+        port: Number(b.port) > 0 && Number(b.port) < 65536 ? Number(b.port) : void 0,
+        url: text(b.url) || void 0,
+        allowPlainFtp: b.allowPlain === true
+      };
+      const { details, reused } = withSavedSecrets(typed, editing?.name);
+      if (!details.password && !details.privateKeyPath && details.preset !== "vps") return { error: "Type the password for this account, or choose an SSH key under More options.", problem: "login" };
+      const probe = await probeServer(details, (m) => notes.push(m));
+      tested = { details, probe, reused };
+      problem = void 0;
+      return { ok: true, protocol: probe.protocol, port: probe.port, host: probe.host, home: probe.home, folders: probe.folders, name: start.values.name || siteNameFrom(details.url, probe.host) };
+    } catch (err) {
+      problem = err instanceof ConnectError ? err.problem : "other";
+      return { error: err?.message || String(err), problem };
+    } finally {
+      busy = false;
+    }
+  };
+  const store = async (b) => {
+    if (!tested) return { error: "Connect first." };
+    const name = text(b.name, 80);
+    const folder = text(b.folder);
+    if (!name) return { error: "Give the site a name." };
+    if (!folder.startsWith("/") && !folder.startsWith("~")) return { error: "The folder has to start with /, for example /public_html." };
+    if (name.toLowerCase() !== editing?.name.toLowerCase() && loadSites().some((s) => s.name.toLowerCase() === name.toLowerCase())) return { error: `You already have a site called ${name}. Pick another name.` };
+    try {
+      saved = await save(siteFrom(name, folder, tested.details, tested.probe, tested.reused));
+    } catch (err) {
+      return { error: err?.message || String(err) };
+    }
+    confirmed = Boolean(tested.probe.folders.find((f) => f.path === saved.remoteRoot)?.confirmed);
+    tested = void 0;
+    status = "saved";
+    return { ok: true, name: saved.name };
+  };
+  const server = import_node_http.default.createServer((req, res) => {
+    const port = server.address()?.port;
+    const origin = `http://127.0.0.1:${port}`;
+    const send = (code, type, body) => {
+      res.writeHead(code, {
+        "content-type": `${type}; charset=utf-8`,
+        "cache-control": "no-store",
+        "referrer-policy": "no-referrer",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "content-security-policy": `default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; connect-src 'self'; img-src data:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'`
+      });
+      res.end(body);
+    };
+    const json = (body, code = 200) => send(code, "application/json", JSON.stringify(body));
+    const [, given, action = ""] = (req.url ?? "/").split("?")[0].split("/");
+    const okToken = given?.length === token.length && import_node_crypto5.default.timingSafeEqual(Buffer.from(given), Buffer.from(token));
+    if (!okToken || req.headers.host !== `127.0.0.1:${port}`) return send(404, "text/plain", "Not found");
+    if (req.method === "GET" && !action) return send(200, "text/html", setupPage(nonce, start));
+    if (req.method === "GET" && action === "notes") return json({ notes });
+    if (req.method !== "POST" || !["connect", "save", "cancel"].includes(action)) return send(404, "text/plain", "Not found");
+    if (req.headers.origin !== origin || !/^application\/json/.test(req.headers["content-type"] ?? "")) return send(403, "text/plain", "Forbidden");
+    const chunks = [];
+    let size = 0;
+    req.on("data", (c2) => {
+      size += c2.length;
+      if (size > MAX_BODY) req.destroy();
+      else chunks.push(c2);
+    });
+    req.on("end", () => {
+      let body;
+      try {
+        body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+      } catch {
+        return json({ error: "Bad request" }, 400);
+      }
+      if (status !== "open") return json({ error: "This form is finished. You can close the tab." });
+      if (action === "cancel") {
+        json({ ok: true });
+        return finish();
+      }
+      void (action === "connect" ? connect(body) : store(body)).then((r) => {
+        if (status === "saved") res.once("close", settle).once("finish", () => setTimeout(finish, 300));
+        json(r);
+      });
+    });
+  });
+  const finish = () => {
+    if (status === "open") status = "closed";
+    tested = void 0;
+    server.close();
+    server.closeAllConnections?.();
+    clearTimeout(expiry);
+    settle();
+  };
+  const expiry = setTimeout(finish, EXPIRES_MS);
+  expiry.unref();
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  server.unref();
+  const url = `http://127.0.0.1:${server.address().port}/${token}`;
+  return {
+    url,
+    opened: openBrowser(url),
+    prefill,
+    state: () => ({ status, site: saved, confirmed: status === "saved" ? confirmed : void 0, problem }),
+    wait: (ms) => status !== "open" ? Promise.resolve() : new Promise((resolve) => {
+      const timer = setTimeout(done, ms);
+      function done() {
+        clearTimeout(timer);
+        waiting.delete(done);
+        resolve();
+      }
+      waiting.add(done);
+    }),
+    close: finish
+  };
 }
 
 // packages/cli/src/mcp.ts
@@ -55230,7 +56483,7 @@ var liveFileName = (cwd) => cwd.toLowerCase().replace(/[^a-z0-9]+/g, "-").replac
 function liveProgress(method, cwd) {
   const dir = process.env.COOLFTP_LIVE_DIR;
   if (!dir || !MOVES.has(method)) return void 0;
-  const file = import_node_path11.default.join(dir, liveFileName(import_node_path11.default.resolve(cwd)));
+  const file = import_node_path14.default.join(dir, liveFileName(import_node_path14.default.resolve(cwd)));
   const active = /* @__PURE__ */ new Map();
   let job;
   let last = "";
@@ -55256,9 +56509,9 @@ function liveProgress(method, cwd) {
       etaMs: job?.etaMs
     };
     try {
-      import_node_fs10.default.mkdirSync(dir, { recursive: true });
-      import_node_fs10.default.writeFileSync(file + ".tmp", JSON.stringify(body));
-      import_node_fs10.default.renameSync(file + ".tmp", file);
+      import_node_fs12.default.mkdirSync(dir, { recursive: true });
+      import_node_fs12.default.writeFileSync(file + ".tmp", JSON.stringify(body));
+      import_node_fs12.default.renameSync(file + ".tmp", file);
     } catch {
     }
   };
@@ -55307,9 +56560,18 @@ function liveProgress(method, cwd) {
     }
   };
 }
-var localPath = (cwd, p) => import_node_path11.default.resolve(cwd || defaultCwd(), p);
+var localPath = (cwd, p) => import_node_path14.default.resolve(cwd || defaultCwd(), p);
 async function startMcpServer(factory, version2) {
   const server = new McpServer({ name: "coolftp", version: version2 });
+  let update;
+  let updateTold = false;
+  const pluginVersion = process.env.COOLFTP_PLUGIN_VERSION;
+  const updateCheck = checkForUpdate(pluginVersion ? "plugin" : "cli", pluginVersion || version2, 4e3).then((u) => update = u).catch(() => void 0);
+  const updateLine = () => {
+    if (!update || updateTold) return [];
+    updateTold = true;
+    return [`NOTE for the user: coolFTP ${update.what === "plugin" ? "plugin " : ""}${update.latest} is out, this is ${update.current}. ${update.how}`];
+  };
   const siteFor = async (runner, explicit, cwd) => {
     if (explicit) return explicit;
     const file = findProjectFile(cwd || defaultCwd());
@@ -55320,7 +56582,7 @@ async function startMcpServer(factory, version2) {
     const sites = await runner.run("sites", {});
     if (sites.length === 1) return sites[0].name;
     throw new Error(
-      sites.length === 0 ? "No coolFTP sites configured. Ask the user to add one in the coolFTP app or with `coolftp site add`." : `Several sites exist (${sites.map((s) => s.name).join(", ")}); pass site explicitly or run coolftp_init.`
+      sites.length === 0 ? "No server is saved in coolFTP yet. Call coolftp_add_site: it opens a form on the user's computer where they type their login. Never ask for a password in the chat." : `Several sites exist (${sites.map((s) => s.name).join(", ")}); pass site explicitly or run coolftp_init.`
     );
   };
   const call = async (method, args, project) => {
@@ -55390,6 +56652,7 @@ async function startMcpServer(factory, version2) {
   };
   const siteArg = external_exports.string().optional().describe("Site name. Defaults to the site in the nearest .coolftp.json, or the only saved site.");
   const cwdArg = external_exports.string().optional().describe("Project directory. Defaults to the COOLFTP_PROJECT setting, else the MCP server working directory.");
+  const onlyArg = external_exports.array(external_exports.string()).optional().describe('Only these files, folders or gitignore-style patterns of the project, e.g. ["index.html", "css", "*.svg"]. Everything else is left as it is. Omit for the whole project.');
   const pathNote = "Relative paths are relative to the project's remote directory from .coolftp.json (the same place deploy writes to), or the site root when the project has none. Paths starting with / are absolute on the server.";
   const target = async (runner, cwd, site2, p) => {
     const s = await siteFor(runner, site2, cwd);
@@ -55403,6 +56666,80 @@ async function startMcpServer(factory, version2) {
       try {
         const { result } = await call("sites", {});
         return text(result);
+      } catch (e) {
+        return fail(e);
+      }
+    }
+  );
+  let form;
+  server.tool(
+    "coolftp_add_site",
+    "Add a web server, or change the login of a saved one. Opens a form in the user's browser, served from their own computer, where they type the host, username and password; it tests the login, finds the folder the website is in, and saves it. You never see the password and must never ask for one in the chat. Waits about a minute; if the user needs longer the result says so, and calling this again (no arguments) picks up the same form. Pass what you already know to fill the form in.",
+    {
+      name: external_exports.string().optional().describe("Name for the site, e.g. the domain. A saved site's name opens that site for editing."),
+      url: external_exports.string().optional().describe("The website's public address, e.g. https://example.com"),
+      hosting: external_exports.enum(HOST_PRESETS.map((h) => h.id)).optional().describe("Who hosts the site, when known. vps: the user's own server with SSH. other: not sure."),
+      server: external_exports.string().optional().describe("FTP or SSH server name, only if the user said it"),
+      username: external_exports.string().optional().describe("Only if the user said it")
+    },
+    async (known) => {
+      try {
+        const runner = await factory.get();
+        const asked = Object.values(known).some(Boolean);
+        if (form && form.state().status === "closed") form = void 0;
+        if (form && asked && (known.name ?? form.prefill.name) !== form.prefill.name) {
+          form.close();
+          form = void 0;
+        }
+        if (!form) {
+          const sites = await runner.run("sites", {});
+          const editing = known.name && sites.some((s) => s.name.toLowerCase() === known.name.toLowerCase());
+          if (!editing && sites.length >= FREE_SITE_LIMIT) {
+            const license2 = await runner.run("license", {});
+            if (!license2.pro) {
+              return text({
+                status: "not started",
+                reason: `coolFTP Free covers ${FREE_SITE_LIMIT} site and ${sites.map((s) => s.name).join(", ")} ${sites.length === 1 ? "is" : "are"} saved. Pro is unlimited sites, one payment.`,
+                options: [`Pro: ${license2.buyUrl}, then coolftp_license with the key`, `Change the saved site instead: call this with name "${sites[0].name}"`]
+              });
+            }
+          }
+          form = await startSetup(known, async (site3) => (await factory.get()).run("addSite", { site: site3 }));
+        }
+        await form.wait(Number(process.env.COOLFTP_FORM_WAIT_MS) || 45e3);
+        const { status, site: site2, confirmed, problem } = form.state();
+        if (status === "saved") {
+          form = void 0;
+          return text({
+            status: "saved",
+            site: site2,
+            webFolder: confirmed ? "confirmed: the website is served from remoteRoot" : "chosen by the user, not confirmed against the live site",
+            next: "Link the project with coolftp_init, then coolftp_diff."
+          });
+        }
+        if (status === "closed") {
+          form = void 0;
+          return text({ status: "closed", note: "The form was closed without saving. Ask the user whether to open it again." });
+        }
+        return text({
+          status: "waiting for the user",
+          form: form.url,
+          opened: form.opened,
+          tell: `${form.opened ? "The form should be open in the user's browser." : "The browser could not be opened from here."} Give them this link in case they need it (it only works on this computer), say that the password goes in the form and not in the chat, and ask them to tell you when they are done. Then call coolftp_add_site again.`,
+          ...problem ? { lastTry: { login: "the server did not accept the username and password", address: "the server name was not found", unreachable: "the server did not answer", "plain-only": "the server only offers unencrypted FTP", hostkey: "the server's identity changed", key: "the SSH key could not be used", other: "the connection failed" }[problem] } : {}
+        });
+      } catch (e) {
+        return fail(e);
+      }
+    }
+  );
+  server.tool(
+    "coolftp_ignore",
+    "Never deploy these files from this project: adds gitignore-style patterns to its .coolftpignore. Use it when coolftp_diff or coolftp_deploy warns about files that do not belong on the server (its ignoreWith lists the patterns), once the user agrees. Files already on the server stay there.",
+    { cwd: cwdArg, patterns: external_exports.array(external_exports.string()).min(1).describe('For example ["*.mp4", "/backup.sql", "notes/"]') },
+    async ({ cwd, patterns }) => {
+      try {
+        return text(addIgnore(cwd || defaultCwd(), patterns));
       } catch (e) {
         return fail(e);
       }
@@ -55434,6 +56771,8 @@ async function startMcpServer(factory, version2) {
         const cfg = file ? readJson(file, { site: "" }) : null;
         const { result: connections, runner } = await call("connections", {});
         const note = runner.mode === "direct" ? sandboxNote() : void 0;
+        await Promise.race([updateCheck, new Promise((r) => setTimeout(r, 1500).unref())]);
+        if (update) updateTold = true;
         let site2;
         if (cfg?.site) {
           const { result: sites } = await call("sites", {});
@@ -55454,7 +56793,8 @@ async function startMcpServer(factory, version2) {
           cli: version2,
           mode: runner.mode,
           connections,
-          note
+          note,
+          update
         });
       } catch (e) {
         return fail(e);
@@ -55474,14 +56814,14 @@ async function startMcpServer(factory, version2) {
       ignore: external_exports.array(external_exports.string()).optional().describe("Extra gitignore-style patterns"),
       keepBackups: external_exports.number().int().min(0).optional().describe("Deploys whose previous versions stay on the server for undo (default 5, 0 disables)")
     },
-    async ({ cwd, site: site2, remoteRoot, url, localDir, build, ignore: ignore2, keepBackups }) => {
+    async ({ cwd, site: site2, remoteRoot, url, localDir, build, ignore: ignore4, keepBackups }) => {
       try {
         const config2 = { site: site2 };
         if (remoteRoot) config2.remoteRoot = remoteRoot;
         if (url) config2.url = url.replace(/\/+$/, "");
         if (localDir) config2.localDir = localDir;
         if (build) config2.build = build;
-        if (ignore2?.length) config2.ignore = ignore2;
+        if (ignore4?.length) config2.ignore = ignore4;
         if (keepBackups !== void 0) config2.keepBackups = keepBackups;
         const { result } = await call("init", { cwd: cwd || defaultCwd(), config: config2 });
         return text({ file: result, config: config2 });
@@ -55492,11 +56832,11 @@ async function startMcpServer(factory, version2) {
   );
   server.tool(
     "coolftp_diff",
-    "Preview a deploy: which files would be added, changed or are stale on the server. Uploads nothing. Long lists are summarised by folder.",
-    { cwd: cwdArg, site: siteArg, force: external_exports.boolean().optional().describe("Compare as if nothing had been deployed") },
-    async ({ cwd, site: site2, force }) => {
+    "Preview a deploy: which files would be added, changed or are stale on the server, plus warnings about files that look private or unexpected, and files someone changed on the server. Uploads nothing. Long lists are summarised by folder.",
+    { cwd: cwdArg, site: siteArg, only: onlyArg, force: external_exports.boolean().optional().describe("Compare as if nothing had been deployed") },
+    async ({ cwd, site: site2, only, force }) => {
       try {
-        const { result, log } = await call("diff", { cwd: cwd || defaultCwd(), site: site2, force });
+        const { result, log } = await call("diff", { cwd: cwd || defaultCwd(), site: site2, force, only });
         const r = result;
         return text({ site: r.site.name, remoteRoot: r.remoteRoot, plan: compactPlan(r.plan) }, log);
       } catch (e) {
@@ -55506,10 +56846,12 @@ async function startMcpServer(factory, version2) {
   );
   server.tool(
     "coolftp_deploy",
-    "Upload the project's changed files to its web server. Runs the configured build first. Use dryRun to preview, delete to remove stale remote files, commit to git-commit before deploying. The result says whether the site verified as live; only call it live when verify.ok is true. Previous versions of changed files stay on the server so coolftp_undo can revert.",
+    "Upload the project's changed files to its web server, or only some of them with only. Runs the configured build first. Use dryRun to preview, delete to remove stale remote files, commit to git-commit before deploying. The result says whether the site verified as live; only call it live when verify.ok is true. Previous versions of changed files stay on the server so coolftp_undo can revert. New files that look private, or that are large and ignored by git, hold the deploy: nothing is sent until they are ignored (coolftp_ignore), left out (only), or the user says yes (confirm).",
     {
       cwd: cwdArg,
       site: siteArg,
+      only: onlyArg,
+      confirm: external_exports.boolean().optional().describe("Send the files a previous call held back. Only after showing the user which files, and their yes."),
       message: external_exports.string().optional().describe("Short note stored with the deploy (and used as the commit message with commit=true)"),
       dryRun: external_exports.boolean().optional(),
       delete: external_exports.boolean().optional().describe("Delete remote files that no longer exist locally"),
@@ -55518,10 +56860,10 @@ async function startMcpServer(factory, version2) {
       skipBuild: external_exports.boolean().optional(),
       deleteUntracked: external_exports.boolean().optional().describe("Only with delete on a first deploy: also remove remote files coolFTP never uploaded. Ask the user before setting this.")
     },
-    async ({ cwd, site: site2, message, dryRun, delete: del, force, commit, skipBuild, deleteUntracked }) => {
+    async ({ cwd, site: site2, only, confirm, message, dryRun, delete: del, force, commit, skipBuild, deleteUntracked }) => {
       try {
-        const { result, log } = await call("deploy", { cwd: cwd || defaultCwd(), options: { site: site2, message, dryRun, delete: del, force, commit, skipBuild, deleteUntracked } });
-        return text(compactDeploy(result), log);
+        const { result, log } = await call("deploy", { cwd: cwd || defaultCwd(), options: { site: site2, only, confirm, message, dryRun, delete: del, force, commit, skipBuild, deleteUntracked } });
+        return text(compactDeploy(result), [...updateLine(), ...log]);
       } catch (e) {
         return fail(e);
       }
@@ -55606,10 +56948,10 @@ async function startMcpServer(factory, version2) {
     "coolftp_ls",
     `List a remote directory. ${pathNote}`,
     { cwd: cwdArg, site: siteArg, path: external_exports.string().optional().describe("Remote directory; defaults to the project's remote directory") },
-    async ({ cwd, site: site2, path: path12 }) => {
+    async ({ cwd, site: site2, path: path16 }) => {
       try {
         const runner = await factory.get();
-        const { site: s, path: rp } = await target(runner, cwd, site2, path12);
+        const { site: s, path: rp } = await target(runner, cwd, site2, path16);
         const { result } = await call("ls", { site: s, path: rp });
         const r = result;
         const lines = r.entries.map((e) => `${e.type === "dir" ? "d" : e.type === "link" ? "l" : "-"} ${String(e.size).padStart(10)}  ${e.mtime ? new Date(e.mtime).toISOString().slice(0, 16) : "                "}  ${e.name}${e.type === "dir" ? "/" : ""}`);
@@ -55624,10 +56966,10 @@ ${lines.join("\n") || "(empty)"}`);
     "coolftp_stat",
     `Check whether a remote path exists and get its type, size and date, without downloading it. ${pathNote}`,
     { cwd: cwdArg, site: siteArg, path: external_exports.string() },
-    async ({ cwd, site: site2, path: path12 }) => {
+    async ({ cwd, site: site2, path: path16 }) => {
       try {
         const runner = await factory.get();
-        const { site: s, path: rp } = await target(runner, cwd, site2, path12);
+        const { site: s, path: rp } = await target(runner, cwd, site2, path16);
         const { result } = await call("stat", { site: s, path: rp });
         return text(result ? { exists: true, site: s, ...result } : { exists: false, site: s, path: rp });
       } catch (e) {
@@ -55639,10 +56981,10 @@ ${lines.join("\n") || "(empty)"}`);
     "coolftp_read",
     `Read a text file from the server (up to 512 KB). ${pathNote}`,
     { cwd: cwdArg, site: siteArg, path: external_exports.string() },
-    async ({ cwd, site: site2, path: path12 }) => {
+    async ({ cwd, site: site2, path: path16 }) => {
       try {
         const runner = await factory.get();
-        const { site: s, path: rp } = await target(runner, cwd, site2, path12);
+        const { site: s, path: rp } = await target(runner, cwd, site2, path16);
         const { result } = await call("read", { site: s, path: rp });
         const r = result;
         return text(`${r.path}${r.truncated ? " (truncated)" : ""}
@@ -55657,10 +56999,10 @@ ${r.content}`);
     "coolftp_write",
     `Write text content to a file on the server, creating parent directories. ${pathNote}`,
     { cwd: cwdArg, site: siteArg, path: external_exports.string(), content: external_exports.string() },
-    async ({ cwd, site: site2, path: path12, content }) => {
+    async ({ cwd, site: site2, path: path16, content }) => {
       try {
         const runner = await factory.get();
-        const { site: s, path: rp } = await target(runner, cwd, site2, path12);
+        const { site: s, path: rp } = await target(runner, cwd, site2, path16);
         const { result, log } = await call("write", { site: s, path: rp, content });
         return text(result, log);
       } catch (e) {
@@ -55670,7 +57012,7 @@ ${r.content}`);
   );
   server.tool(
     "coolftp_upload",
-    `Upload a local file or directory to a remote path. The server confirms each file's size afterwards, and files inside the project's remote directory are recorded in the deploy manifest so the next deploy does not send them again. ${pathNote}`,
+    `Upload a local file or directory to a remote path. The server confirms each file's size afterwards, and files inside the project's remote directory are recorded in the deploy manifest so the next deploy does not send them again. To put some of a project's own files live, prefer coolftp_deploy with only: it keeps the previous versions for undo and checks the live site. ${pathNote}`,
     { cwd: cwdArg, site: siteArg, local: external_exports.string().describe("Absolute or cwd-relative local path"), remote: external_exports.string().optional().describe("Remote path; defaults to the project's remote directory") },
     async ({ cwd, site: site2, local, remote }) => {
       try {
@@ -55702,10 +57044,10 @@ ${r.content}`);
     "coolftp_mkdir",
     `Create a remote directory (and parents). ${pathNote}`,
     { cwd: cwdArg, site: siteArg, path: external_exports.string() },
-    async ({ cwd, site: site2, path: path12 }) => {
+    async ({ cwd, site: site2, path: path16 }) => {
       try {
         const runner = await factory.get();
-        const { site: s, path: rp } = await target(runner, cwd, site2, path12);
+        const { site: s, path: rp } = await target(runner, cwd, site2, path16);
         const { result, log } = await call("mkdir", { site: s, path: rp });
         return text(result, log);
       } catch (e) {
@@ -55717,10 +57059,10 @@ ${r.content}`);
     "coolftp_delete",
     `Delete a remote file or directory. Refuses to delete the site root. The coolFTP app asks the user to approve when it is open. ${pathNote}`,
     { cwd: cwdArg, site: siteArg, path: external_exports.string() },
-    async ({ cwd, site: site2, path: path12 }) => {
+    async ({ cwd, site: site2, path: path16 }) => {
       try {
         const runner = await factory.get();
-        const { site: s, path: rp } = await target(runner, cwd, site2, path12);
+        const { site: s, path: rp } = await target(runner, cwd, site2, path16);
         const { result, log } = await call("remove", { site: s, path: rp });
         return text(result, log);
       } catch (e) {
@@ -55748,8 +57090,174 @@ ${r.content}`);
   await server.connect(transport);
 }
 
+// packages/cli/src/guide.ts
+var import_node_path15 = __toESM(require("node:path"));
+var import_node_readline = __toESM(require("node:readline"));
+var import_node_stream = require("node:stream");
+var Asker = class {
+  muted = false;
+  rl;
+  lines = [];
+  waiting;
+  ended = false;
+  constructor() {
+    const out = new import_node_stream.Writable({
+      write: (chunk, _enc, cb) => {
+        if (!this.muted) process.stderr.write(chunk);
+        cb();
+      }
+    });
+    this.rl = import_node_readline.default.createInterface({ input: process.stdin, output: out, terminal: Boolean(process.stdin.isTTY) || process.env.COOLFTP_ASK === "tty" });
+    this.rl.on("line", (line) => {
+      if (this.waiting) this.waiting(line);
+      else this.lines.push(line);
+    });
+    this.rl.on("close", () => {
+      this.ended = true;
+      this.waiting?.(null);
+    });
+    this.rl.on("SIGINT", () => this.rl.close());
+  }
+  next() {
+    if (this.lines.length) return Promise.resolve(this.lines.shift());
+    if (this.ended) return Promise.reject(new Error("Cancelled. Nothing was saved."));
+    return new Promise((resolve, reject) => {
+      this.waiting = (line) => {
+        this.waiting = void 0;
+        if (line === null) reject(new Error("Cancelled. Nothing was saved."));
+        else resolve(line);
+      };
+    });
+  }
+  async ask(question, fallback = "") {
+    const prompt = `${question}${fallback ? ` [${fallback}]` : ""}: `;
+    if (this.ended) process.stderr.write(prompt);
+    else {
+      this.rl.setPrompt(prompt);
+      this.rl.prompt();
+    }
+    return (await this.next()).trim() || fallback;
+  }
+  async hidden(question) {
+    process.stderr.write(`${question}: `);
+    this.muted = true;
+    try {
+      return await this.next();
+    } finally {
+      this.muted = false;
+      process.stderr.write("\n");
+    }
+  }
+  async yes(question, fallback) {
+    const a = (await this.ask(`${question} ${fallback ? "[Y/n]" : "[y/N]"}`)).toLowerCase();
+    return a ? a.startsWith("y") : fallback;
+  }
+  async pick(question, options, fallback = 1) {
+    options.forEach((o, i) => process.stderr.write(`  ${String(i + 1).padStart(2)}. ${o}
+`));
+    for (; ; ) {
+      const n = Number(await this.ask(question, String(fallback)));
+      if (Number.isInteger(n) && n >= 1 && n <= options.length) return n - 1;
+      process.stderr.write(`  Type a number from 1 to ${options.length}.
+`);
+    }
+  }
+  close() {
+    this.rl.close();
+  }
+};
+var say = (s = "") => process.stderr.write(s + "\n");
+async function guidedAdd(name, given, deps) {
+  const existing = name ? loadSites().find((s) => s.name.toLowerCase() === name.toLowerCase()) : void 0;
+  if (!existing && loadSites().length >= FREE_SITE_LIMIT && !await deps.pro()) {
+    throw new Error(`coolFTP Free covers ${FREE_SITE_LIMIT} site and you already have ${loadSites().length}. Pro is unlimited: https://coolftp.com/#pro`);
+  }
+  const q = new Asker();
+  try {
+    say(existing ? `Updating ${existing.name}. Press Enter to keep what is in [brackets].` : "Add your server. Have your web host's FTP or SSH login at hand.");
+    say();
+    let preset = given.preset;
+    if (!preset && !existing) {
+      preset = HOST_PRESETS[await q.pick("Who hosts your site?", HOST_PRESETS.map((h) => h.name), HOST_PRESETS.length)].id;
+    }
+    const hosting = hostPreset(preset);
+    if (hosting) say(`
+${hosting.where}
+`);
+    const url = await q.ask("Website address, for example https://example.com (optional)", given.url ?? existing?.url);
+    let details = { host: given.host ?? existing?.host ?? "", username: given.username ?? existing?.username ?? "", url: url || void 0, preset, protocol: given.protocol ?? existing?.protocol, port: given.port ?? existing?.port, privateKeyPath: given.privateKeyPath ?? existing?.privateKeyPath, passphrase: given.passphrase, password: given.password };
+    let askPassword = !details.password;
+    for (let attempt = 1; ; attempt++) {
+      if (attempt > 1 || !given.host) details.host = await q.ask("Server name", details.host || void 0);
+      if (attempt > 1 || !given.username) details.username = await q.ask("Username", details.username || void 0);
+      if (askPassword) {
+        const keep = withSavedSecrets({ ...details, password: void 0 }, existing?.name).reused;
+        const typed = await q.hidden(keep ? "Password (hidden, Enter keeps the saved one)" : "Password (hidden, Enter to use an SSH key)");
+        details.password = typed || void 0;
+      }
+      askPassword = true;
+      const ready = withSavedSecrets(details, existing?.name);
+      try {
+        const probe = await probeServer(ready.details, (m) => say(`  ${m}`));
+        say(`
+Logged in to ${probe.host} over ${probe.protocol.toUpperCase()}.
+`);
+        const options = probe.folders.map((f) => `${f.path}  ${f.confirmed ? "(your website is served from here)" : f.entries ? `(${f.index ? "has a home page, " : ""}${f.entries} items)` : "(empty)"}`);
+        const at = probe.folders.findIndex((f) => f.path === existing?.remoteRoot);
+        const n = options.length ? await q.pick("Which folder is your website in?", [...options, "another folder"], (at < 0 ? 0 : at) + 1) : 0;
+        let folder = probe.folders[n]?.path;
+        while (!folder) {
+          const typed = await q.ask("Folder on the server", existing?.remoteRoot ?? probe.home);
+          if (/^[/~]/.test(typed)) folder = typed;
+          else say("  It has to start with /, for example /public_html.");
+        }
+        let siteName = existing?.name ?? name ?? "";
+        while (!siteName) {
+          const typed = await q.ask("Name for this site", siteNameFrom(details.url, probe.host));
+          if (loadSites().some((s) => s.name.toLowerCase() === typed.toLowerCase())) say(`  You already have a site called ${typed}.`);
+          else siteName = typed;
+        }
+        const site2 = await deps.save(siteFrom(siteName, folder, details, probe, ready.reused));
+        say(`
+\u2714 ${site2.name} is saved. Files go to ${site2.remoteRoot}.`);
+        const here = process.cwd();
+        let linked;
+        if (!findProjectFile(here) && import_node_path15.default.resolve(here) !== import_node_path15.default.resolve(process.env.USERPROFILE || process.env.HOME || "")) {
+          if (await q.yes(`Deploy this folder (${here}) to it from now on?`, false)) linked = await deps.link(site2.name);
+        }
+        say(linked ? "\nNext: coolftp diff shows what would go up, coolftp deploy sends it." : `
+Next: in your project folder run  coolftp init "${site2.name}"  and then  coolftp deploy`);
+        return { site: site2, linked };
+      } catch (err) {
+        if (!(err instanceof ConnectError)) throw err;
+        say(`
+\u2716 ${err.message}
+`);
+        if (err.problem === "hostkey") throw err;
+        if (err.problem === "plain-only" && await q.yes("Connect without encryption anyway?", false)) {
+          details = { ...details, allowPlainFtp: true };
+          askPassword = false;
+          given = { ...given, host: details.host, username: details.username };
+          attempt = 0;
+          continue;
+        }
+        if (attempt >= 5) throw new Error("Could not connect. Nothing was saved.");
+      }
+    }
+  } finally {
+    q.close();
+  }
+}
+async function readStdinSecret() {
+  const chunks = [];
+  for await (const c2 of process.stdin) chunks.push(Buffer.from(c2));
+  const secret = Buffer.concat(chunks).toString("utf8").replace(/\r?\n$/, "");
+  if (!secret) throw new Error("--password-stdin was given but nothing arrived on standard input.");
+  return secret;
+}
+
 // packages/cli/src/coolftp.ts
-var VERSION = true ? "0.2.0" : "0.0.0";
+var VERSION = true ? "0.3.0" : "0.0.0";
 var EXIT_VERIFY_FAILED = 3;
 var useColor = process.stdout.isTTY && !process.env.NO_COLOR;
 var c = {
@@ -55877,7 +57385,7 @@ async function resolveSite(runner, explicit) {
   }
   const sites = await runner.run("sites", {});
   if (sites.length === 1) return sites[0].name;
-  if (sites.length === 0) throw new Error("No sites yet. Add one: coolftp site add <name> --host <host> --user <user>");
+  if (sites.length === 0) throw new Error("No sites yet. Add one: coolftp site add");
   throw new Error(`Several sites exist (${sites.map((s) => s.name).join(", ")}). Pass --site <name> or run coolftp init <site>.`);
 }
 async function resolveTarget(runner, explicit, p) {
@@ -55885,18 +57393,38 @@ async function resolveTarget(runner, explicit, p) {
   return { site: site2, path: projectRemotePath(process.cwd(), site2, cleanRemotePath(p)) };
 }
 var site = program2.command("site").description("manage saved servers");
-site.command("add <name>").description("add or update a server").requiredOption("-H, --host <host>", "hostname").requiredOption("-u, --user <user>", "username").option("-p, --port <port>", "port (22 for sftp, 21 for ftp)").option("--protocol <protocol>", "sftp | ftp | ftps", "sftp").option("--password <password>", "password (stored in plain text; prefer --key for sftp)").option("-k, --key <path>", "private key path (defaults to ~/.ssh/id_ed25519 or id_rsa)").option("--passphrase <passphrase>", "private key passphrase").option("-r, --root <remoteRoot>", "remote directory to deploy into", "/").option("-l, --local <localRoot>", "default local project directory").option("--color <hex>", "accent colour in the app").option("--url <url>", "public URL the remote root is served at (enables post-deploy checks)").option("--connections <n>", "parallel connections for large FTP transfers (default 4)").action(
+site.command("add [name]").description("add or update a server; without --host and --user it asks, tests the login and finds the web folder").option("-H, --host <host>", "hostname").option("-u, --user <user>", "username").option("--browser", "fill in the details on a page in your browser instead of the terminal").option("-p, --port <port>", "port (22 for sftp, 21 for ftp)").option("--protocol <protocol>", "sftp | ftp | ftps (default sftp)").option("--password <password>", "password (stays in your shell history; prefer --password-stdin, or leave it out to be asked)").option("--password-stdin", "read the password from standard input").option("-k, --key <path>", "private key path (defaults to ~/.ssh/id_ed25519 or id_rsa)").option("--passphrase <passphrase>", "private key passphrase").option("-r, --root <remoteRoot>", "remote directory to deploy into (default /)").option("-l, --local <localRoot>", "default local project directory").option("--color <hex>", "accent colour in the app").option("--url <url>", "public URL the remote root is served at (enables post-deploy checks)").option("--connections <n>", "parallel connections for large FTP transfers (default 4)").action(
   (name, o) => withRunner(async (r, g) => {
+    if (o.protocol && !["sftp", "ftp", "ftps"].includes(o.protocol)) throw new Error(`Unknown protocol "${o.protocol}". Use sftp, ftps or ftp.`);
+    const save = (site2) => r.run("addSite", { site: site2 });
+    if (o.browser) return addInBrowser(name, o, save, g);
+    const complete = name && o.host && o.user;
+    if (!complete) {
+      if (!process.stdin.isTTY && !process.env.COOLFTP_ASK) {
+        throw new Error("Without a terminal to ask in, coolftp site add needs a name, --host and --user (and --password-stdin or --key). Or use --browser to fill it in on a page.");
+      }
+      const res = await guidedAdd(
+        name,
+        { host: o.host, username: o.user, password: o.password, privateKeyPath: o.key, passphrase: o.passphrase, protocol: o.protocol, port: Number(o.port) || void 0, url: o.url },
+        {
+          save,
+          link: (siteName) => r.run("init", { cwd: process.cwd(), config: { site: siteName } }),
+          pro: async () => (await r.run("license", {})).pro
+        }
+      );
+      return { ...res.site, linked: res.linked };
+    }
+    const protocol = o.protocol ?? "sftp";
     const s = {
       name,
       host: o.host,
       username: o.user,
-      port: Number(o.port) || (o.protocol === "sftp" ? 22 : 21),
-      protocol: o.protocol,
-      password: o.password,
+      port: Number(o.port) || (protocol === "sftp" ? 22 : 21),
+      protocol,
+      password: o.passwordStdin ? await readStdinSecret() : o.password,
       privateKeyPath: o.key,
       passphrase: o.passphrase,
-      remoteRoot: cleanRemotePath(o.root),
+      remoteRoot: cleanRemotePath(o.root ?? "/"),
       localRoot: o.local,
       color: o.color,
       url: o.url,
@@ -55915,6 +57443,20 @@ site.command("add <name>").description("add or update a server").requiredOption(
     return saved;
   })
 );
+async function addInBrowser(name, o, save, g) {
+  const form = await startSetup({ name, url: o.url, server: o.host, username: o.user }, save);
+  process.stderr.write(form.opened ? `Fill in the page that just opened in your browser. If none did, open ${form.url}
+` : `Open this page in a browser on this computer:
+${form.url}
+`);
+  await form.wait(30 * 6e4);
+  const { site: added } = form.state();
+  form.close();
+  if (!added) throw new Error("The form was closed. Nothing was saved.");
+  if (!g.json) process.stderr.write(c.green(`\u2714 ${added.name} is saved. Files go to ${added.remoteRoot}.
+`));
+  return added;
+}
 site.command("list").alias("ls").description("list saved servers").action(
   () => withRunner(async (r, g) => {
     const sites = await r.run("sites", {});
@@ -55943,7 +57485,7 @@ site.command("test [name]").description("connect and list the remote root").acti
     return r.run("test", { site: s }, printer(g));
   })
 );
-site.command("trust <name>").description("forget the recorded SSH host key for a site (after a server rebuild)").action(
+site.command("trust <name>").description("forget the recorded SSH host key for a site or a host name (after a server rebuild)").action(
   (name) => withRunner(async (r, g) => {
     const res = await r.run("trustSite", { site: name });
     if (!g.json) process.stderr.write(res.forgot ? c.green(`\u2714 forgot host key for ${res.site}; the next connection will record the new one
@@ -55984,13 +57526,15 @@ program2.command("status").description("show the project link, the desktop app h
     const cfg = file ? readJson(file, { site: "" }) : null;
     const hub = readHubInfo();
     const note = r.mode === "direct" ? sandboxNote() : void 0;
+    const update = await checkForUpdate("cli", VERSION);
     const info = {
       project: file,
       config: cfg,
       app: r.mode === "hub" ? { running: true, port: r.hubPort, pid: hub?.pid, version: r.appVersion } : { running: false },
       cli: VERSION,
       agent: g.agent,
-      note
+      note,
+      update
     };
     if (!g.json) {
       process.stdout.write(`${c.bold("project")}  ${file ?? c.dim("no .coolftp.json (run coolftp init <site>)")}
@@ -56006,6 +57550,8 @@ program2.command("status").description("show the project link, the desktop app h
       process.stdout.write(`${c.bold("config")}   ${configDir()}${r.mode === "hub" ? c.dim("  (sites come from the app while it is open)") : ""}
 `);
       if (note) process.stdout.write(c.yellow(`! ${note}
+`));
+      if (update) process.stdout.write(c.yellow(`! coolftp ${update.latest} is out, you have ${update.current}. ${update.how}
 `));
     }
     return { ...info, configDir: configDir() };
@@ -56057,13 +57603,13 @@ program2.command("cat <path>").description("print a remote file").option("-s, --
 program2.command("push <local> [remote]").description("upload a file or directory (remote defaults to the project's remote directory, or the site root)").option("-s, --site <name>").action(
   (local, remote, o) => withRunner(async (r, g) => {
     const { site: s, path: rp } = await resolveTarget(r, o.site, remote);
-    return r.run("upload", { site: s, local: import_node_path12.default.resolve(local), remote: rp ?? "", cwd: process.cwd() }, printer(g));
+    return r.run("upload", { site: s, local: import_node_path16.default.resolve(local), remote: rp ?? "", cwd: process.cwd() }, printer(g));
   })
 );
 program2.command("pull <remote> [local]").description("download a file or directory (local defaults to the current directory)").option("-s, --site <name>").action(
   (remote, local, o) => withRunner(async (r, g) => {
     const { site: s, path: rp } = await resolveTarget(r, o.site, remote);
-    return r.run("download", { site: s, remote: rp, local: import_node_path12.default.resolve(local ?? ".") }, printer(g));
+    return r.run("download", { site: s, remote: rp, local: import_node_path16.default.resolve(local ?? ".") }, printer(g));
   })
 );
 program2.command("rm <path>").description("delete a remote file or directory").option("-s, --site <name>").action(
@@ -56103,16 +57649,25 @@ function printPlan(plan, remoteRoot, siteName, showDelete) {
   w(
     c.bold(`${plan.add.length} new, ${plan.change.length} changed, ${plan.delete.length} stale, ${plan.unchanged} unchanged`) + c.dim(`  ${formatBytes(plan.bytes)} to upload`)
   );
+  const o = plan.others;
+  if (o && o.add + o.change + o.delete) w(c.dim(`left alone: ${o.add} new, ${o.change} changed, ${o.delete} stale file(s) outside what you chose`));
+  for (const n of plan.warnings ?? []) {
+    w(c.yellow(`${n.stop ? "\u270B" : "!"} ${n.message}`));
+    if (n.kind !== "large") for (const f of n.files.slice(0, 8)) w(c.dim(`    ${f}`));
+    if (n.kind !== "large" && n.files.length > 8) w(c.dim(`    \u2026 and ${n.files.length - 8} more`));
+    if (n.suggest.length) w(c.dim(`    keep off the server: coolftp ignore ${n.suggest.slice(0, 6).map((s) => `"${s}"`).join(" ")}${n.suggest.length > 6 ? " \u2026" : ""}`));
+  }
+  if (plan.warnings?.some((n) => n.stop)) w(c.yellow("  deploy will ask for a yes (--yes) before sending these"));
 }
-program2.command("diff").description("show what deploy would upload, without uploading").option("-s, --site <name>").option("-f, --force", "compare as if nothing had been deployed").action(
-  (o) => withRunner(async (r, g) => {
-    const res = await r.run("diff", { cwd: process.cwd(), site: o.site, force: o.force }, printer(g));
+program2.command("diff [paths...]").description("show what deploy would upload, without uploading (all of it, or only the given files, folders or patterns)").option("-s, --site <name>").option("-f, --force", "compare as if nothing had been deployed").action(
+  (paths, o) => withRunner(async (r, g) => {
+    const res = await r.run("diff", { cwd: process.cwd(), site: o.site, force: o.force, only: paths.length ? paths : void 0 }, printer(g));
     if (!g.json) printPlan(res.plan, res.remoteRoot, res.site.name, false);
     return { plan: res.plan, remoteRoot: res.remoteRoot, site: res.site.name };
   })
 );
-program2.command("deploy").description("upload changed files of this project to its site").option("-s, --site <name>").option("-m, --message <text>", "note stored with the deploy record").option("--delete", "remove remote files that no longer exist locally").option("--delete-untracked", "with --delete on a first deploy: also remove remote files coolFTP never uploaded").option("-n, --dry-run", "show the plan and stop").option("-f, --force", "re-upload every file").option("-c, --commit", "git add -A && git commit -m <message> before deploying").option("--no-build", "skip the configured build command").action(
-  (o) => withRunner(async (r, g) => {
+program2.command("deploy [paths...]").description("upload changed files of this project to its site (all of them, or only the given files, folders or patterns)").option("-s, --site <name>").option("-m, --message <text>", "note stored with the deploy record").option("--delete", "remove remote files that no longer exist locally").option("--delete-untracked", "with --delete on a first deploy: also remove remote files coolFTP never uploaded").option("-n, --dry-run", "show the plan and stop").option("-f, --force", "re-upload every file").option("-c, --commit", "git add -A && git commit -m <message> before deploying").option("--no-build", "skip the configured build command").option("-y, --yes", "send files the check holds back (they look private, or are large and ignored by git)").action(
+  (paths, o) => withRunner(async (r, g) => {
     const res = await r.run(
       "deploy",
       {
@@ -56125,16 +57680,43 @@ program2.command("deploy").description("upload changed files of this project to 
           dryRun: o.dryRun,
           force: o.force,
           commit: o.commit,
-          skipBuild: o.build === false
+          skipBuild: o.build === false,
+          only: paths.length ? paths : void 0,
+          confirm: o.yes
         }
       },
       printer(g)
     );
     if (!g.json && res.dryRun) printPlan(res.plan, res.remoteRoot, res.site, Boolean(o.delete));
     if (!g.json) printDeployExtras(res);
+    if (!g.json && process.stderr.isTTY) {
+      const update = await checkForUpdate("cli", VERSION, 800);
+      if (update) process.stderr.write(c.dim(`coolftp ${update.latest} is out, you have ${update.current}. ${update.how}
+`));
+    }
     return res;
   })
 );
+program2.command("ignore <patterns...>").description("never deploy these files, folders or gitignore-style patterns from this project").action((patterns) => {
+  const g = globals();
+  try {
+    const res = addIgnore(process.cwd(), patterns);
+    if (g.json) process.stdout.write(JSON.stringify(res, null, 2) + "\n");
+    else {
+      if (res.added.length) process.stderr.write(c.green(`\u2714 added to ${res.file}: ${res.added.join(", ")}
+`));
+      if (res.already.length) process.stderr.write(c.dim(`already ignored: ${res.already.join(", ")}
+`));
+      process.stderr.write(c.dim("  files already on the server stay there; coolftp rm removes one\n"));
+    }
+  } catch (err) {
+    const msg = err.message;
+    if (g.json) process.stdout.write(JSON.stringify({ error: msg }) + "\n");
+    else process.stderr.write(c.red(`\u2716 ${msg}
+`));
+    process.exitCode = 1;
+  }
+});
 function printVerify(v) {
   if (v.ok) {
     process.stdout.write(v.stale ? c.yellow(`! live, but ${v.stale} file${v.stale === 1 ? " is" : "s are"} still served from an old copy (a cache or CDN in front of the server)
@@ -56254,7 +57836,7 @@ program2.command("mcp").description("run as an MCP server over stdio (for Claude
   await startMcpServer(factory, VERSION);
 });
 program2.command("agent-setup").description("print the snippets that wire coolFTP into Claude Code and other agents").action(() => {
-  const bin = process.argv[1] ? import_node_path12.default.resolve(process.argv[1]) : "coolftp";
+  const bin = process.argv[1] ? import_node_path16.default.resolve(process.argv[1]) : "coolftp";
   process.stdout.write(`${c.bold("Claude Code (MCP, recommended)")}
   claude mcp add coolftp -- node "${bin}" mcp
   # or per project, in .mcp.json:
@@ -56263,6 +57845,8 @@ program2.command("agent-setup").description("print the snippets that wire coolFT
 ${c.bold("Any agent with a shell")}
   coolftp deploy -m "what changed"        # upload what changed; exit code 3 means uploaded but the live checks failed
   coolftp deploy --dry-run                 # preview only
+  coolftp deploy index.html css            # only these files and folders, with the same undo and live checks
+  coolftp ignore "*.mp4"                   # never deploy these
   coolftp deploy --commit -m "msg"         # git commit, then deploy
   coolftp undo                             # put the previous versions back, no git needed
   coolftp verify                           # re-run the live checks without deploying

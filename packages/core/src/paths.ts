@@ -3,6 +3,9 @@ import path from "node:path";
 import fs from "node:fs";
 
 let migrated = false;
+let syncedAt = 0;
+/** Long-lived processes (the MCP server, the app) look at the older folders again this often. */
+const SYNC_EVERY_MS = 5000;
 
 /**
  * Where coolFTP keeps sites, history, known hosts and the hub file.
@@ -31,6 +34,14 @@ export function configDir(): string {
       migrateLegacyConfig(base);
     } catch {
       /* best effort: a failed migration leaves an empty config, never a broken one */
+    }
+  }
+  if (Date.now() - syncedAt >= SYNC_EVERY_MS) {
+    syncedAt = Date.now();
+    try {
+      syncLegacyConfig(base);
+    } catch {
+      /* best effort: the sites already here keep working */
     }
   }
   return base;
@@ -95,6 +106,123 @@ export function migrateLegacyConfig(target: string): void {
   writeJson(path.join(target, MIGRATED_MARKER), { from: legacy, sandboxCopies: shadows, files: copied.length, at: new Date().toISOString() });
 }
 
+interface MigrationMarker {
+  at?: string;
+  /** Every site name seen in an older folder or here, so one removed here never comes back. */
+  seenSites?: string[];
+  /** Per older folder: its files' modification times and what its sites looked like at the last look. */
+  sources?: Record<string, { files: Record<string, number>; sites?: Record<string, string> }>;
+  [key: string]: unknown;
+}
+
+type StoredSite = { name: string } & Record<string, unknown>;
+
+const readSites = (file: string): StoredSite[] => (readJson<{ sites?: StoredSite[] }>(file, {}).sites ?? []).filter((s) => s?.name);
+const siteKey = (s: { name: string }) => s.name.toLowerCase();
+/** A saved site as one comparable string, whatever order its fields were written in. */
+const siteShape = (s: StoredSite) => JSON.stringify(Object.entries(s).sort(([a], [b]) => (a < b ? -1 : 1)));
+
+function mtimeOf(file: string): number {
+  try {
+    return Math.floor(fs.statSync(file).mtimeMs);
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * The move to the home folder happens once, but a coolFTP up to 0.1.4 (an app or plugin that was
+ * not updated yet) keeps writing to the old folders after it. Pick up what it adds there: new
+ * sites, edits to sites nobody changed here since, deploy history, and a license.
+ *
+ * A site removed here stays removed, and nothing is ever written to the old folders.
+ */
+export function syncLegacyConfig(target: string): void {
+  const markerFile = path.join(target, MIGRATED_MARKER);
+  const legacy = legacyConfigDir();
+  if (!legacy || !fs.existsSync(markerFile)) return;
+  const marker = readJson<MigrationMarker>(markerFile, {});
+  const migratedAt = Date.parse(marker.at ?? "") || 0;
+  const shadows = sandboxShadowDirs();
+  const sitesFile = path.join(target, "sites.json");
+  let changed = false;
+
+  for (const dir of [legacy, ...shadows]) {
+    if (!fs.existsSync(dir)) continue;
+    const known = marker.sources?.[dir];
+    const files: Record<string, number> = { ...known?.files };
+    const fresh = (rel: string) => {
+      const m = mtimeOf(path.join(dir, rel));
+      if (!m || files[rel] === m) return false;
+      files[rel] = m;
+      changed = true;
+      return true;
+    };
+    let shapes = known?.sites;
+
+    if (fresh("sites.json")) {
+      const theirs = readSites(path.join(dir, "sites.json"));
+      const ours = readSites(sitesFile);
+      const untouched = mtimeOf(sitesFile) <= migratedAt;
+      // First look since the move. A file older than the move holds nothing new.
+      if (!shapes) {
+        const base = files["sites.json"] <= migratedAt ? theirs : untouched ? ours : [];
+        shapes = Object.fromEntries(base.map((s) => [siteKey(s), siteShape(s)]));
+        if (files["sites.json"] <= migratedAt) marker.seenSites = [...(marker.seenSites ?? []), ...theirs.map(siteKey)];
+      }
+      const seen = new Set([...(marker.seenSites ?? []), ...ours.map(siteKey)]);
+      let wrote = false;
+      for (const s of theirs) {
+        const i = ours.findIndex((o) => siteKey(o) === siteKey(s));
+        if (i < 0) {
+          if (seen.has(siteKey(s))) continue;
+          ours.push(s);
+          wrote = true;
+        } else if (dir === legacy && !shadows.length) {
+          // Inside a package with its own copy, "the old folder" is that copy, so edits are only
+          // followed when there is a single version of it.
+          const before = shapes[siteKey(s)];
+          if (before && siteShape(s) !== before && siteShape(ours[i]) === before) {
+            ours[i] = s;
+            wrote = true;
+          }
+        }
+        seen.add(siteKey(s));
+      }
+      if (wrote) writeJson(sitesFile, { sites: ours }, 0o600);
+      marker.seenSites = [...seen].sort();
+      shapes = Object.fromEntries(theirs.map((s) => [siteKey(s), siteShape(s)]));
+    }
+
+    let histories: string[] = [];
+    try {
+      histories = fs.readdirSync(path.join(dir, "history")).filter((n) => n.endsWith(".json"));
+    } catch {
+      /* no history there */
+    }
+    for (const n of histories) if (fresh(`history/${n}`)) mergeHistory(path.join(dir, "history", n), path.join(target, "history", n));
+
+    // A key activated in an older coolFTP after the move.
+    if (fresh("license.json") && files["license.json"] > migratedAt && !fs.existsSync(path.join(target, "license.json"))) {
+      fs.copyFileSync(path.join(dir, "license.json"), path.join(target, "license.json"));
+    }
+    marker.sources = { ...marker.sources, [dir]: { files, sites: shapes } };
+  }
+  if (changed) writeJson(markerFile, marker);
+}
+
+/** Deploy records from an older folder that are not here yet, newest first as `history` expects. */
+function mergeHistory(from: string, to: string): void {
+  type Rec = { id?: string; at?: string };
+  const theirs = readJson<Rec[]>(from, []);
+  const ours = readJson<Rec[]>(to, []);
+  if (!Array.isArray(theirs) || !Array.isArray(ours)) return;
+  const have = new Set(ours.map((r) => r.id));
+  const add = theirs.filter((r) => r?.id && !have.has(r.id));
+  if (!add.length) return;
+  writeJson(to, [...ours, ...add].sort((a, b) => String(b.at ?? "").localeCompare(String(a.at ?? ""))).slice(0, 200));
+}
+
 function copyMissing(from: string, to: string, copied: string[]): void {
   for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
     if (SKIP.has(entry.name) || entry.name.endsWith(".tmp")) continue;
@@ -130,10 +258,11 @@ export function readJson<T>(file: string, fallback: T): T {
   }
 }
 
-export function writeJson(file: string, data: unknown): void {
+/** `mode` applies on macOS and Linux: 0o600 for files that hold passwords or keys. */
+export function writeJson(file: string, data: unknown, mode?: number): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = file + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2), { mode });
   fs.renameSync(tmp, file);
 }
 

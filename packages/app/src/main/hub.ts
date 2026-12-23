@@ -43,7 +43,7 @@ function destructiveDetail(method: string, args: Record<string, any> = {}): stri
       return `Undo ${args.to ? `deploy ${args.to}` : "the last deploy"} on ${args.site ?? "the project site"}: the previous versions replace the current files, and files that deploy added are removed.`;
     case "deploy": {
       const o = args.options ?? {};
-      if (o.delete) return `Deploy with --delete${o.deleteUntracked ? " --delete-untracked" : ""}: stale files will be removed from the server.`;
+      if (o.delete) return `Deploy with --delete${o.deleteUntracked ? " --delete-untracked" : ""}: stale files${o.only?.length ? ` in ${o.only.slice(0, 3).join(", ")}${o.only.length > 3 ? ", …" : ""}` : ""} will be removed from the server.`;
       return null;
     }
     default:
@@ -161,16 +161,19 @@ export function startHub(cf: CoolFtp, events: Events, handlers: HubHandlers, ver
   });
 }
 
+/** "index.html, css in " when a deploy covers chosen files only. */
+const only = (paths: unknown) => (Array.isArray(paths) && paths.length ? `${paths.slice(0, 3).join(", ")}${paths.length > 3 ? `, … ${paths.length - 3} more` : ""} in ` : "");
+
 function summarise(method: string, args: Record<string, unknown> = {}): string {
   const a = args as Record<string, any>;
   switch (method) {
     case "deploy": {
       const o = a.options ?? {};
       const flags = [o.dryRun && "dry-run", o.delete && "delete", o.force && "force", o.commit && "commit"].filter(Boolean).join(", ");
-      return `deploy ${shortPath(a.cwd)}${o.site ? ` → ${o.site}` : ""}${flags ? ` (${flags})` : ""}${o.message ? `: ${o.message}` : ""}`;
+      return `deploy ${only(o.only)}${shortPath(a.cwd)}${o.site ? ` → ${o.site}` : ""}${flags ? ` (${flags})` : ""}${o.message ? `: ${o.message}` : ""}`;
     }
     case "diff":
-      return `diff ${shortPath(a.cwd)}${a.site ? ` → ${a.site}` : ""}`;
+      return `diff ${only(a.only)}${shortPath(a.cwd)}${a.site ? ` → ${a.site}` : ""}`;
     case "undo":
       return `undo ${a.to ? `deploy ${a.to}` : "last deploy"} ${shortPath(a.cwd)}${a.dryRun ? " (dry-run)" : ""}`;
     case "verify":

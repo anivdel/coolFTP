@@ -6,6 +6,8 @@ What it adds to Claude Code:
 
 - **The coolFTP MCP server**, built in. The plugin carries its own copy of the coolftp CLI, so updating the plugin updates the server too: nothing to install from npm, and the desktop app is optional. Set `COOLFTP_BIN` to run a different coolftp instead.
 - **A deploy skill** that tells Claude how to deploy safely: preview first, never call a deploy live until the site answered, never delete remote files unless you asked, stop when you deny something in the coolFTP app.
+- **A setup form.** Say "add my server" and a page opens in your browser, served from your own computer. Pick your host, type the login your host gave you, and coolFTP tests it and finds the folder your website is in. The password never goes through the chat.
+- **A second look before anything goes up.** Files that look private (keys, database dumps, backups) or that git ignores hold the deploy until you say yes, and you hear when someone edited a file on the server since the last deploy.
 - **Commands:** `/coolftp:setup` links a project to your server, `/coolftp:deploy` deploys, `/coolftp:undo` puts the previous version back, `/coolftp:live` checks what is live.
 - **A live panel** beside the chat that shows each deploy as it runs: files flying to your site, the live check, a ✓ or ✗, told in plain English. `/coolftp-panel` opens it again after you close it.
 
@@ -27,13 +29,13 @@ If you registered coolFTP by hand before (`claude mcp add coolftp ...`), remove 
 
 ## First deploy
 
-Say "set up coolFTP for this project" or run `/coolftp:setup`. Claude finds what folder gets served and links it. Your server is added once, outside the chat so the password never passes through Claude: in the coolFTP app (**Sites**), or in your own terminal:
+Say "set up coolFTP for this project" or run `/coolftp:setup`. Claude finds what folder gets served and links it. The first time, it opens a form in your browser for your server's login, so the password never passes through Claude. On a machine without a browser, `npx coolftp site add` asks the same questions in a terminal.
 
-```
-npx coolftp site add myhost --host ftp.example.com --user me --protocol ftps --password 'secret' --root /public_html --url https://example.com
-```
+Then "deploy this". "Only deploy the contact page" sends just that. "Undo that" puts it back.
 
-Then "deploy this". "Undo that" puts it back.
+## Updates
+
+Once a day the plugin asks GitHub whether a newer version is out, and Claude mentions it. The request carries nothing about you or your sites. `COOLFTP_NO_UPDATE_CHECK=1` turns it off.
 
 ## Develop
 

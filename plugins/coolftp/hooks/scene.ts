@@ -20,7 +20,7 @@ const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…'
 const plural = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`
 
 /** Calls that are bookkeeping, not work worth showing. */
-export const QUIET = new Set(['status', 'sites', 'history', 'init'])
+export const QUIET = new Set(['status', 'sites', 'site', 'history', 'init', 'ignore', 'license'])
 
 export type Kind = 'publish' | 'send' | 'fetch' | 'check' | 'look' | 'restore' | 'remove' | 'edit'
 
@@ -75,6 +75,7 @@ export function words(op: Op): { title: string; detail: string } {
         }
       }
       if (running) return { title: `Publishing your site to ${site}`, detail: 'Sending only the files that changed' }
+      if (fail && HELD.test(op.error ?? op.summary ?? '')) return { title: 'Nothing sent yet: Claude has a question', detail: fail }
       if (fail) return { title: `Couldn't publish to ${site}`, detail: fail }
       if (op.live === 'down') return { title: 'Published, but the site is not answering', detail: `${files ? plural(files, 'file') + ' sent. ' : ''}Visitors may see an error.` }
       if (op.live === 'stale') return { title: 'Published. Some visitors see the old version for a bit', detail: 'A cache in front of your site has not caught up yet' }
@@ -119,10 +120,15 @@ export function words(op: Op): { title: string; detail: string } {
   }
 }
 
+/** The deploy stopped to ask about files that look private or unexpected. */
+const HELD = /needs a yes first/
+
 /** An error, said the way a person would say it. */
 export function plainError(raw: string): string {
   const s = raw.replace(/^Error:\s*/, '')
-  if (/Unknown site/i.test(s)) return "coolFTP doesn't have this site saved on this computer. Add it in the coolFTP app or with coolftp site add."
+  if (HELD.test(s)) return 'Some new files look private or unexpected. Nothing goes up until you decide.'
+  if (/No server is saved/i.test(s)) return 'No server is added yet. Tell Claude "add my server".'
+  if (/Unknown site/i.test(s)) return 'coolFTP doesn\'t have this site saved on this computer. Tell Claude "add my server".'
   if (/Denied in the coolFTP app/i.test(s)) return 'You said no in the coolFTP app, so nothing changed.'
   if (/blocked:/i.test(s)) return 'This step was blocked before it ran.'
   if (/ECONNREFUSED|ETIMEDOUT|ENOTFOUND|timed? ?out|connect/i.test(s)) return "Couldn't reach the server. It may be down or the address changed."
@@ -227,7 +233,7 @@ export type Mood = 'idle' | 'send' | 'fetch' | 'scan' | 'look' | 'worry' | 'happ
 export function moodOf(op: Op | undefined): Mood {
   if (!op) return 'idle'
   const kind = kindOf(op.action)
-  if (op.status === 'error') return 'cross'
+  if (op.status === 'error') return HELD.test(op.error ?? op.summary ?? '') ? 'worry' : 'cross'
   if (op.status === 'warn') return 'worry'
   if (op.status === 'ok') return 'happy'
   if (op.isPreview || op.action === 'diff') return 'scan'

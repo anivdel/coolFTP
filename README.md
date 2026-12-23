@@ -47,7 +47,7 @@ coolftp --version
 
 No install at all: `npx coolftp ...` runs the same thing.
 
-The desktop app is Windows for now: the installer, a portable `.exe` and the Claude Desktop extension (`.mcpb`) are on the [download page](https://coolftp.com/#download) with their SHA-256s.
+The desktop app is Windows for now: the installer, a portable `.exe` and the Claude Desktop extension (`.mcpb`) are on the [download page](https://coolftp.com/docs.html#files) with their SHA-256s.
 
 ### Build from source
 
@@ -63,16 +63,25 @@ To get a global `coolftp` command from this checkout instead of npm: `cd package
 ## Add a server
 
 ```bash
+coolftp site add             # asks, one question at a time
+coolftp site add --browser   # the same on a page in your browser
+```
+
+It asks who hosts the site and tells you where that host shows the login (Hostinger, Bluehost, GoDaddy, HostGator, Namecheap, SiteGround, DreamHost, IONOS, any cPanel, your own server). Then it tries the likely connections, encrypted ones only unless you agree otherwise, looks for the folder the website is in, and, when you gave the site's address, confirms that folder by fetching a file from it. Nothing is saved until the login worked. The password is typed hidden and never lands in your shell history. In Claude Code, ask Claude to add your server: the `coolftp_add_site` tool opens the same page, served from your computer on a one-time address, and Claude only learns the site's name, host and folder.
+
+For scripts, give everything at once:
+
+```bash
 # SFTP with your existing ~/.ssh key or the ssh-agent
 coolftp site add coolftp.com --host coolftp.com --user deploy --root /var/www/html
 
-# FTPS with a password (shared hosts)
-coolftp site add oldhost --host ftp.oldhost.net --user me --protocol ftps --password '...' --root /public_html
+# FTPS with a password from a file or a secret store
+coolftp site add oldhost --host ftp.oldhost.net --user me --protocol ftps --password-stdin --root /public_html < password.txt
 
 coolftp site test coolftp.com
 ```
 
-Or use the **Sites** button in the app. Sites live in `%USERPROFILE%\.coolftp\sites.json` on Windows and `~/.config/coolftp/sites.json` elsewhere. (Up to 0.1.4 the Windows folder was `%APPDATA%\coolftp`; the first run of a newer version copies it over. `COOLFTP_HOME` overrides the folder.) On Windows, passwords in that file are encrypted with DPAPI under your account; on macOS and Linux they are stored as-is until a keychain backend lands, so prefer keys for SFTP there.
+Or use the **Sites** button in the app. Sites live in `%USERPROFILE%\.coolftp\sites.json` on Windows and `~/.config/coolftp/sites.json` elsewhere. (Up to 0.1.4 the Windows folder was `%APPDATA%\coolftp`; the first run of a newer version copies it over, and later runs pick up sites and history an older coolFTP still saves there. `COOLFTP_HOME` overrides the folder.) On Windows, passwords in that file are encrypted with DPAPI under your account; on macOS and Linux they are stored as-is, in a file only your account can read, until a keychain backend lands, so prefer keys for SFTP there.
 
 ## Link a project and deploy
 
@@ -81,6 +90,7 @@ cd my-site
 coolftp init coolftp.com --local-dir dist --build "npm run build"
 coolftp diff                       # preview
 coolftp deploy -m "first deploy"
+coolftp deploy index.html css      # only these files, folders or patterns ("*.svg")
 coolftp deploy --delete            # also remove remote files deleted locally
 coolftp deploy --commit -m "msg"   # git add -A, git commit, then deploy
 coolftp undo                       # put the previous versions back
@@ -96,7 +106,7 @@ Exit codes: 0 deployed (and verified, when the site has a URL), 1 something fail
 { "site": "coolftp.com", "localDir": "dist", "build": "npm run build", "ignore": ["*.map"] }
 ```
 
-Commit it. Add a `.coolftpignore` (gitignore syntax) for anything that must never go up. `.git`, `node_modules`, `.env*`, `*.log` and the coolFTP files are always excluded.
+Commit it. Add a `.coolftpignore` (gitignore syntax) for anything that must never go up, or let `coolftp ignore "*.mp4" /notes` write it. `.git`, `node_modules`, `.env*`, `*.log` and the coolFTP files are always excluded.
 
 When a site's FTP root is not the web root (shared hosts often log you in one level above `public_html`), point the project at the right folder and tell coolFTP where it is served:
 
@@ -148,7 +158,7 @@ From a source checkout instead of npm, point at the built file:
 claude mcp add coolftp -- node "C:\path\to\cool FTP\packages\cli\dist\coolftp.js" mcp
 ```
 
-Tools exposed: `coolftp_sites`, `coolftp_license`, `coolftp_status`, `coolftp_init`, `coolftp_diff`, `coolftp_deploy`, `coolftp_undo`, `coolftp_verify`, `coolftp_rollback`, `coolftp_history`, `coolftp_ls`, `coolftp_stat`, `coolftp_read`, `coolftp_write`, `coolftp_upload`, `coolftp_download`, `coolftp_mkdir`, `coolftp_delete`, `coolftp_rename`. Results are summarised for an agent: counts and a folder breakdown instead of thousands of paths, a `live` verdict on every deploy, and the transfer log collapsed after 20 files. The server checks on every call whether the desktop app is running, so the app can be opened and closed during a session.
+Tools exposed: `coolftp_add_site`, `coolftp_sites`, `coolftp_ignore`, `coolftp_license`, `coolftp_status`, `coolftp_init`, `coolftp_diff`, `coolftp_deploy`, `coolftp_undo`, `coolftp_verify`, `coolftp_rollback`, `coolftp_history`, `coolftp_ls`, `coolftp_stat`, `coolftp_read`, `coolftp_write`, `coolftp_upload`, `coolftp_download`, `coolftp_mkdir`, `coolftp_delete`, `coolftp_rename`. Results are summarised for an agent: counts and a folder breakdown instead of thousands of paths, a `live` verdict on every deploy, and the transfer log collapsed after 20 files. The server checks on every call whether the desktop app is running, so the app can be opened and closed during a session.
 
 ## Use it from the Claude Desktop app
 
@@ -159,6 +169,8 @@ The same MCP server ships as a Claude Desktop extension. `npm run mcpb` packs it
 ## Safety rails for agent-driven deploys
 
 - **Approval dialog.** While the desktop app is open, an agent call that deletes a path, deploys with `--delete`, rolls back, or undoes a deploy pops a dialog in the app and waits for your click. No answer within two minutes is a deny. There is a checkbox to auto-approve for the rest of the session.
+- **A look at what goes up.** New files that look private (SSH and TLS keys, `.env` variants, database dumps, `config.php.bak`, archives in a backup folder) hold a deploy: nothing is sent until you ignore them (`coolftp ignore`), name the files you do want (`coolftp deploy index.html`), or say yes (`--yes`). Files your `.gitignore` leaves out are pointed out, and hold the deploy from 10 MB. Big uploads are announced. A file that is already live is not asked about again, and `"allow": ["data/*.sql"]` in `.coolftp.json` lets chosen ones through.
+- **Edits made on the server.** Before overwriting, coolFTP checks the folders it writes to. A file that was changed there since the last deploy (in a hosting panel, by a CMS, by a colleague) is named in the plan, and its server version is kept so undo brings it back.
 - **First-deploy delete guard.** Before a manifest exists on the server, `--delete` is refused if the target folder contains files coolFTP never uploaded. Pass `--delete-untracked` to override.
 - **Undo.** Before a deploy overwrites or deletes a file, the live copy is renamed into `.coolftp/backup/<deployId>/` on the server, so nothing extra is transferred. `coolftp undo` restores those versions, removes the files that deploy added, and is itself undoable; `--dry-run` shows the work first, `--to <deployId>` reverts an older deploy when nothing later touched its files. The last five deploys keep their backups (`coolftp init --keep-backups <n>`, 0 to turn it off). The Deploys tab has an Undo button.
 - **Rollback.** `coolftp rollback` restores the previous commit that was live for the project, using a temporary git worktree so your working tree is untouched. `--to <commit|deployId>` targets any point in history. The Deploys tab in the app has the same buttons.
@@ -187,11 +199,20 @@ On a server with no manifest yet, the remote tree is walked and compared by size
 
 The manifest directory gets a `.htaccess` with `Require all denied`. On nginx, deny `/.coolftp` yourself or point `remoteRoot` above the web root.
 
+## Updates
+
+`coolftp status`, a deploy in a terminal, and the MCP server ask npm (the Claude Code plugin asks GitHub) whether a newer version is out, at most once a day. The request carries nothing about you or your sites, a failure is ignored, and `COOLFTP_NO_UPDATE_CHECK=1` turns it off.
+
 ## Tests
 
 ```bash
 npm run e2e
+npm run test:features
+npm run test:config
+npm run test:license
 ```
+
+`test:features` covers partial deploys, the review of private and unexpected files, edits made on the server, finding the connection and the web folder, the setup page and the terminal questions, the update notice, and an older desktop app in the middle. `test:config` covers the config folder. `e2e` is the full workflow:
 
 Starts a local FTP server (ftp-srv) and a local SFTP server (ssh2, in `scripts/lib/sftp-server.cjs`) in temp directories and drives the CLI through site setup, init, the first-deploy delete guard, deploy, manifest diff, delete sync, `--commit`, undo and redo from the server-side backup, backup pruning, rollback by previous commit and by deploy id, push (size confirmation, created-folder warning, manifest recording), pull, stat, rename, mkdir, remove, a 30-file deploy over four FTP connections, verification against a local web server (a passing deploy, a stale copy, an unreachable site with exit code 3, quiet mode), history, encrypted passwords, SSH host key pinning (a swapped server key is refused, then trusted), and the MCP server driven over stdio. 190 checks in total.
 

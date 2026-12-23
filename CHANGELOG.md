@@ -1,5 +1,30 @@
 # Changelog
 
+## Claude Code plugin: coolftp 0.5.0 (2026-12-22)
+
+- **Add your server from Claude Code.** Say "add my server" and a form opens in your browser, served from your own computer. Pick your host, type the login, and coolFTP tests it and finds the web folder. The password never goes through the chat. The `coolftp_add_site` tool does the work; no app, no terminal.
+- **`coolftp_ignore`** keeps files off the server for good, and `coolftp_deploy` and `coolftp_diff` take `only` for chosen files.
+- The deploy skill covers all of this, and no longer sends anyone to the desktop app to add a site.
+- Claude mentions it when a newer plugin is out, once per session.
+- Ships coolFTP 0.3.0 below.
+
+## coolFTP 0.3.0 (2026-12-22)
+
+- **Fixed: sites and deploy history missing after the move to `%USERPROFILE%\.coolftp`.** The move ran once. Anything an app, CLI or plugin up to 0.1.4 saved to the old folder afterwards was never seen by the new version. Now every run picks up sites, edits and history that appear in the old folder. A site you remove stays removed, an edit made in the new folder wins, and the old folder is never written to.
+- **Guided setup.** `coolftp site add` asks one question at a time, with the password hidden, and knows where eleven kinds of hosting show their login. It works out the protocol and port, finds the web folder, confirms it against the live site, and saves only after the login worked. `--browser` does the same on a page. `--password-stdin` is for scripts. Unencrypted FTP is only used after you agree to it.
+- **Deploy chosen files.** `coolftp deploy index.html css "*.svg"` sends only those, with the same backup, undo and live checks as a full deploy. The rest stays pending. `coolftp diff` takes the same paths, and `--delete` stays inside them. A path that matches nothing is an error.
+- **Private and unexpected files hold a deploy.** Keys, database dumps, `.env` variants, backup copies, and large files git ignores are named and nothing is sent until you ignore them, leave them out, or pass `--yes`.
+- **Edits made on the server are noticed.** Files changed there since the last deploy are named in the plan and kept for undo. A file someone put there by hand is backed up too, where before it was overwritten without a copy.
+- **An update notice**, at most once a day, in `coolftp status`, after a deploy in a terminal, and through the MCP server. `COOLFTP_NO_UPDATE_CHECK=1` turns it off.
+- `coolftp ignore <patterns>` writes `.coolftpignore`, or `.coolftp.json` when the project deploys a build folder.
+- `coolftp init` on a linked project keeps its `ignore` and `allow` lists.
+- With an older desktop app open, chosen-file deploys run in the CLI instead, because the older app would send everything, and full deploys are reviewed before they are handed to it.
+- **Fixed:** a wrong SSH password was reported as "Failed to connect to agent". Servers that only ask for the password as a prompt (keyboard-interactive) work now.
+- **Fixed:** a first deploy that was cut off, then run again, could overwrite files that were on the server before without keeping a copy.
+- On macOS and Linux, the files holding passwords and the license are readable only by your account.
+- `coolftp site trust` also takes a host name, for a server that is not saved yet.
+- New test: `npm run test:features`.
+
 ## Claude Code plugin: coolftp 0.4.0 (2026-10-17)
 
 - **`/coolftp:license <key>`** activates coolFTP Pro from Claude Code, or paste the key and ask Claude. With no key it shows which plan this machine is on. The `coolftp_license` tool does the work.

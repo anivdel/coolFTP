@@ -208,6 +208,7 @@ label.check { flex-direction: row; align-items: center; gap: 6px; white-space: n
 .plan .p.change { color: var(--yellow); }
 .plan .p.delete { color: var(--red); }
 .plan .p.delete.kept { opacity: 0.5; }
+.plan .note { color: var(--yellow, #fbbf24); padding: 8px 6px 4px; line-height: 1.45; }
 .plan .group { color: var(--muted); padding: 6px 6px 2px; text-transform: uppercase; letter-spacing: 1px; font-size: 10px; }
 .viewer { flex: 1; overflow: auto; margin: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-family: var(--mono); font-size: 12px; user-select: text; white-space: pre-wrap; word-break: break-all; }
 #promptInput { width: 100%; }

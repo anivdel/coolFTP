@@ -17,7 +17,7 @@ export function loadSites(): Site[] {
 }
 
 export function saveSites(sites: Site[]): void {
-  writeJson(FILE(), { sites });
+  writeJson(FILE(), { sites }, 0o600);
 }
 
 /** Site with secrets decrypted, ready to connect with. */

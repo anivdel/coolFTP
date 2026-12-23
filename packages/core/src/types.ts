@@ -36,6 +36,8 @@ export interface ProjectConfig {
   build?: string;
   /** How many deploys keep their previous versions on the server for `coolftp undo`. Default 5, 0 disables. */
   keepBackups?: number;
+  /** Files that look private or unexpected and are meant to go up anyway (gitignore-style patterns). */
+  allow?: string[];
 }
 
 export interface ResolvedProject {
@@ -152,6 +154,19 @@ export interface GitInfo {
   dirty: boolean;
 }
 
+/** Something a person would want to hear about before a deploy sends these files. */
+export interface PlanWarning {
+  /** private: looks like a key, password, database or backup. gitignored: git leaves it out. large: a big upload. server: changed or added on the server by something other than coolFTP. */
+  kind: "private" | "gitignored" | "large" | "server";
+  /** The deploy does not run until this is confirmed. */
+  stop: boolean;
+  message: string;
+  files: string[];
+  bytes: number;
+  /** Ignore patterns that would keep these files off the server for good. */
+  suggest: string[];
+}
+
 export interface DiffPlan {
   add: string[];
   change: string[];
@@ -160,6 +175,10 @@ export interface DiffPlan {
   bytes: number;
   /** "manifest" when a remote manifest was used, "listing" when falling back to a remote walk, "fresh" when the remote is empty. */
   basis: "manifest" | "listing" | "fresh";
+  /** Worth knowing before deploying; the ones with `stop` hold the deploy until confirmed. */
+  warnings?: PlanWarning[];
+  /** With a partial deploy: how many other files differ from the server and are left alone. */
+  others?: { add: number; change: number; delete: number };
 }
 
 export interface TransferProgress {

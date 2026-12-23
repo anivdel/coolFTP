@@ -8,16 +8,23 @@ import {
   readJson,
   formatBytes,
   projectRemotePath,
+  addIgnore,
+  checkForUpdate,
+  FREE_SITE_LIMIT,
+  HOST_PRESETS,
   type CoolEvent,
   type DeployResult,
   type DeployRecord,
   type ProgressInfo,
   type ProjectConfig,
+  type PublicSite,
+  type UpdateInfo,
   type VerifyResult,
 } from "@coolftp/core";
 import type { Runner } from "./runner.js";
 import { sandboxNote } from "./runner.js";
 import { capList, compactPlan, formatDuration } from "./format.js";
+import { startSetup, type SetupSession } from "./setup.js";
 
 /** Per-file lines an agent sees before the rest collapse into a count. */
 const LOG_FILE_LINES = 20;
@@ -141,6 +148,21 @@ const localPath = (cwd: string | undefined, p: string) => nodePath.resolve(cwd |
 export async function startMcpServer(factory: { get(): Promise<Runner> }, version: string): Promise<void> {
   const server = new McpServer({ name: "coolftp", version });
 
+  // Looked up in the background, so no call ever waits for it. The plugin says which version it is;
+  // its copy of this server updates with the plugin, not from npm.
+  let update: UpdateInfo | undefined;
+  let updateTold = false;
+  const pluginVersion = process.env.COOLFTP_PLUGIN_VERSION;
+  const updateCheck = checkForUpdate(pluginVersion ? "plugin" : "cli", pluginVersion || version, 4000)
+    .then((u) => (update = u))
+    .catch(() => undefined);
+  /** Said once per session, with the first deploy. */
+  const updateLine = () => {
+    if (!update || updateTold) return [];
+    updateTold = true;
+    return [`NOTE for the user: coolFTP ${update.what === "plugin" ? "plugin " : ""}${update.latest} is out, this is ${update.current}. ${update.how}`];
+  };
+
   const siteFor = async (runner: Runner, explicit?: string, cwd?: string): Promise<string> => {
     if (explicit) return explicit;
     const file = findProjectFile(cwd || defaultCwd());
@@ -152,7 +174,7 @@ export async function startMcpServer(factory: { get(): Promise<Runner> }, versio
     if (sites.length === 1) return sites[0].name;
     throw new Error(
       sites.length === 0
-        ? "No coolFTP sites configured. Ask the user to add one in the coolFTP app or with `coolftp site add`."
+        ? "No server is saved in coolFTP yet. Call coolftp_add_site: it opens a form on the user's computer where they type their login. Never ask for a password in the chat."
         : `Several sites exist (${sites.map((s) => s.name).join(", ")}); pass site explicitly or run coolftp_init.`,
     );
   };
@@ -236,6 +258,7 @@ export async function startMcpServer(factory: { get(): Promise<Runner> }, versio
 
   const siteArg = z.string().optional().describe("Site name. Defaults to the site in the nearest .coolftp.json, or the only saved site.");
   const cwdArg = z.string().optional().describe("Project directory. Defaults to the COOLFTP_PROJECT setting, else the MCP server working directory.");
+  const onlyArg = z.array(z.string()).optional().describe('Only these files, folders or gitignore-style patterns of the project, e.g. ["index.html", "css", "*.svg"]. Everything else is left as it is. Omit for the whole project.');
   const pathNote = "Relative paths are relative to the project's remote directory from .coolftp.json (the same place deploy writes to), or the site root when the project has none. Paths starting with / are absolute on the server.";
   /** Site and remote path for a browsing tool, honouring the project's remoteRoot. */
   const target = async (runner: Runner, cwd: string | undefined, site: string | undefined, p: string | undefined) => {
@@ -251,6 +274,84 @@ export async function startMcpServer(factory: { get(): Promise<Runner> }, versio
       try {
         const { result } = await call("sites", {});
         return text(result);
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  let form: SetupSession | undefined;
+
+  server.tool(
+    "coolftp_add_site",
+    "Add a web server, or change the login of a saved one. Opens a form in the user's browser, served from their own computer, where they type the host, username and password; it tests the login, finds the folder the website is in, and saves it. You never see the password and must never ask for one in the chat. Waits about a minute; if the user needs longer the result says so, and calling this again (no arguments) picks up the same form. Pass what you already know to fill the form in.",
+    {
+      name: z.string().optional().describe("Name for the site, e.g. the domain. A saved site's name opens that site for editing."),
+      url: z.string().optional().describe("The website's public address, e.g. https://example.com"),
+      hosting: z.enum(HOST_PRESETS.map((h) => h.id) as [string, ...string[]]).optional().describe("Who hosts the site, when known. vps: the user's own server with SSH. other: not sure."),
+      server: z.string().optional().describe("FTP or SSH server name, only if the user said it"),
+      username: z.string().optional().describe("Only if the user said it"),
+    },
+    async (known) => {
+      try {
+        const runner = await factory.get();
+        const asked = Object.values(known).some(Boolean);
+        if (form && form.state().status === "closed") form = undefined;
+        // Different details than the open form was started with: the user moved on to another site.
+        if (form && asked && (known.name ?? form.prefill.name) !== form.prefill.name) {
+          form.close();
+          form = undefined;
+        }
+        if (!form) {
+          const sites = await runner.run<PublicSite[]>("sites", {});
+          const editing = known.name && sites.some((s) => s.name.toLowerCase() === known.name!.toLowerCase());
+          if (!editing && sites.length >= FREE_SITE_LIMIT) {
+            const license = await runner.run<{ pro: boolean; buyUrl: string }>("license", {});
+            if (!license.pro) {
+              return text({
+                status: "not started",
+                reason: `coolFTP Free covers ${FREE_SITE_LIMIT} site and ${sites.map((s) => s.name).join(", ")} ${sites.length === 1 ? "is" : "are"} saved. Pro is unlimited sites, one payment.`,
+                options: [`Pro: ${license.buyUrl}, then coolftp_license with the key`, `Change the saved site instead: call this with name "${sites[0].name}"`],
+              });
+            }
+          }
+          form = await startSetup(known, async (site) => (await factory.get()).run<PublicSite>("addSite", { site }));
+        }
+        await form.wait(Number(process.env.COOLFTP_FORM_WAIT_MS) || 45_000);
+        const { status, site, confirmed, problem } = form.state();
+        if (status === "saved") {
+          form = undefined;
+          return text({
+            status: "saved",
+            site,
+            webFolder: confirmed ? "confirmed: the website is served from remoteRoot" : "chosen by the user, not confirmed against the live site",
+            next: "Link the project with coolftp_init, then coolftp_diff.",
+          });
+        }
+        if (status === "closed") {
+          form = undefined;
+          return text({ status: "closed", note: "The form was closed without saving. Ask the user whether to open it again." });
+        }
+        return text({
+          status: "waiting for the user",
+          form: form.url,
+          opened: form.opened,
+          tell: `${form.opened ? "The form should be open in the user's browser." : "The browser could not be opened from here."} Give them this link in case they need it (it only works on this computer), say that the password goes in the form and not in the chat, and ask them to tell you when they are done. Then call coolftp_add_site again.`,
+          ...(problem ? { lastTry: { login: "the server did not accept the username and password", address: "the server name was not found", unreachable: "the server did not answer", "plain-only": "the server only offers unencrypted FTP", hostkey: "the server's identity changed", key: "the SSH key could not be used", other: "the connection failed" }[problem] } : {}),
+        });
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.tool(
+    "coolftp_ignore",
+    "Never deploy these files from this project: adds gitignore-style patterns to its .coolftpignore. Use it when coolftp_diff or coolftp_deploy warns about files that do not belong on the server (its ignoreWith lists the patterns), once the user agrees. Files already on the server stay there.",
+    { cwd: cwdArg, patterns: z.array(z.string()).min(1).describe('For example ["*.mp4", "/backup.sql", "notes/"]') },
+    async ({ cwd, patterns }) => {
+      try {
+        return text(addIgnore(cwd || defaultCwd(), patterns));
       } catch (e) {
         return fail(e);
       }
@@ -286,6 +387,8 @@ export async function startMcpServer(factory: { get(): Promise<Runner> }, versio
         const cfg = file ? readJson<ProjectConfig>(file, { site: "" }) : null;
         const { result: connections, runner } = await call("connections", {});
         const note = runner.mode === "direct" ? sandboxNote() : undefined;
+        await Promise.race([updateCheck, new Promise((r) => setTimeout(r, 1500).unref())]);
+        if (update) updateTold = true;
         /** The address people know the site by, so a panel can say which site a call goes to. */
         let site: { name: string; url?: string; host?: string } | undefined;
         if (cfg?.site) {
@@ -307,6 +410,7 @@ export async function startMcpServer(factory: { get(): Promise<Runner> }, versio
           mode: runner.mode,
           connections,
           note,
+          update,
         });
       } catch (e) {
         return fail(e);
@@ -346,11 +450,11 @@ export async function startMcpServer(factory: { get(): Promise<Runner> }, versio
 
   server.tool(
     "coolftp_diff",
-    "Preview a deploy: which files would be added, changed or are stale on the server. Uploads nothing. Long lists are summarised by folder.",
-    { cwd: cwdArg, site: siteArg, force: z.boolean().optional().describe("Compare as if nothing had been deployed") },
-    async ({ cwd, site, force }) => {
+    "Preview a deploy: which files would be added, changed or are stale on the server, plus warnings about files that look private or unexpected, and files someone changed on the server. Uploads nothing. Long lists are summarised by folder.",
+    { cwd: cwdArg, site: siteArg, only: onlyArg, force: z.boolean().optional().describe("Compare as if nothing had been deployed") },
+    async ({ cwd, site, only, force }) => {
       try {
-        const { result, log } = await call("diff", { cwd: cwd || defaultCwd(), site, force });
+        const { result, log } = await call("diff", { cwd: cwd || defaultCwd(), site, force, only });
         const r = result as { plan: DeployResult["plan"]; remoteRoot: string; site: { name: string } };
         return text({ site: r.site.name, remoteRoot: r.remoteRoot, plan: compactPlan(r.plan) }, log);
       } catch (e) {
@@ -361,10 +465,12 @@ export async function startMcpServer(factory: { get(): Promise<Runner> }, versio
 
   server.tool(
     "coolftp_deploy",
-    "Upload the project's changed files to its web server. Runs the configured build first. Use dryRun to preview, delete to remove stale remote files, commit to git-commit before deploying. The result says whether the site verified as live; only call it live when verify.ok is true. Previous versions of changed files stay on the server so coolftp_undo can revert.",
+    "Upload the project's changed files to its web server, or only some of them with only. Runs the configured build first. Use dryRun to preview, delete to remove stale remote files, commit to git-commit before deploying. The result says whether the site verified as live; only call it live when verify.ok is true. Previous versions of changed files stay on the server so coolftp_undo can revert. New files that look private, or that are large and ignored by git, hold the deploy: nothing is sent until they are ignored (coolftp_ignore), left out (only), or the user says yes (confirm).",
     {
       cwd: cwdArg,
       site: siteArg,
+      only: onlyArg,
+      confirm: z.boolean().optional().describe("Send the files a previous call held back. Only after showing the user which files, and their yes."),
       message: z.string().optional().describe("Short note stored with the deploy (and used as the commit message with commit=true)"),
       dryRun: z.boolean().optional(),
       delete: z.boolean().optional().describe("Delete remote files that no longer exist locally"),
@@ -373,10 +479,10 @@ export async function startMcpServer(factory: { get(): Promise<Runner> }, versio
       skipBuild: z.boolean().optional(),
       deleteUntracked: z.boolean().optional().describe("Only with delete on a first deploy: also remove remote files coolFTP never uploaded. Ask the user before setting this."),
     },
-    async ({ cwd, site, message, dryRun, delete: del, force, commit, skipBuild, deleteUntracked }) => {
+    async ({ cwd, site, only, confirm, message, dryRun, delete: del, force, commit, skipBuild, deleteUntracked }) => {
       try {
-        const { result, log } = await call("deploy", { cwd: cwd || defaultCwd(), options: { site, message, dryRun, delete: del, force, commit, skipBuild, deleteUntracked } });
-        return text(compactDeploy(result as DeployResult), log);
+        const { result, log } = await call("deploy", { cwd: cwd || defaultCwd(), options: { site, only, confirm, message, dryRun, delete: del, force, commit, skipBuild, deleteUntracked } });
+        return text(compactDeploy(result as DeployResult), [...updateLine(), ...log]);
       } catch (e) {
         return fail(e);
       }
@@ -531,7 +637,7 @@ export async function startMcpServer(factory: { get(): Promise<Runner> }, versio
 
   server.tool(
     "coolftp_upload",
-    `Upload a local file or directory to a remote path. The server confirms each file's size afterwards, and files inside the project's remote directory are recorded in the deploy manifest so the next deploy does not send them again. ${pathNote}`,
+    `Upload a local file or directory to a remote path. The server confirms each file's size afterwards, and files inside the project's remote directory are recorded in the deploy manifest so the next deploy does not send them again. To put some of a project's own files live, prefer coolftp_deploy with only: it keeps the previous versions for undo and checks the live site. ${pathNote}`,
     { cwd: cwdArg, site: siteArg, local: z.string().describe("Absolute or cwd-relative local path"), remote: z.string().optional().describe("Remote path; defaults to the project's remote directory") },
     async ({ cwd, site, local, remote }) => {
       try {

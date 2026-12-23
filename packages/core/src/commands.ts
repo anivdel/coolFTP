@@ -6,17 +6,21 @@ import { spawn } from "node:child_process";
 import { ConnectionPool } from "./connections.js";
 import { Events, silentEvents, CANCELLED_MESSAGE } from "./events.js";
 import { configDir, formatBytes, rdirname, readJson, rjoin, shortId, writeJson, toPosix } from "./paths.js";
-import { findProjectFile, resolveProject, writeProjectConfig } from "./project.js";
+import { PROJECT_FILE, findProjectFile, resolveProject, writeProjectConfig } from "./project.js";
 import { hashFile, scanLocal, walkLocalFiles } from "./scan.js";
+import { reviewPlan, stopMessage } from "./review.js";
+import { selectFiles } from "./select.js";
 import { getSite, loadSites, publicSite, removeSite, upsertSite, type PublicSite } from "./sites.js";
 import { gitCommitAll, gitInfo, gitRevParse, gitWorktreeAdd, gitWorktreeRemove } from "./git.js";
 import { forgetHostKey, listHostKeys } from "./knownhosts.js";
+import { parseHost } from "./connect.js";
 import type {
   BackupInfo,
   DeployRecord,
   DiffPlan,
   Manifest,
   ManifestFile,
+  PlanWarning,
   ProgressInfo,
   ProjectConfig,
   RemoteEntry,
@@ -41,6 +45,8 @@ const VERIFY_SIZE_MAX_FILES = 50;
 const PARALLEL_MIN_FILES = 8;
 /** A changed file is uploaded under this suffix and swapped into place, so the live copy is never half-written. */
 const TMP_SUFFIX = ".coolftp-tmp";
+/** Checking the server for outside edits costs one listing per folder; past this many it is skipped. */
+const SERVER_CHECK_MAX_DIRS = 100;
 /** How many added files a backup record lists, so undo can remove them. */
 const BACKUP_ADDED_MAX = 500;
 
@@ -58,6 +64,10 @@ export interface DeployOptions {
   skipBuild?: boolean;
   /** Allow --delete to remove remote files coolFTP never uploaded (first deploy into a non-empty folder). */
   deleteUntracked?: boolean;
+  /** Deploy only these files, folders or gitignore-style patterns. Everything else is left as it is. */
+  only?: string[];
+  /** Go ahead with files the review holds back (private-looking, or large and ignored by git). */
+  confirm?: boolean;
   /** Internal: mark the deploy as a rollback to this commit. */
   rollbackOf?: string;
 }
@@ -745,7 +755,9 @@ export class CoolFtp {
 
   init(dir: string, config: ProjectConfig): string {
     getSite(config.site);
-    return writeProjectConfig(dir, config);
+    // Linking again changes where the project goes, not what the user chose to keep off the server.
+    const before = readJson<Partial<ProjectConfig>>(path.join(dir, PROJECT_FILE), {});
+    return writeProjectConfig(dir, { ...(before.ignore ? { ignore: before.ignore } : {}), ...(before.allow ? { allow: before.allow } : {}), ...config });
   }
 
   project(cwd: string, siteOverride?: string): ResolvedProject {
@@ -813,12 +825,17 @@ export class CoolFtp {
     return out;
   }
 
-  async diff(cwd: string, opts: { site?: string; force?: boolean } = {}, events: Events = silentEvents()): Promise<DiffResult> {
-    const { manifest: _m, ...rest } = await this.diffProject(resolveProject(cwd, opts.site), opts, events);
+  async diff(cwd: string, opts: { site?: string; force?: boolean; only?: string[] } = {}, events: Events = silentEvents()): Promise<DiffResult> {
+    const { manifest: _m, present: _p, ...rest } = await this.diffProject(resolveProject(cwd, opts.site), { ...opts, cwd }, events);
     return rest;
   }
 
-  private async diffProject(project: ResolvedProject, opts: { force?: boolean }, events: Events): Promise<DiffResult & { manifest: Manifest | null }> {
+  /** `present`: on a first deploy (no manifest yet), what the server already holds of the local files. */
+  private async diffProject(
+    project: ResolvedProject,
+    opts: { force?: boolean; only?: string[]; cwd?: string },
+    events: Events,
+  ): Promise<DiffResult & { manifest: Manifest | null; present: Record<string, ManifestFile> }> {
     const site = getSite(project.config.site);
 
     // Scan before touching the server. Hashing a large project can outlast the server's idle
@@ -836,6 +853,11 @@ export class CoolFtp {
 
     const plan: DiffPlan = { add: [], change: [], delete: [], unchanged: 0, bytes: 0, basis: "manifest" };
     const manifest = opts.force ? null : await this.readManifest(t, remoteRoot);
+    const listing = manifest ? undefined : await this.remoteListing(t, remoteRoot);
+    const picked = opts.only?.length
+      ? selectFiles(opts.only, { cwd: opts.cwd ?? project.root, root: project.root, localDir: project.localDir }, [...new Set([...Object.keys(local), ...Object.keys(manifest?.files ?? listing ?? {})])])
+      : undefined;
+    const present: Record<string, ManifestFile> = {};
 
     if (manifest) {
       for (const [rel, f] of Object.entries(local)) {
@@ -845,8 +867,7 @@ export class CoolFtp {
         else plan.unchanged++;
       }
       for (const rel of Object.keys(manifest.files)) if (!local[rel]) plan.delete.push(rel);
-    } else {
-      const listing = await this.remoteListing(t, remoteRoot);
+    } else if (listing) {
       const empty = Object.keys(listing).length === 0;
       plan.basis = empty ? "fresh" : "listing";
       for (const [rel, f] of Object.entries(local)) {
@@ -855,21 +876,99 @@ export class CoolFtp {
         else plan.unchanged++;
       }
       if (!empty) for (const rel of Object.keys(listing)) if (!local[rel]) plan.delete.push(rel);
+      // A manifest written after only part of the files went up (a partial deploy, or one that was
+      // cut off) also has to say what was already there: the same size counts as deployed, anything
+      // else as changed. Left unsaid, the next deploy would take those for new files.
+      for (const [rel, f] of Object.entries(local)) if (rel in listing) present[rel] = listing[rel] === f.size ? f : { size: listing[rel], mtime: 0, hash: "" };
     }
+    if (picked) {
+      const total = { add: plan.add.length, change: plan.change.length, delete: plan.delete.length };
+      plan.add = plan.add.filter(picked);
+      plan.change = plan.change.filter(picked);
+      plan.delete = plan.delete.filter(picked);
+      plan.unchanged = Object.keys(local).filter(picked).length - plan.add.length - plan.change.length;
+      plan.others = { add: total.add - plan.add.length, change: total.change - plan.change.length, delete: total.delete - plan.delete.length };
+    }
+    const server = manifest ? await this.checkServer(t, remoteRoot, plan, manifest, project.config.keepBackups ?? DEFAULT_KEEP_BACKUPS) : [];
     for (const rel of [...plan.add, ...plan.change]) plan.bytes += local[rel].size;
     plan.add.sort();
     plan.change.sort();
     plan.delete.sort();
+    const warnings = [...reviewPlan(plan, local, project), ...server];
+    if (warnings.length) plan.warnings = warnings;
     events.emit({ type: "plan", site: site.name, plan });
     this.pool.touch(site.name);
-    return { project, site: publicSite(site), remoteRoot, plan, local, manifest };
+    return { project, site: publicSite(site), remoteRoot, plan, local, manifest, present };
+  }
+
+  /**
+   * The manifest says what coolFTP put there; a hosting panel, a CMS or another person may have
+   * changed it since. Look at the folders this deploy writes to and compare: a file that appeared
+   * there on its own becomes a change, so it is kept for undo instead of overwritten for good.
+   */
+  private async checkServer(t: Transport, remoteRoot: string, plan: DiffPlan, manifest: Manifest, keep: number): Promise<PlanWarning[]> {
+    const byDir = new Map<string, string[]>();
+    for (const rel of [...plan.add, ...plan.change]) {
+      const dir = rdirname(rjoin(remoteRoot, rel));
+      byDir.set(dir, [...(byDir.get(dir) ?? []), rel]);
+    }
+    if (!byDir.size || byDir.size > SERVER_CHECK_MAX_DIRS) return [];
+    const added = new Set(plan.add);
+    const edited: string[] = [];
+    const found: string[] = [];
+    const gone: string[] = [];
+    for (const [dir, rels] of byDir) {
+      let entries: RemoteEntry[];
+      try {
+        entries = await t.list(dir);
+      } catch (err) {
+        if (!isNotFound(err)) continue;
+        entries = [];
+      }
+      const sizes = new Map(entries.filter((e) => e.type === "file").map((e) => [e.name, e.size] as const));
+      for (const rel of rels) {
+        const size = sizes.get(path.posix.basename(rel));
+        if (added.has(rel)) {
+          if (size === undefined) continue;
+          found.push(rel);
+          manifest.files[rel] = { size, mtime: 0, hash: "" };
+        } else if (size === undefined) gone.push(rel);
+        else if (manifest.files[rel]?.hash && manifest.files[rel].size !== size) {
+          edited.push(rel);
+          manifest.files[rel] = { size, mtime: 0, hash: "" };
+        }
+      }
+    }
+    if (found.length || gone.length) {
+      const move = new Set([...found, ...gone]);
+      const stay = (rel: string) => !move.has(rel);
+      plan.add = [...plan.add.filter(stay), ...gone];
+      plan.change = [...plan.change.filter(stay), ...found];
+    }
+    const theirs = [...edited, ...found];
+    if (!theirs.length) return [];
+    const one = theirs.length === 1;
+    const say = (list: string[], single: string, many: string) => (list.length === 1 ? `${list[0]} ${single}` : list.length ? `${list.length} files ${many}` : "");
+    const what = [say(edited, "was changed on the server since the last deploy", "were changed on the server since the last deploy"), say(found, "is already on the server, but no deploy put it there", "are already on the server, but no deploy put them there")].filter(Boolean).join(", and ");
+    return [
+      {
+        kind: "server",
+        stop: keep <= 0,
+        files: theirs,
+        bytes: theirs.reduce((n, rel) => n + manifest.files[rel].size, 0),
+        suggest: [],
+        message:
+          `${what}. This deploy replaces ${one ? "it" : "them"}` +
+          (keep > 0 ? `; the server's version${one ? " is" : "s are"} kept, and undo puts ${one ? "it" : "them"} back.` : `, and backups are off for this project, so the server's version${one ? "" : "s"} would be lost.`),
+      },
+    ];
   }
 
   async deploy(cwd: string, opts: DeployOptions = {}, events: Events = silentEvents()): Promise<DeployResult> {
-    return this.deployFrom(resolveProject(cwd, opts.site), opts, events);
+    return this.deployFrom(resolveProject(cwd, opts.site), opts, events, undefined, cwd);
   }
 
-  private async deployFrom(project: ResolvedProject, opts: DeployOptions, events: Events, historyRoot = project.root): Promise<DeployResult> {
+  private async deployFrom(project: ResolvedProject, opts: DeployOptions, events: Events, historyRoot = project.root, cwd?: string): Promise<DeployResult> {
     const started = Date.now();
     const site = getSite(project.config.site);
 
@@ -884,7 +983,7 @@ export class CoolFtp {
       events.log(hash ? `Committed ${hash.slice(0, 7)}: ${msg}` : "Nothing to commit", hash ? "success" : "info");
     }
 
-    const { plan, local, remoteRoot, manifest: scanned } = await this.diffProject(project, { force: opts.force }, events);
+    const { plan, local, remoteRoot, manifest: scanned, present } = await this.diffProject(project, { force: opts.force, only: opts.only, cwd }, events);
     if (opts.delete && plan.delete.length && plan.basis !== "manifest" && !opts.deleteUntracked) {
       throw new Error(
         `Refusing --delete: the server has no coolFTP manifest yet, so ${plan.delete.length} remote file(s) there were never uploaded by coolFTP ` +
@@ -897,6 +996,10 @@ export class CoolFtp {
       events.log(`Dry run: ${plan.add.length} to add, ${plan.change.length} to change, ${plan.delete.length} ${opts.delete ? "to delete" : "stale (use --delete)"}.`);
       return { dryRun: true, plan, remoteRoot, site: site.name, urls: this.publicUrls(site, project, remoteRoot, [...plan.add, ...plan.change]), createdDirs: [] };
     }
+
+    const stop = opts.confirm ? undefined : stopMessage(plan.warnings ?? []);
+    if (stop) throw new Error(stop);
+    for (const w of plan.warnings ?? []) events.log(w.message, "warn");
 
     const t = await this.pool.acquire(site, events);
     const uploads = [...plan.add, ...plan.change];
@@ -911,7 +1014,7 @@ export class CoolFtp {
     let connections = 1;
 
     if (total === 0) {
-      events.log("Nothing to deploy. Remote is up to date.", "success");
+      events.log(opts.only?.length ? "Nothing to deploy. The chosen files are already up to date." : "Nothing to deploy. Remote is up to date.", "success");
     } else {
       events.log(`Deploying ${uploads.length} file${uploads.length === 1 ? "" : "s"} (${formatBytes(plan.bytes)}) to ${site.name}:${remoteRoot}`);
       const dirs = new Set<string>();
@@ -957,7 +1060,7 @@ export class CoolFtp {
         progress.fail((err as Error)?.message || String(err));
         // Save what did land so the next deploy picks up where this one stopped.
         if (done.length && t.isConnected()) {
-          const partial = (await this.readManifest(t, remoteRoot).catch(() => null)) ?? { version: 1 as const, updatedAt: "", files: {}, deploys: [] };
+          const partial: Manifest = { version: 1, updatedAt: "", files: previous.updatedAt ? { ...prevFiles } : { ...present }, deploys: previous.deploys };
           for (const rel of done) partial.files[rel] = local[rel];
           partial.updatedAt = new Date().toISOString();
           await this.writeManifest(t, remoteRoot, partial).catch(() => undefined);
@@ -995,7 +1098,11 @@ export class CoolFtp {
 
     const files: Record<string, ManifestFile> = { ...prevFiles };
     if (opts.delete) for (const rel of plan.delete) delete files[rel];
-    for (const rel of Object.keys(local)) files[rel] = local[rel];
+    if (opts.only?.length) {
+      // Only what went up, plus what a first deploy found already there. The rest still has to be sent.
+      if (!previous.updatedAt) Object.assign(files, present);
+      for (const rel of uploads) files[rel] = local[rel];
+    } else for (const rel of Object.keys(local)) files[rel] = local[rel];
 
     const record: DeployRecord = {
       id,
@@ -1340,7 +1447,7 @@ export class CoolFtp {
       if (!fs.existsSync(snapshot.localDir)) throw new Error(`Commit ${commit.slice(0, 7)} has no "${project.config.localDir}" folder to deploy.`);
       const result = await this.deployFrom(
         snapshot,
-        { delete: true, skipBuild: !opts.build, message: opts.message ?? `rollback to ${commit.slice(0, 7)}`, rollbackOf: commit },
+        { delete: true, confirm: true, skipBuild: !opts.build, message: opts.message ?? `rollback to ${commit.slice(0, 7)}`, rollbackOf: commit },
         events,
         project.root,
       );
@@ -1359,8 +1466,14 @@ export class CoolFtp {
 
   /** Forget the recorded SSH host key so the next connection trusts whatever the server presents. */
   trustSite(siteName: string): { site: string; forgot: boolean } {
-    const site = getSite(siteName);
-    return { site: site.name, forgot: forgetHostKey(site.host, site.port) };
+    const saved = this.sites().find((s) => s.name.toLowerCase() === siteName.toLowerCase());
+    if (saved) return { site: saved.name, forgot: forgetHostKey(saved.host, saved.port) };
+    // Also "host" or "host:port", for a server whose first connection was refused before it was saved.
+    const { host, port } = parseHost(siteName);
+    const keys = listHostKeys().filter((k) => (port ? k.host === `${host}:${port}` : k.host.replace(/:\d+$/, "") === host));
+    if (!keys.length) getSite(siteName);
+    for (const k of keys) forgetHostKey(host, Number(k.host.slice(k.host.lastIndexOf(":") + 1)));
+    return { site: siteName, forgot: true };
   }
 
   private historyFile(siteName: string): string {

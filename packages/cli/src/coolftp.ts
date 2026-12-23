@@ -8,11 +8,14 @@ import {
   cleanRemotePath,
   projectRemotePath,
   defaultPrivateKey,
+  addIgnore,
+  checkForUpdate,
   type CoolEvent,
   type EventMeta,
   type DeployResult,
   type DiffResult,
   type DiffPlan,
+  type PublicSite,
   type DeployRecord,
   type ProgressInfo,
   type RemoteEntry,
@@ -23,6 +26,8 @@ import {
 import { createRunner, detectAgent, readHubInfo, runnerFactory, sandboxNote, type Runner } from "./runner.js";
 import { startMcpServer } from "./mcp.js";
 import { formatDuration, groupByDir } from "./format.js";
+import { startSetup } from "./setup.js";
+import { guidedAdd, readStdinSecret } from "./guide.js";
 
 declare const __VERSION__: string;
 const VERSION = typeof __VERSION__ === "string" ? __VERSION__ : "0.0.0";
@@ -181,7 +186,7 @@ async function resolveSite(runner: Runner, explicit?: string): Promise<string> {
   }
   const sites = await runner.run<Array<{ name: string }>>("sites", {});
   if (sites.length === 1) return sites[0].name;
-  if (sites.length === 0) throw new Error("No sites yet. Add one: coolftp site add <name> --host <host> --user <user>");
+  if (sites.length === 0) throw new Error("No sites yet. Add one: coolftp site add");
   throw new Error(`Several sites exist (${sites.map((s) => s.name).join(", ")}). Pass --site <name> or run coolftp init <site>.`);
 }
 
@@ -199,32 +204,54 @@ async function resolveTarget(runner: Runner, explicit: string | undefined, p: st
 const site = program.command("site").description("manage saved servers");
 
 site
-  .command("add <name>")
-  .description("add or update a server")
-  .requiredOption("-H, --host <host>", "hostname")
-  .requiredOption("-u, --user <user>", "username")
+  .command("add [name]")
+  .description("add or update a server; without --host and --user it asks, tests the login and finds the web folder")
+  .option("-H, --host <host>", "hostname")
+  .option("-u, --user <user>", "username")
+  .option("--browser", "fill in the details on a page in your browser instead of the terminal")
   .option("-p, --port <port>", "port (22 for sftp, 21 for ftp)")
-  .option("--protocol <protocol>", "sftp | ftp | ftps", "sftp")
-  .option("--password <password>", "password (stored in plain text; prefer --key for sftp)")
+  .option("--protocol <protocol>", "sftp | ftp | ftps (default sftp)")
+  .option("--password <password>", "password (stays in your shell history; prefer --password-stdin, or leave it out to be asked)")
+  .option("--password-stdin", "read the password from standard input")
   .option("-k, --key <path>", "private key path (defaults to ~/.ssh/id_ed25519 or id_rsa)")
   .option("--passphrase <passphrase>", "private key passphrase")
-  .option("-r, --root <remoteRoot>", "remote directory to deploy into", "/")
+  .option("-r, --root <remoteRoot>", "remote directory to deploy into (default /)")
   .option("-l, --local <localRoot>", "default local project directory")
   .option("--color <hex>", "accent colour in the app")
   .option("--url <url>", "public URL the remote root is served at (enables post-deploy checks)")
   .option("--connections <n>", "parallel connections for large FTP transfers (default 4)")
-  .action((name: string, o) =>
+  .action((name: string | undefined, o) =>
     withRunner(async (r, g) => {
+      if (o.protocol && !["sftp", "ftp", "ftps"].includes(o.protocol)) throw new Error(`Unknown protocol "${o.protocol}". Use sftp, ftps or ftp.`);
+      const save = (site: Site) => r.run<PublicSite>("addSite", { site });
+      if (o.browser) return addInBrowser(name, o, save, g);
+      const complete = name && o.host && o.user;
+      if (!complete) {
+        if (!process.stdin.isTTY && !process.env.COOLFTP_ASK) {
+          throw new Error("Without a terminal to ask in, coolftp site add needs a name, --host and --user (and --password-stdin or --key). Or use --browser to fill it in on a page.");
+        }
+        const res = await guidedAdd(
+          name,
+          { host: o.host, username: o.user, password: o.password, privateKeyPath: o.key, passphrase: o.passphrase, protocol: o.protocol, port: Number(o.port) || undefined, url: o.url },
+          {
+            save,
+            link: (siteName) => r.run<string>("init", { cwd: process.cwd(), config: { site: siteName } }),
+            pro: async () => (await r.run<{ pro: boolean }>("license", {})).pro,
+          },
+        );
+        return { ...res.site, linked: res.linked };
+      }
+      const protocol = o.protocol ?? "sftp";
       const s: Site = {
         name,
         host: o.host,
         username: o.user,
-        port: Number(o.port) || (o.protocol === "sftp" ? 22 : 21),
-        protocol: o.protocol,
-        password: o.password,
+        port: Number(o.port) || (protocol === "sftp" ? 22 : 21),
+        protocol,
+        password: o.passwordStdin ? await readStdinSecret() : o.password,
         privateKeyPath: o.key,
         passphrase: o.passphrase,
-        remoteRoot: cleanRemotePath(o.root),
+        remoteRoot: cleanRemotePath(o.root ?? "/"),
         localRoot: o.local,
         color: o.color,
         url: o.url,
@@ -241,6 +268,17 @@ site
       return saved;
     }),
   );
+
+async function addInBrowser(name: string | undefined, o: { host?: string; user?: string; url?: string }, save: (site: Site) => Promise<PublicSite>, g: Globals): Promise<PublicSite> {
+  const form = await startSetup({ name, url: o.url, server: o.host, username: o.user }, save);
+  process.stderr.write(form.opened ? `Fill in the page that just opened in your browser. If none did, open ${form.url}\n` : `Open this page in a browser on this computer:\n${form.url}\n`);
+  await form.wait(30 * 60_000);
+  const { site: added } = form.state();
+  form.close();
+  if (!added) throw new Error("The form was closed. Nothing was saved.");
+  if (!g.json) process.stderr.write(c.green(`✔ ${added.name} is saved. Files go to ${added.remoteRoot}.\n`));
+  return added;
+}
 
 site
   .command("list")
@@ -283,7 +321,7 @@ site
 
 site
   .command("trust <name>")
-  .description("forget the recorded SSH host key for a site (after a server rebuild)")
+  .description("forget the recorded SSH host key for a site or a host name (after a server rebuild)")
   .action((name: string) =>
     withRunner(async (r, g) => {
       const res = await r.run<{ site: string; forgot: boolean }>("trustSite", { site: name });
@@ -341,6 +379,7 @@ program
       const cfg = file ? readJson<ProjectConfig>(file, { site: "" }) : null;
       const hub = readHubInfo();
       const note = r.mode === "direct" ? sandboxNote() : undefined;
+      const update = await checkForUpdate("cli", VERSION);
       const info = {
         project: file,
         config: cfg,
@@ -348,6 +387,7 @@ program
         cli: VERSION,
         agent: g.agent,
         note,
+        update,
       };
       if (!g.json) {
         process.stdout.write(`${c.bold("project")}  ${file ?? c.dim("no .coolftp.json (run coolftp init <site>)")}\n`);
@@ -357,6 +397,7 @@ program
         process.stdout.write(`${c.bold("agent")}    ${g.agent}\n`);
         process.stdout.write(`${c.bold("config")}   ${configDir()}${r.mode === "hub" ? c.dim("  (sites come from the app while it is open)") : ""}\n`);
         if (note) process.stdout.write(c.yellow(`! ${note}\n`));
+        if (update) process.stdout.write(c.yellow(`! coolftp ${update.latest} is out, you have ${update.current}. ${update.how}\n`));
       }
       return { ...info, configDir: configDir() };
     }),
@@ -496,24 +537,33 @@ function printPlan(plan: DiffPlan, remoteRoot: string, siteName: string, showDel
     c.bold(`${plan.add.length} new, ${plan.change.length} changed, ${plan.delete.length} stale, ${plan.unchanged} unchanged`) +
       c.dim(`  ${formatBytes(plan.bytes)} to upload`),
   );
+  const o = plan.others;
+  if (o && o.add + o.change + o.delete) w(c.dim(`left alone: ${o.add} new, ${o.change} changed, ${o.delete} stale file(s) outside what you chose`));
+  for (const n of plan.warnings ?? []) {
+    w(c.yellow(`${n.stop ? "✋" : "!"} ${n.message}`));
+    if (n.kind !== "large") for (const f of n.files.slice(0, 8)) w(c.dim(`    ${f}`));
+    if (n.kind !== "large" && n.files.length > 8) w(c.dim(`    … and ${n.files.length - 8} more`));
+    if (n.suggest.length) w(c.dim(`    keep off the server: coolftp ignore ${n.suggest.slice(0, 6).map((s) => `"${s}"`).join(" ")}${n.suggest.length > 6 ? " …" : ""}`));
+  }
+  if (plan.warnings?.some((n) => n.stop)) w(c.yellow("  deploy will ask for a yes (--yes) before sending these"));
 }
 
 program
-  .command("diff")
-  .description("show what deploy would upload, without uploading")
+  .command("diff [paths...]")
+  .description("show what deploy would upload, without uploading (all of it, or only the given files, folders or patterns)")
   .option("-s, --site <name>")
   .option("-f, --force", "compare as if nothing had been deployed")
-  .action((o) =>
+  .action((paths: string[], o) =>
     withRunner(async (r, g) => {
-      const res = await r.run<DiffResult>("diff", { cwd: process.cwd(), site: o.site, force: o.force }, printer(g));
+      const res = await r.run<DiffResult>("diff", { cwd: process.cwd(), site: o.site, force: o.force, only: paths.length ? paths : undefined }, printer(g));
       if (!g.json) printPlan(res.plan, res.remoteRoot, res.site.name, false);
       return { plan: res.plan, remoteRoot: res.remoteRoot, site: res.site.name };
     }),
   );
 
 program
-  .command("deploy")
-  .description("upload changed files of this project to its site")
+  .command("deploy [paths...]")
+  .description("upload changed files of this project to its site (all of them, or only the given files, folders or patterns)")
   .option("-s, --site <name>")
   .option("-m, --message <text>", "note stored with the deploy record")
   .option("--delete", "remove remote files that no longer exist locally")
@@ -522,7 +572,8 @@ program
   .option("-f, --force", "re-upload every file")
   .option("-c, --commit", "git add -A && git commit -m <message> before deploying")
   .option("--no-build", "skip the configured build command")
-  .action((o) =>
+  .option("-y, --yes", "send files the check holds back (they look private, or are large and ignored by git)")
+  .action((paths: string[], o) =>
     withRunner(async (r, g) => {
       const res = await r.run<DeployResult>(
         "deploy",
@@ -537,15 +588,42 @@ program
             force: o.force,
             commit: o.commit,
             skipBuild: o.build === false,
+            only: paths.length ? paths : undefined,
+            confirm: o.yes,
           },
         },
         printer(g),
       );
       if (!g.json && res.dryRun) printPlan(res.plan, res.remoteRoot, res.site, Boolean(o.delete));
       if (!g.json) printDeployExtras(res);
+      if (!g.json && process.stderr.isTTY) {
+        const update = await checkForUpdate("cli", VERSION, 800);
+        if (update) process.stderr.write(c.dim(`coolftp ${update.latest} is out, you have ${update.current}. ${update.how}\n`));
+      }
       return res;
     }),
   );
+
+program
+  .command("ignore <patterns...>")
+  .description("never deploy these files, folders or gitignore-style patterns from this project")
+  .action((patterns: string[]) => {
+    const g = globals();
+    try {
+      const res = addIgnore(process.cwd(), patterns);
+      if (g.json) process.stdout.write(JSON.stringify(res, null, 2) + "\n");
+      else {
+        if (res.added.length) process.stderr.write(c.green(`✔ added to ${res.file}: ${res.added.join(", ")}\n`));
+        if (res.already.length) process.stderr.write(c.dim(`already ignored: ${res.already.join(", ")}\n`));
+        process.stderr.write(c.dim("  files already on the server stay there; coolftp rm removes one\n"));
+      }
+    } catch (err) {
+      const msg = (err as Error).message;
+      if (g.json) process.stdout.write(JSON.stringify({ error: msg }) + "\n");
+      else process.stderr.write(c.red(`✖ ${msg}\n`));
+      process.exitCode = 1;
+    }
+  });
 
 function printVerify(v: VerifyResult) {
   if (v.ok) {
@@ -738,6 +816,8 @@ program
 ${c.bold("Any agent with a shell")}
   coolftp deploy -m "what changed"        # upload what changed; exit code 3 means uploaded but the live checks failed
   coolftp deploy --dry-run                 # preview only
+  coolftp deploy index.html css            # only these files and folders, with the same undo and live checks
+  coolftp ignore "*.mp4"                   # never deploy these
   coolftp deploy --commit -m "msg"         # git commit, then deploy
   coolftp undo                             # put the previous versions back, no git needed
   coolftp verify                           # re-run the live checks without deploying

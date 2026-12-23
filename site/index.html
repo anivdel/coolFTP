@@ -10,655 +10,381 @@
     gtag('js', new Date());
     gtag('config', 'G-5R11CSHPGR');
   </script>
+  <script>
+    // Sections that moved off the home page: old links still land in the right place.
+    { const to = { news: "news.html", quickstart: "docs.html#quickstart", faq: "docs.html#faq", compare: "docs.html#compare", features: "docs.html#features", agents: "#how", demo: "#watch", "claude-mod": "#download" }[location.hash.slice(1)]; if (to) location.replace(to); }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>coolFTP</title>
-  <meta name="description" content="A Claude Code plugin that lets Claude deploy your site to any SFTP or FTP host: Hostinger, HostGator, Bluehost, GoDaddy, cPanel. Only changed files go up, the live site is checked afterward, and one step undoes a bad deploy without git. macOS, Linux and Windows. Free and open source." />
+  <meta name="description" content="Say &quot;deploy&quot; and Claude puts your website live on the host you already have. It checks the site, and one word undoes a mistake. Free for one website." />
   <meta property="og:title" content="coolFTP" />
-  <meta property="og:description" content="Let Claude deploy your site to your SFTP or FTP host. One plugin install: only what changed goes up, the live site is checked, and a bad deploy is undone without git. Free for one site." />
-  <link rel="icon" type="image/png" href="favicon.png" />
+  <meta property="og:description" content="Say &quot;deploy.&quot; Your website is live. Free for one website, on the host you already have." />
   <meta property="og:image" content="https://coolftp.com/social-1200x630.png" />
   <meta property="og:url" content="https://coolftp.com/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://coolftp.com/social-1200x630.png" />
-  <style>
-    :root {
-      --bg: #0b0f17; --bg-2: #101623; --bg-3: #161e2e; --line: #1f2a3d; --line-2: #2a3850;
-      --text: #e6edf7; --muted: #8b98b1; --cyan: #38bdf8; --sky: #93c5fd; --green: #34d399; --yellow: #fbbf24; --red: #fb7185;
-      --mono: "Cascadia Code", "JetBrains Mono", "Fira Code", Consolas, "SF Mono", monospace;
-      --sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Inter", sans-serif;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0; color: var(--text); font: 16px/1.6 var(--sans);
-      background:
-        radial-gradient(1100px 600px at 15% -10%, rgba(37, 99, 235, 0.32), transparent 60%),
-        radial-gradient(900px 500px at 100% 0%, rgba(56, 189, 248, 0.18), transparent 55%),
-        var(--bg);
-    }
-    a { color: var(--cyan); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code, pre, kbd { font-family: var(--mono); }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-    header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
-    .logo { display: flex; align-items: center; gap: 10px; font-size: 22px; letter-spacing: 0.2px; color: var(--text); }
-    .logo img { width: 40px; height: 40px; }
-    .logo b { background: linear-gradient(90deg, #7dd3fc, #3b82f6); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    nav a { color: var(--muted); margin-left: 22px; font-size: 14px; }
-    nav a:hover { color: var(--text); text-decoration: none; }
-    .btn {
-      display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 10px; border: 1px solid var(--line-2);
-      background: var(--bg-3); color: var(--text); font-weight: 600; transition: 0.15s; white-space: nowrap;
-    }
-    .btn:hover { border-color: var(--cyan); text-decoration: none; transform: translateY(-1px); }
-    .btn.primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); border-color: transparent; color: #fff; box-shadow: 0 0 30px rgba(37, 99, 235, 0.4); }
-    .btn.primary:hover { filter: brightness(1.1); }
-    .btn small { font-weight: 400; color: rgba(255, 255, 255, 0.7); font-size: 12px; }
-
-    .hero { padding: 70px 0 40px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; }
-    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--sky); margin-bottom: 14px; }
-    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.05; margin: 0 0 18px; letter-spacing: -0.5px; }
-    h1 span { background: linear-gradient(90deg, #7dd3fc, #3b82f6); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .lede { font-size: 18px; color: var(--muted); max-width: 520px; margin: 0 0 26px; }
-    .cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-    .cta .alt { color: var(--muted); font-size: 13px; }
-    .cta .alt code { color: var(--text); background: var(--bg-3); padding: 2px 6px; border-radius: 5px; }
-
-    .term {
-      background: #070a10; border: 1px solid var(--line-2); border-radius: 14px; overflow: hidden;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.08);
-      font-family: var(--mono); font-size: 13px; line-height: 1.55;
-    }
-    .term .bar { display: flex; gap: 6px; padding: 10px 12px; background: var(--bg-2); border-bottom: 1px solid var(--line); }
-    .term .bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--line-2); display: block; }
-    .term .bar i:nth-child(1) { background: #fb7185; } .term .bar i:nth-child(2) { background: #fbbf24; } .term .bar i:nth-child(3) { background: #34d399; }
-    .term .bar span { margin-left: auto; color: var(--muted); font-size: 11px; }
-    .term pre { margin: 0; padding: 16px 18px; white-space: pre-wrap; word-break: break-word; }
-    .term .p { color: var(--muted); }
-    .term .c { color: var(--cyan); }
-    .term .m { color: var(--sky); }
-    .term .g { color: var(--green); }
-    .term .y { color: var(--yellow); }
-    .term .d { color: #5b6b86; }
-    .herovid { display: flex; justify-content: center; }
-    .herovid video { display: block; width: 100%; max-width: 440px; aspect-ratio: 4 / 5; height: auto; border-radius: 16px; border: 1px solid var(--line-2); background: #dfeefb; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.08); }
-    .cursor::after { content: "▍"; color: var(--cyan); animation: blink 1s steps(1) infinite; }
-    @keyframes blink { 50% { opacity: 0; } }
-
-    section { padding: 56px 0; border-top: 1px solid var(--line); }
-    h2 { font-size: 30px; margin: 0 0 8px; letter-spacing: -0.3px; }
-    .sub { color: var(--muted); margin: 0 0 30px; max-width: 640px; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .card { background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
-    .card h3 { margin: 0 0 8px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
-    .card p { margin: 0; color: var(--muted); font-size: 14px; }
-    .card .ic { width: 28px; height: 28px; border-radius: 8px; display: inline-grid; place-items: center; background: rgba(56, 189, 248, 0.12); color: var(--cyan); font-size: 14px; }
-    .card.m .ic { background: rgba(147, 197, 253, 0.12); color: var(--sky); }
-    .card.g .ic { background: rgba(52, 211, 153, 0.12); color: var(--green); }
-
-    .flow { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
-    .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
-    .steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-    .steps li::before { content: counter(s); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-3); border: 1px solid var(--line-2); font-family: var(--mono); font-size: 12px; color: var(--cyan); }
-    .steps b { display: block; }
-    .steps span { color: var(--muted); font-size: 14px; }
-    .steps code { background: var(--bg-3); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
-
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-    th { color: var(--muted); font-weight: 500; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
-    td:first-child { color: var(--text); font-weight: 600; }
-    .yes { color: var(--green); } .no { color: var(--muted); } .part { color: var(--yellow); }
-
-    pre.code { background: #070a10; border: 1px solid var(--line-2); border-radius: 12px; padding: 14px 18px; overflow: auto; font-size: 13px; line-height: 1.6; margin: 0; white-space: normal; word-break: break-word; }
-    pre.code .d, pre.code .cmd { display: block; white-space: pre-wrap; }
-    pre.code .cmd { padding-left: 1.6em; text-indent: -1.6em; }
-    pre.code .d { margin-top: 10px; }
-    pre.code .d:first-child { margin-top: 0; }
-    pre.code .d { color: #5b6b86; }
-    pre.code .c { color: var(--cyan); }
-    pre.code .m { color: var(--sky); }
-    pre.code .g { color: var(--green); }
-    .two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; max-width: 860px; }
-    .two > div { min-width: 0; }
-    .two h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); font-weight: 600; }
-    /* Free and Pro side by side on a desktop, stacked on a phone. */
-    .two.plans { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: none; }
-    @media (max-width: 720px) { .two.plans { grid-template-columns: 1fr; } }
-
-    details { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; background: var(--bg-2); }
-    summary { cursor: pointer; font-weight: 600; }
-    details p { color: var(--muted); margin: 8px 0 0; font-size: 14px; }
-
-    /* The sister tools, same strip as woodpeckerdig.com. */
-    .family { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0 0 34px; }
-    .sister { display: flex; align-items: flex-start; gap: 14px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
-    .sister img { flex: none; }
-    .sister p { margin: 0; color: var(--muted); font-size: 14px; }
-    .sister b { color: var(--text); }
-    @media (max-width: 960px) { .family { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 640px) { .family { grid-template-columns: minmax(0, 1fr); } }
-
-    footer { padding: 34px 0 50px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; border-top: 1px solid var(--line); }
-    .note { font-size: 12px; color: var(--muted); }
-
-    .newpill { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; padding: 8px 14px 8px 8px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--bg-2); color: var(--muted); font-size: 13px; }
-    .newpill:hover { border-color: var(--cyan); color: var(--text); text-decoration: none; }
-    .newpill .arrow { color: var(--cyan); }
-    .ver { display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); border-radius: 999px; padding: 2px 10px; font-family: var(--mono); font-size: 12px; color: var(--cyan); font-weight: 600; }
-    .releases { display: grid; gap: 14px; max-width: 920px; }
-    .release { display: grid; grid-template-columns: 150px 1fr; gap: 22px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; }
-    .release.latest { border-color: rgba(56, 189, 248, 0.4); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.08), 0 20px 50px rgba(0, 0, 0, 0.35); }
-    .release .when { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; font-family: var(--mono); font-size: 12px; color: var(--muted); }
-    .release .when .latest-tag { color: var(--green); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
-    .release h3 { margin: 0 0 6px; font-size: 18px; letter-spacing: -0.2px; }
-    .release .what { color: var(--muted); margin: 0 0 14px; font-size: 14px; max-width: 640px; }
-    .release .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 22px; }
-    .release .group > b { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--sky); margin-bottom: 6px; }
-    .release .group.fix > b { color: var(--yellow); }
-    .release .group.new > b { color: var(--green); }
-    .release ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
-    .release li { margin: 3px 0; }
-    .release li b { color: var(--text); font-weight: 600; }
-    .release .links { margin-top: 14px; font-size: 13px; display: flex; gap: 16px; flex-wrap: wrap; }
-
-    /* The coolftp-live panel as Claude Code draws it: a framed pane beside the chat. */
-    .mod { display: grid; grid-template-columns: 1fr 1.05fr; gap: 28px; align-items: start; }
-    .pane { background: #070a10; border: 1px solid var(--line-2); border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.08); font-family: var(--mono); font-size: 13px; line-height: 1.55; }
-    .pane .bar { display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: var(--bg-2); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; }
-    .pane .bar b { color: var(--text); font-weight: 600; font-size: 12px; }
-    .pane .bar .x { margin-left: auto; }
-    .pane .body { padding: 14px 16px 16px; }
-    .pane .head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-    .pane .op { margin-bottom: 13px; }
-    .pane .row { display: flex; justify-content: space-between; gap: 12px; }
-    .pane .row > span:first-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-    .pane .ind { padding-left: 2ch; }
-    .pane .dim { color: #5b6b86; }
-    .pane .b1 { color: #4fa3ff; } .pane .b2 { color: #2b6cb0; }
-    .pane .ok { color: var(--green); } .pane .warn { color: var(--yellow); } .pane .err { color: var(--red); }
-    .pane .run { color: #4fa3ff; }
-    .pane .spin { display: inline-block; animation: spin 1.2s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { .pane .spin { animation: none; } }
-    .pane .btn-t { display: inline-block; margin-top: 2px; color: var(--muted); }
-    .pane .art svg { display: block; width: 100%; height: auto; }
-    .pane .lead { margin: 10px 0 14px; font-family: var(--sans); font-size: 14px; color: var(--muted); }
-    .pane .lead b { color: var(--text); }
-    .pane .step { display: grid; grid-template-columns: 32px 1fr; gap: 10px; margin-bottom: 12px; font-family: var(--sans); font-size: 13px; }
-    .pane .step b { display: block; color: var(--text); font-size: 14px; }
-    .pane .step span { display: block; color: var(--muted); }
-    .pane a { color: var(--cyan); }
-    .mod ul.points { margin: 0 0 18px; padding-left: 20px; color: var(--muted); font-size: 15px; }
-    .mod ul.points li { margin: 6px 0; }
-    .mod ul.points b { color: var(--text); }
-
-    @media (max-width: 860px) {
-      .mod { grid-template-columns: 1fr; }
-      .release { grid-template-columns: 1fr; gap: 10px; }
-      .release .when { flex-direction: row; align-items: center; }
-      .hero, .flow, .two { grid-template-columns: 1fr; }
-      .grid { grid-template-columns: 1fr 1fr; }
-      nav { display: none; }
-    }
-    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
-  </style>
+  <meta name="theme-color" content="#5fb9ff" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@500;600;700;800;900&family=Titan+One&display=swap" />
+  <link rel="stylesheet" href="cool.css?v=2" />
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <a class="logo" href="#" aria-label="coolFTP">
-        <img src="logo.png" alt="" width="40" height="40" />
-        <span>cool<b>FTP</b></span>
-      </a>
-      <nav>
-        <a href="#claude-mod">Plugin</a>
-        <a href="#agents">How it works</a>
-        <a href="#features">Features</a>
-        <a href="#compare">vs FileZilla</a>
-        <a href="#quickstart">Quickstart</a>
-        <a href="#news">News</a>
-        <a href="#pro">Pricing</a>
-        <a href="#faq">FAQ</a>
-      </nav>
+  <div class="hero" id="hero">
+    <div class="rays"></div>
+    <svg class="hills" viewBox="0 0 1600 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path d="M0 210 L150 90 L250 170 L420 40 L560 160 L700 70 L830 170 L1010 30 L1180 160 L1310 80 L1450 170 L1600 60 V330 H0Z" fill="#93cdfb"/>
+      <path d="M420 40 L560 160 L480 150 L440 180 L395 120 L350 95Z M1010 30 L1180 160 L1080 140 L1040 170 L985 105 L945 80Z M150 90 L250 170 L190 160 L150 175 L110 122Z M1600 60 V170 L1540 160 L1500 128Z M700 70 L830 170 L750 155 L715 170 L655 107Z" fill="#fff" opacity=".85"/>
+      <path d="M0 250 Q200 180 430 235 T860 225 T1260 232 T1600 205 V330 H0Z" fill="#d5ebff"/>
+      <path d="M0 285 Q260 235 560 275 T1130 268 T1600 262 V330 H0Z" fill="#fff"/>
+    </svg>
+    <header class="top in">
+      <a class="logo" href="#" aria-label="coolFTP home"><img src="logo.png" alt="" width="46" height="51" /><span>coolFTP</span></a>
+      <nav aria-label="Main"><a href="#how">How it works</a><a href="#pro">Price</a><a href="docs.html">Docs</a></nav>
+      <a class="go" href="#download">Get it free</a>
     </header>
-
-    <div class="hero">
-      <div>
-        <div class="eyebrow">Claude Code plugin · SFTP · FTPS · FTP</div>
-        <h1>Let Claude <span>deploy your site</span> to your FTP host.</h1>
-        <p class="lede">
-          Say "deploy this" and Claude ships your site to any SFTP or FTP host. Only the files that changed go up, the live site is fetched afterward
-          to check the change is actually there, and "undo that" puts the previous version back in one step, no git needed.
-        </p>
-<pre class="code" style="margin:0 0 18px;max-width:520px"><span class="d"># at the Claude Code prompt</span>
-<span class="cmd">/plugin install coolftp <span class="c">--marketplace</span> anivdel/coolFTP</span></pre>
-        <div class="cta">
-          <a class="btn primary" href="#claude-mod">Install the plugin <small>free for one site</small></a>
-          <a class="btn" href="#agents">See how a deploy goes</a>
-        </div>
-        <p class="cta alt" style="margin-top:14px">macOS, Linux and Windows, Node 18+. CLI: <code>npm i -g coolftp</code></p>
-        <p class="cta alt" style="margin-top:6px">Works with any host that speaks SFTP or FTP: Hostinger, HostGator, Bluehost, GoDaddy, any cPanel box, your own VPS.</p>
-        <a class="newpill" href="#download"><span class="ver">optional</span> The Windows desktop app: watch each call live, click to approve deletes and undos <span class="arrow">→</span></a>
-      </div>
-      <div class="herovid">
-        <video src="plugin-4x5-sound.mp4?v=snow" poster="plugin-poster.jpg?v=snow" autoplay muted loop playsinline controls preload="metadata" aria-label="The coolFTP plugin in 30 seconds: install it in Claude Code, say deploy, watch every file go up with live progress, see the site checked live, and undo a bad deploy"></video>
-      </div>
+    <div class="say in">
+      <h1>Say “deploy.” Your website is live.</h1>
+      <p>You chat with Claude. The yeti carries your files to your web host.</p>
+      <div class="cta"><a class="go" href="#download">Get it free</a><a class="go white" href="#watch">Watch it work</a></div>
     </div>
-
-    <section id="claude-mod">
-      <div class="eyebrow">Claude Code plugin · macOS, Linux, Windows</div>
-      <h2>One install gives Claude the whole deploy workflow</h2>
-      <p class="sub">The coolFTP plugin gives Claude the coolFTP tools, the know-how to deploy safely, <code>/coolftp:setup</code>, <code>/coolftp:deploy</code>, <code>/coolftp:undo</code> and <code>/coolftp:live</code>, and a panel next to the conversation where you watch each deploy, upload, live check and undo while Claude runs it. It needs Node 18 or newer and nothing else.</p>
-      <div class="mod">
-        <div>
-          <ul class="points">
-            <li><b>See it, not read it.</b> Your computer on one side, your website on the other. While Claude publishes, the files fly across. When it is done the site gets a green check, or a red cross if something went wrong.</li>
-            <li><b>Plain English.</b> "Publishing your site to coolftp.com", "Your site is live", "3 files updated". No hashes, no paths, no exit codes. If something fails it says what to do, like opening the coolFTP app.</li>
-            <li><b>A picture for every step.</b> Rings pulse while it checks the site is up, a magnifying glass while it looks around, a bin while it deletes and waits for your OK, a spinning arrow while it puts the previous version back.</li>
-            <li><b>The numbers that matter.</b> How long since your site last changed, how many files went up, and whether your site is answering and how fast it loads, plus a link to open it.</li>
-            <li><b>Remembers your last deploys,</b> follows the coolFTP tools and the <code>coolftp</code> command alike, and only ever watches. It never blocks or changes what Claude does. With the desktop app open, approvals happen there.</li>
-          </ul>
-          <h4 style="margin:0 0 8px;font-size:15px">Install it in Claude Code</h4>
-<pre class="code"><span class="d"># at the Claude Code prompt; answer y to add the marketplace</span>
-<span class="cmd">/plugin install coolftp <span class="c">--marketplace</span> anivdel/coolFTP</span>
-<span class="d"># then link your project</span>
-<span class="cmd">/coolftp:setup</span>
-<span class="d"># open the panel again any time</span>
-<span class="cmd">/coolftp-panel</span></pre>
-          <p class="note" style="margin-top:10px">Needs Node 18 or newer; the desktop app is optional. In the Claude desktop app: + next to the prompt box, Plugins, Add marketplace <code>anivdel/coolFTP</code>, then add <code>coolftp</code>. Had the older <code>coolftp-live</code> mod? Uninstall it; its panel is part of this plugin. Source in <a href="https://github.com/anivdel/coolFTP/tree/main/plugins/coolftp">plugins/coolftp</a>.</p>
-        </div>
-<div class="pane" role="img" aria-label="The coolFTP panel in Claude Code while Claude publishes a site: files fly from your computer to your website, with plain-English steps below">
-          <div class="bar"><b>coolFTP</b><span>panel · Claude Code</span><span class="x">✕</span></div>
-          <div class="body">
-            <div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 200" font-family="'Segoe UI Variable','Segoe UI',system-ui,-apple-system,sans-serif"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c1a33"/><stop offset="1" stop-color="#112b52"/></linearGradient><radialGradient id="halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4fa3ff" stop-opacity=".28"/><stop offset="1" stop-color="#4fa3ff" stop-opacity="0"/></radialGradient></defs><rect width="440" height="200" rx="16" fill="url(#bg)"/><circle cx="40" cy="26" r="1.2" fill="#cfe6ff" opacity=".35"/><circle cx="130" cy="40" r="1.2" fill="#cfe6ff" opacity=".35"/><circle cx="205" cy="18" r="1.2" fill="#cfe6ff" opacity=".35"/><circle cx="300" cy="30" r="1.2" fill="#cfe6ff" opacity=".35"/><circle cx="402" cy="22" r="1.2" fill="#cfe6ff" opacity=".35"/><circle cx="250" cy="52" r="1.2" fill="#cfe6ff" opacity=".35"/><circle cx="60" cy="150" r="1.2" fill="#cfe6ff" opacity=".35"/><circle cx="395" cy="150" r="1.2" fill="#cfe6ff" opacity=".35"/><path d="M122,88 Q220,10 318,88" fill="none" stroke="#4fa3ff" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 7"><animate attributeName="stroke-dashoffset" from="0" to="-24" dur=".7s" repeatCount="indefinite"/></path><circle cx="84" cy="88" r="52" fill="url(#halo)"/><circle cx="84" cy="88" r="36" fill="#13305a" stroke="#2b6cb0" stroke-width="2"/><rect x="65" y="73" width="38" height="25" rx="3" fill="#0b1730" stroke="#93c5fd" stroke-width="2"/><rect x="70" y="78" width="28" height="15" rx="1.5" fill="#2b6cb0" opacity=".55"/><rect x="59" y="100" width="50" height="5" rx="2.5" fill="#93c5fd"/><circle cx="356" cy="88" r="52" fill="url(#halo)"/><circle cx="356" cy="88" r="36" fill="#13305a" stroke="#4fa3ff" stroke-width="2.5"/><g fill="none" stroke="#7dd3fc" stroke-width="2"><circle cx="356" cy="88" r="19"/><ellipse cx="356" cy="88" rx="8" ry="19"/><path d="M337,88 H375 M340,79 H372 M340,97 H372"/></g><g opacity="0"><g transform="translate(-7,-9)"><path d="M0,0 H10 L14,4 V18 H0 Z" fill="#4fa3ff"/><path d="M10,0 V4 H14" fill="#cfe6ff" opacity=".8"/><path d="M3,8 H11 M3,11 H11 M3,14 H8" stroke="#0b1730" stroke-width="1.2" opacity=".55"/></g><animateMotion dur="2.2s" begin="0.00s" repeatCount="indefinite" path="M122,88 Q220,10 318,88"/><animate attributeName="opacity" dur="2.2s" begin="0.00s" repeatCount="indefinite" values="0;1;1;0" keyTimes="0;.12;.85;1"/></g><g opacity="0"><g transform="translate(-7,-9)"><path d="M0,0 H10 L14,4 V18 H0 Z" fill="#4fa3ff"/><path d="M10,0 V4 H14" fill="#cfe6ff" opacity=".8"/><path d="M3,8 H11 M3,11 H11 M3,14 H8" stroke="#0b1730" stroke-width="1.2" opacity=".55"/></g><animateMotion dur="2.2s" begin="0.55s" repeatCount="indefinite" path="M122,88 Q220,10 318,88"/><animate attributeName="opacity" dur="2.2s" begin="0.55s" repeatCount="indefinite" values="0;1;1;0" keyTimes="0;.12;.85;1"/></g><g opacity="0"><g transform="translate(-7,-9)"><path d="M0,0 H10 L14,4 V18 H0 Z" fill="#4fa3ff"/><path d="M10,0 V4 H14" fill="#cfe6ff" opacity=".8"/><path d="M3,8 H11 M3,11 H11 M3,14 H8" stroke="#0b1730" stroke-width="1.2" opacity=".55"/></g><animateMotion dur="2.2s" begin="1.10s" repeatCount="indefinite" path="M122,88 Q220,10 318,88"/><animate attributeName="opacity" dur="2.2s" begin="1.10s" repeatCount="indefinite" values="0;1;1;0" keyTimes="0;.12;.85;1"/></g><g opacity="0"><g transform="translate(-7,-9)"><path d="M0,0 H10 L14,4 V18 H0 Z" fill="#4fa3ff"/><path d="M10,0 V4 H14" fill="#cfe6ff" opacity=".8"/><path d="M3,8 H11 M3,11 H11 M3,14 H8" stroke="#0b1730" stroke-width="1.2" opacity=".55"/></g><animateMotion dur="2.2s" begin="1.65s" repeatCount="indefinite" path="M122,88 Q220,10 318,88"/><animate attributeName="opacity" dur="2.2s" begin="1.65s" repeatCount="indefinite" values="0;1;1;0" keyTimes="0;.12;.85;1"/></g><text x="84" y="144" text-anchor="middle" font-size="12" fill="#8fb3e0">Your computer</text><text x="356" y="144" text-anchor="middle" font-size="12" fill="#8fb3e0">coolftp.com</text><text x="220" y="182" text-anchor="middle" font-size="18" font-weight="700" fill="#e6edf7">Publishing your site to coolftp.com</text></svg></div>
-            <p class="lead">Sending only the files that changed · 3s</p>
-            <div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 64" font-family="'Segoe UI Variable','Segoe UI',system-ui,-apple-system,sans-serif"><rect x="2" y="2" width="136" height="60" rx="12" fill="#0f1f3a" stroke="#1f3a66"/><text x="70" y="32" text-anchor="middle" font-size="22" font-weight="700" fill="#e6edf7">Now</text><text x="70" y="51" text-anchor="middle" font-size="11" fill="#8fb3e0">last change</text><rect x="152" y="2" width="136" height="60" rx="12" fill="#0f1f3a" stroke="#1f3a66"/><text x="220" y="32" text-anchor="middle" font-size="22" font-weight="700" fill="#e6edf7">3</text><text x="220" y="51" text-anchor="middle" font-size="11" fill="#8fb3e0">files sent</text><rect x="302" y="2" width="136" height="60" rx="12" fill="#0f1f3a" stroke="#1f3a66"/><text x="370" y="32" text-anchor="middle" font-size="22" font-weight="700" fill="#34d399">Up</text><text x="370" y="51" text-anchor="middle" font-size="11" fill="#8fb3e0">loads in 0.2s</text></svg></div>
-            <p class="lead"><b>What Claude did</b></p>
-            <div class="step"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><circle cx="16" cy="16" r="15" fill="#13305a" stroke="#1f3a66" stroke-width="1.5"/><path d="M6,17 h5 l3,-6 l4,12 l3,-6 h5" fill="none" stroke="#cfe6ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="26" r="5" fill="#34d399" stroke="#0b1730" stroke-width="2"></circle></svg><div><b>Your site is up and answering</b><span>3 pages checked, all loaded</span><span>1 min ago · took 2s</span></div></div>
-            <div class="step"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><circle cx="16" cy="16" r="15" fill="#13305a" stroke="#1f3a66" stroke-width="1.5"/><path d="M16,23 v-14 m-5,5 l5,-5 l5,5 M9,25 h14" fill="none" stroke="#cfe6ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="26" r="5" fill="#34d399" stroke="#0b1730" stroke-width="2"></circle></svg><div><b>hero.webp is on coolftp.com</b><span>178 KB · confirmed by the server</span><span>4 min ago · took 1s</span></div></div>
-            <div class="step"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><circle cx="16" cy="16" r="15" fill="#13305a" stroke="#1f3a66" stroke-width="1.5"/><path d="M9,20 h14 a5,5 0 0 0 0,-10 a7,7 0 0 0 -13,-1 a5,5 0 0 0 -1,11 z" fill="none" stroke="#cfe6ff" stroke-width="2" stroke-linejoin="round"/><path d="M16,23 v-8 m-3,3 l3,-3 l3,3" fill="none" stroke="#cfe6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="26" r="5" fill="#34d399" stroke="#0b1730" stroke-width="2"></circle></svg><div><b>Your site is live</b><span>3 files updated · 19 KB</span><span>7 min ago · took 3s</span></div></div>
-            <span class="btn-t">[ Clear ]</span>
+    <div class="stage in" id="stage">
+      <div class="lap">
+        <div class="screen" id="chat" aria-live="polite"><div class="msg">Your new homepage is ready.</div></div>
+        <div class="deck"></div>
+      </div>
+      <svg class="yeti" id="yeti" viewBox="-10 -10 558 630" aria-hidden="true"><ellipse cx="269" cy="600" rx="190" ry="20" fill="#0b1b33" opacity=".22"/><g class="nod"><g class="breathe"><use href="#y-base"/><g class="en2"><use href="#y-teeth"/></g><g class="eh"><use href="#y-teeth" transform="translate(0 618) scale(1 -1)"/></g><g class="br"><use href="#y-brow"/></g><g class="en"><use href="#y-eyeL" class="lid"/><use href="#y-eyeR" class="lid"/></g><g class="eh"><g fill="none" stroke="#000" stroke-width="12" stroke-linecap="round"><path d="M182 236 Q205 204 228 236"/><path d="M313 236 Q336 204 359 236"/></g></g><g class="ew"><g fill="#fff" stroke="#000" stroke-width="5"><ellipse cx="205" cy="227" rx="25" ry="26"/><ellipse cx="336" cy="227" rx="25" ry="26"/></g><circle cx="207" cy="220" r="12"/><circle cx="334" cy="220" r="12"/></g></g></g></svg>
+      <div class="site" id="site" role="img" aria-label="A bakery website from 2001 turns into a new one when you say deploy">
+        <div class="bar"><i></i><i></i><i></i><span>yourwebsite.com</span></div>
+        <div class="pages">
+          <div class="pg was"><b>Welcome to my Bakery!!!</b><hr />We have <u>bread</u> and also <u>cakes</u><span class="dig"><em>UNDER CONSTRUCTION</em></span>You are visitor <span class="cnt">000042</span></div>
+          <div class="pg now" id="now">
+            <strong>Fresh<br />bread</strong><span>Order ahead</span>
+            <svg class="cake" viewBox="0 0 160 150" aria-hidden="true"><ellipse cx="80" cy="136" rx="66" ry="9" fill="#0b1b33" opacity=".25"/><path d="M34 78 H126 L114 134 H46Z" fill="#93c5fd" stroke="#0b1b33" stroke-width="5" stroke-linejoin="round"/><path d="M58 80 L63 132 M80 80 V132 M102 80 L97 132" stroke="#0b1b33" stroke-width="4"/><path d="M24 80 C14 58 34 46 44 48 C44 22 76 14 88 28 C112 18 126 38 118 50 C140 52 146 72 134 82 C118 92 40 92 24 80Z" fill="#fff" stroke="#0b1b33" stroke-width="5"/><path d="M40 74 C60 82 100 82 124 72" fill="none" stroke="#cbe7ff" stroke-width="7" stroke-linecap="round"/><circle cx="82" cy="20" r="11" fill="#2563eb" stroke="#0b1b33" stroke-width="5"/></svg>
+            <div class="row" aria-hidden="true">
+              <svg viewBox="0 0 90 56"><path d="M14 40 C10 18 34 12 45 14 C60 10 82 18 76 40Z" fill="#93c5fd" stroke="#0b1b33" stroke-width="4"/><path d="M32 18 L38 32 M48 16 L54 32" stroke="#0b1b33" stroke-width="4" stroke-linecap="round"/></svg>
+              <svg viewBox="0 0 90 56"><circle cx="45" cy="28" r="19" fill="#38bdf8" stroke="#0b1b33" stroke-width="4"/><circle cx="45" cy="28" r="6" fill="#fff" stroke="#0b1b33" stroke-width="4"/></svg>
+              <svg viewBox="0 0 90 56"><path d="M12 38 C20 10 70 10 78 38 C66 30 58 30 52 36 C48 30 42 30 38 36 C32 30 24 30 12 38Z" fill="#6cc0ff" stroke="#0b1b33" stroke-width="4" stroke-linejoin="round"/></svg>
+            </div>
           </div>
         </div>
+        <div class="stamp" id="stamp">✓ Live</div>
       </div>
-    </section>
-
-    <section id="agents">
-      <h2>How a deploy goes</h2>
-      <p class="sub">Every FTP client assumes a human is clicking. coolFTP assumes a human is watching and an agent is doing.</p>
-      <div class="flow">
-        <ol class="steps">
-          <li><div><b>Install the plugin</b><span>One line in Claude Code: <code>/plugin install coolftp --marketplace anivdel/coolFTP</code>. Claude gets <code>coolftp_deploy</code>, <code>coolftp_diff</code>, <code>coolftp_undo</code>, <code>coolftp_verify</code>, <code>coolftp_ls</code> and friends, with results sized for an agent to read. Cursor and other MCP clients take the same server, and any agent with a shell just calls the CLI.</span></div></li>
-          <li><div><b>Add your server once</b><span>Outside the chat, so your password never passes through Claude: in your own terminal with <code>npx coolftp site add</code>, or under Sites in the desktop app. Give it the site's public <code>--url</code> and every deploy checks the live site.</span></div></li>
-          <li><div><b>Link the project</b><span><code>/coolftp:setup</code> works out which folder gets served and whether there is a build step, writes a tiny <code>.coolftp.json</code>, and tells you what the first deploy would send.</span></div></li>
-          <li><div><b>Say the word</b><span>"Deploy this." Claude previews the diff, uploads only what changed, records the git commit next to the deploy, checks the site is live, and tells you what it skipped. "Undo that" puts the previous versions back.</span></div></li>
-          <li><div><b>Optional: keep the desktop app open</b><span>On Windows, agent calls route through the running coolFTP app. You see each call in its Agents panel, each file in the transfer queue and each deploy in history, tagged with who did it, and deletes, undos and rollbacks wait for your click.</span></div></li>
-        </ol>
-        <div class="term">
-          <div class="bar"><i></i><i></i><i></i><span>coolFTP desktop app · Agents</span></div>
-          <pre><span class="m">◆ claude-code</span>   diff …/my-site → coolftp.com          <span class="g">ok</span>  0.6s
-<span class="m">◆ claude-code</span>   deploy …/my-site: nav fix + og tags  <span class="g">ok</span>  1.8s
-<span class="m">◆ cursor</span>        read coolftp.com:/.htaccess          <span class="g">ok</span>  0.2s
-<span class="m">◆ codex</span>         upload …/assets/hero.webp            <span class="y">running</span>
-
-<span class="d">Coding agents drive this app through a local hub on port 51422.
-Nothing listens outside 127.0.0.1. Each call carries the agent name.</span></pre>
-        </div>
-      </div>
-    </section>
-
-    <section id="demo">
-      <h2>Sixty seconds, start to finish</h2>
-      <p class="sub">The old way, the coolFTP way, and the four things that make a working dev keep it installed.</p>
-      <video controls playsinline preload="metadata" poster="demo-poster.jpg" style="width:100%;max-width:960px;display:block;margin:0 auto;border:1px solid var(--line-2);border-radius:14px;background:#070a10;box-shadow:0 30px 80px rgba(0,0,0,.55)">
-        <source src="demo.mp4" type="video/mp4" />
-      </video>
-    </section>
-
-    <section id="features">
-      <h2>Features that earn their place</h2>
-      <p class="sub">No ribbon toolbars. No "site manager wizard". The things a working developer needs, and a couple of things no other client has.</p>
-      <div class="grid">
-        <div class="card"><h3><span class="ic">⇅</span>SFTP first, FTP still there</h3><p>Key auth with your existing ssh-agent, or a password if you must. FTPS and plain FTP for the shared hosts that never upgraded.</p></div>
-        <div class="card m"><h3><span class="ic">#</span>Hash-based deploys</h3><p>A manifest on the server records the SHA-256 of every file it has. Deploys upload only what changed, even if timestamps lie.</p></div>
-        <div class="card g"><h3><span class="ic">⎇</span>Deploy history with git</h3><p>Each deploy stores the commit, branch, dirty flag, message, byte count and which agent ran it. "What is live right now?" has an answer.</p></div>
-        <div class="card"><h3><span class="ic">◆</span>Live agent feed</h3><p>In the desktop app, every call an agent makes shows up as it happens, with a progress card for the deploy, and expands to show where every file went. A Windows notification tells you how it ended while you are in another window.</p></div>
-        <div class="card m"><h3><span class="ic">⌘</span>MCP server built in</h3><p>Eighteen typed tools for Claude Code and any MCP client. Sites, diff, deploy, undo, verify, rollback, ls, stat, read, write, upload, download, rename, delete, history.</p></div>
-        <div class="card g"><h3><span class="ic">∅</span>Ignore rules that make sense</h3><p><code>.git</code>, <code>node_modules</code>, <code>.env</code> and logs never go up. Add a <code>.coolftpignore</code> for the rest, gitignore syntax.</p></div>
-        <div class="card"><h3><span class="ic">↶</span>Undo without git, rollback with it</h3><p>Every deploy moves the files it overwrites into a backup on the server first, so <code>coolftp undo</code> puts them back even from a dirty tree. <code>coolftp rollback</code> restores any commit in history. Your working tree is never touched.</p></div>
-        <div class="card m"><h3><span class="ic">✓</span>Deploys that verify themselves</h3><p>Give a site its public URL and every deploy fetches the homepage and the changed pages, compares static files byte for byte with what you uploaded, and exits non-zero when the site does not answer. Agents stop guessing.</p></div>
-        <div class="card g"><h3><span class="ic">!</span>A human click for destructive changes</h3><p>With the desktop app open, when an agent asks to delete, deploy with <code>--delete</code>, or roll back, the app pops a yes/no on your screen. Two minutes with no answer means no.</p></div>
-        <div class="card"><h3><span class="ic">▶</span>Build before deploy</h3><p>Set <code>"build": "npm run build"</code> in the project file and every deploy runs it first, agent-triggered or not.</p></div>
-        <div class="card m"><h3><span class="ic">⌫</span>Stale file cleanup, opt-in and guarded</h3><p>Files you deleted locally are listed as stale and left alone until you pass <code>--delete</code>. A first deploy into a folder with other files refuses to delete them at all.</p></div>
-        <div class="card g"><h3><span class="ic">⚿</span>Pinned host keys, encrypted passwords</h3><p>SFTP host keys are remembered on first use and a changed key is refused. Passwords are encrypted with the Windows user account, never plain text.</p></div>
-        <div class="card"><h3><span class="ic">▤</span>Two panes, no clutter</h3><p>In the desktop app: local on the left, remote on the right, drag and drop from Explorer, preview text files in place, keyboard driven.</p></div>
-        <div class="card m"><h3><span class="ic">⇄</span>Confirmed, parallel, resumable</h3><p>Big FTP deploys use four connections. Every upload's size is read back from the server, changed files are swapped into place rather than overwritten, and if a deploy dies halfway the next run finishes the rest.</p></div>
-        <div class="card g"><h3><span class="ic">⌂</span>Runs without the app too</h3><p>Close the desktop app and the CLI and MCP server keep working in-process. Same commands, same config, on a headless box or in CI.</p></div>
-      </div>
-    </section>
-
-    <section id="compare">
-      <h2>How it compares</h2>
-      <p class="sub">FileZilla and CuteFTP are fine tools from a different era. Here is the honest comparison.</p>
-      <div style="overflow:auto">
-        <table>
-          <thead><tr><th></th><th>coolFTP</th><th>FileZilla</th><th>CuteFTP</th><th>rsync / scp</th></tr></thead>
-          <tbody>
-            <tr><td>SFTP with ssh-agent keys</td><td class="yes">yes</td><td class="yes">yes</td><td class="yes">yes</td><td class="yes">yes</td></tr>
-            <tr><td>Uploads only files whose content changed</td><td class="yes">yes, by hash</td><td class="part">by size or time</td><td class="part">by size or time</td><td class="yes">yes</td></tr>
-            <tr><td>Deploy history with git commit</td><td class="yes">yes</td><td class="no">no</td><td class="no">no</td><td class="no">no</td></tr>
-            <tr><td>Driveable by Claude Code / MCP</td><td class="yes">built in</td><td class="no">no</td><td class="no">no</td><td class="part">shell only</td></tr>
-            <tr><td>Shows agent actions live in a GUI</td><td class="yes">yes</td><td class="no">no</td><td class="no">no</td><td class="no">no</td></tr>
-            <tr><td>Asks you before an agent deletes anything</td><td class="yes">yes</td><td class="no">n/a</td><td class="no">n/a</td><td class="no">no</td></tr>
-            <tr><td>Undo the last deploy, no git needed</td><td class="yes">one command</td><td class="no">no</td><td class="no">no</td><td class="no">no</td></tr>
-            <tr><td>Roll back to the previous live version</td><td class="yes">one command</td><td class="no">no</td><td class="no">no</td><td class="part">by hand</td></tr>
-            <tr><td>Checks the site answers after deploying</td><td class="yes">yes, and the bytes</td><td class="no">no</td><td class="no">no</td><td class="no">no</td></tr>
-            <tr><td>Confirms each upload with the server</td><td class="yes">size, every file</td><td class="no">no</td><td class="no">no</td><td class="yes">checksums</td></tr>
-            <tr><td>Refuses a changed SSH host key</td><td class="yes">yes</td><td class="yes">yes</td><td class="yes">yes</td><td class="yes">yes</td></tr>
-            <tr><td>Per-project config committed with the code</td><td class="yes">.coolftp.json</td><td class="no">global XML</td><td class="no">global</td><td class="part">scripts</td></tr>
-            <tr><td>Runs a build step before deploy</td><td class="yes">yes</td><td class="no">no</td><td class="part">macros</td><td class="part">scripts</td></tr>
-            <tr><td>Works on shared hosts with FTP only</td><td class="yes">yes</td><td class="yes">yes</td><td class="yes">yes</td><td class="no">no</td></tr>
-            <tr><td>Price</td><td>free for 1 site, $49 Pro</td><td>free, GPL</td><td>paid</td><td>free</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="quickstart">
-      <h2>Quickstart</h2>
-      <p class="sub">Three commands from install to deploy. Everything the desktop app does, the CLI does too, so this works on a server with no screen.</p>
-      <div class="two">
-        <div>
-          <h4>Install and add a server</h4>
-<pre class="code"><span class="d"># install the CLI (works with or without the desktop app)</span>
-<span class="cmd">npm i -g coolftp</span>
-<span class="d"># add a server over SFTP, using your existing key or ssh-agent</span>
-<span class="cmd">coolftp site add coolftp.com <span class="c">--host</span> coolftp.com <span class="c">--user</span> deploy <span class="c">--root</span> /var/www/html <span class="c">--url</span> https://coolftp.com</span>
-<span class="d"># or a shared host over FTPS with a password</span>
-<span class="cmd">coolftp site add oldhost <span class="c">--host</span> ftp.oldhost.net <span class="c">--user</span> me <span class="c">--protocol</span> ftps <span class="c">--password</span> ... <span class="c">--root</span> /public_html</span>
-<span class="d"># connect once to check it and record the host key</span>
-<span class="cmd">coolftp site test coolftp.com</span></pre>
-        </div>
-        <div>
-          <h4>Link a project and deploy</h4>
-<pre class="code"><span class="d"># in your project folder: link it to the site, deploy the dist folder, build first</span>
-<span class="cmd">coolftp init coolftp.com <span class="c">--local-dir</span> dist <span class="c">--build</span> "npm run build"</span>
-<span class="d"># what would go up</span>
-<span class="cmd">coolftp diff</span>
-<span class="d"># upload only the changed files</span>
-<span class="cmd">coolftp deploy <span class="c">-m</span> "v1"</span>
-<span class="d"># also remove files you deleted locally</span>
-<span class="cmd">coolftp deploy <span class="c">--delete</span></span>
-<span class="d"># git commit, then deploy</span>
-<span class="cmd">coolftp deploy <span class="c">--commit</span> <span class="c">-m</span> "fix nav"</span>
-<span class="d"># put the previous versions back, no git needed</span>
-<span class="cmd">coolftp undo</span>
-<span class="d"># or restore the commit that was live before</span>
-<span class="cmd">coolftp rollback</span>
-<span class="d"># fetch the site and the last deploy's files again</span>
-<span class="cmd">coolftp verify</span>
-<span class="d"># what went live, when, from which commit, by whom, verified or not</span>
-<span class="cmd">coolftp history</span></pre>
-        </div>
-        <div>
-          <h4>Wire up Claude Code</h4>
-<pre class="code"><span class="d"># the plugin: tools, deploy skill, commands, live panel</span>
-<span class="cmd">/plugin install coolftp <span class="c">--marketplace</span> anivdel/coolFTP</span>
-<span class="d"># or just the MCP server, macOS and Linux</span>
-<span class="cmd">claude mcp add --scope user coolftp -- coolftp mcp</span>
-<span class="d"># Windows (npm installs a .cmd shim, so go through cmd)</span>
-<span class="cmd">claude mcp add --scope user coolftp -- cmd /c coolftp mcp</span>
-<span class="d"># then, in Claude Code, just say: <span class="m">"deploy this"</span></span></pre>
-        </div>
-      </div>
-      <p class="note" style="margin-top:14px">
-        Project file (<code>.coolftp.json</code>): <code>{ "site": "coolftp.com", "localDir": "dist", "build": "npm run build", "ignore": ["*.map"] }</code>.
-        Commit it. Anyone on the team, human or agent, deploys the same way.
-      </p>
-    </section>
-
-    <section id="pro">
-      <h2>Every feature free on one site. Pro for all of them.</h2>
-      <p class="sub">Free is the full coolFTP, nothing held back, for one site. The moment you deploy a second site, a client's or your own, that is Pro: $49 once, unlimited sites.</p>
-      <div class="two plans">
-        <div class="card" style="padding:26px">
-          <h3 style="margin:0 0 4px;font-size:22px">Free</h3>
-          <p class="muted" style="margin:0 0 18px">Your one site, with every feature. Open source, no account, no nag.</p>
-          <ul style="margin:0;padding-left:20px;line-height:1.9;color:var(--text)">
-            <li><b>1 site</b> over SFTP, FTPS or FTP</li>
-            <li>Hash-based deploys, only changed files go up</li>
-            <li>Deploy history with the git commit</li>
-            <li>One-command rollback</li>
-            <li>Post-deploy verification</li>
-            <li>Live agent feed and the approval dialog</li>
-            <li>CLI and MCP server for Claude Code, Codex, Cursor</li>
-          </ul>
-          <div style="margin-top:22px"><a class="btn" href="#download">Download</a></div>
-        </div>
-        <div class="card" style="padding:26px;border-color:var(--cyan);box-shadow:0 0 0 1px rgba(56,189,248,.25)">
-          <h3 style="margin:0 0 4px;font-size:22px">Pro <span style="font-weight:400;color:var(--muted);font-size:16px">&nbsp;$49, one-time payment</span></h3>
-          <p class="muted" style="margin:0 0 18px">For anyone running more than one site: freelancers, agencies, side projects that multiply. Per person, up to three machines.</p>
-          <ul style="margin:0;padding-left:20px;line-height:1.9;color:var(--text)">
-            <li><b>Unlimited sites</b>, add every client and project you have</li>
-            <li>Everything in Free, same download: paste your key and the limit is gone</li>
-            <li>Works in the app, the CLI and the Claude Code plugin (<code>/coolftp:license</code>)</li>
-            <li>Priority support by email, from the person who wrote it</li>
-            <li><b>Updates for life</b>, no renewals, no subscription</li>
-          </ul>
-          <div style="margin-top:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <a class="btn primary" id="buyPro" href="upgrade.html">Buy Pro <small>$49</small></a>
-          </div>
-          <p class="note" style="margin-top:12px">Secure checkout by Stripe. Your key arrives by email from licenses@coolftp.com within a minute.</p>
-        </div>
-      </div>
-      <details style="margin-top:18px"><summary>Lost your license key?</summary>
-        <form id="resendForm" style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap" onsubmit="event.preventDefault();const f=this;fetch('api/resend.php',{method:'POST',body:new FormData(f)}).then(r=>r.json()).then(j=>{f.querySelector('span').textContent=j.message||j.error||'Sent.'}).catch(()=>{f.querySelector('span').textContent='Could not reach the server.'})">
-          <input name="email" type="email" required placeholder="the email you bought with" style="flex:1;min-width:240px;padding:10px 12px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text)" />
-          <button class="btn" type="submit">Re-send my key</button>
-          <span class="muted" style="align-self:center"></span>
-        </form>
-      </details>
-    </section>
-
-    <section id="news">
-      <h2>News</h2>
-      <p class="sub">Every release, dated, with what changed and why. The full notes live in the <a href="https://github.com/anivdel/coolFTP/blob/main/CHANGELOG.md">changelog</a>; releases are built from tagged commits on GitHub.</p>
-      <div class="releases">
-        <article class="release latest">
-          <div class="when"><span class="ver">0.2.0 · plugin 0.4.0</span><span>2026-10-17</span><span class="latest-tag">new</span></div>
-          <div>
-            <h3>coolFTP Pro, and your config moves somewhere Claude Desktop can see it</h3>
-            <p class="what">Free keeps every feature for one site. Pro is a one-time $49 for unlimited sites, with updates for life. And on Windows the app, the CLI and the plugin now all read the same sites, even inside the Claude desktop app.</p>
-            <div class="groups">
-              <div class="group new"><b>New</b><ul>
-                <li><b>Pro: unlimited sites.</b> Free covers one saved site; the second one asks for a key. Sites you already had are kept.</li>
-                <li><b><code>/coolftp:license &lt;key&gt;</code></b> in Claude Code, the Pro button in the app, or <code>coolftp license activate</code>.</li>
-              </ul></div>
-              <div class="group"><b>Fixed</b><ul>
-                <li>Inside Claude Desktop on Windows, coolFTP could miss the sites saved in the app. Config now lives in <code>%USERPROFILE%\.coolftp</code> and moves over on first run. Update the app and the CLI together.</li>
-              </ul></div>
-            </div>
-            <div class="links"><a href="#pro">Pricing</a><a href="#download">Download 0.2.0</a><a href="https://github.com/anivdel/coolFTP/blob/main/CHANGELOG.md">Changelog</a></div>
-          </div>
-        </article>
-        <article class="release">
-          <div class="when"><span class="ver">plugin 0.3.0</span><span>2026-10-16</span></div>
-          <div>
-            <h3>coolFTP is one Claude Code plugin</h3>
-            <p class="what">One install now gives Claude everything: the coolFTP tools, the deploy know-how, slash commands and the live panel. Before, that took an npm install, a <code>claude mcp add</code> line (a different one on Windows), copying a skill folder by hand and a separate mod. Works with coolFTP 0.1.4; nothing to change in the app or the CLI.</p>
-            <div class="groups">
-              <div class="group new"><b>New</b><ul>
-                <li><b>The tools, started for you.</b> Uses your installed <code>coolftp</code> when there is one, otherwise the latest from npm. No <code>cmd /c</code> on Windows.</li>
-                <li><b>The deploy skill in every project.</b> Claude links a new project, previews before it deploys, only calls a deploy live when the site answered, and never asks for your password in the chat.</li>
-                <li><b>Commands</b>: <code>/coolftp:setup</code>, <code>/coolftp:deploy</code>, <code>/coolftp:undo</code>, <code>/coolftp:live</code>.</li>
-                <li><b>The live panel</b> from the coolftp-live mod is built in.</li>
-              </ul></div>
-              <div class="group"><b>Install</b><ul>
-                <li>In Claude Code: <code>/plugin install coolftp --marketplace anivdel/coolFTP</code>, answer <code>y</code>, pick a scope.</li>
-                <li>Had <code>coolftp-live</code> or a hand-added <code>coolftp</code> MCP server? Remove them so Claude does not see each tool twice.</li>
-              </ul></div>
-            </div>
-            <div class="links"><a href="#claude-mod">See the panel</a><a href="https://github.com/anivdel/coolFTP/tree/main/plugins/coolftp">Source</a><a href="https://github.com/anivdel/coolFTP/blob/main/CHANGELOG.md#claude-code-plugin-coolftp-030-2026-10-16">Full notes</a></div>
-          </div>
-        </article>
-        <article class="release">
-          <div class="when"><span class="ver">mod 0.2.1</span><span>2026-10-11</span></div>
-          <div>
-            <h3>A Claude Code mod: watch every deploy in a live panel</h3>
-            <p class="what">coolFTP now plugs into Claude Code itself. The <code>coolftp-live</code> mod adds a coolFTP panel beside the conversation, so you can follow what Claude is doing to your server as it happens instead of scrolling the chat for it. It works with coolFTP 0.1.2 or newer; nothing to change in the app or the CLI.</p>
-            <div class="groups">
-              <div class="group new"><b>New</b><ul>
-                <li><b>A picture of the whole trip.</b> Your computer, your website and the path between them: files fly across while Claude publishes, rings pulse while it checks the site is up, and the site gets a ✓ or ✗ when it is done.</li>
-                <li><b>Plain English everywhere.</b> "Your site is live · 3 files updated" instead of raw numbers, and errors that say what to do next.</li>
-                <li><b>Three tiles</b>: how long since the last change to your site, files sent, and whether the site is up and how fast it loads. Each step below gets its own icon and "2 min ago".</li>
-                <li><b>A link to your site</b> after each publish, and a toast in the same plain words when a change to the server finishes.</li>
-                <li><b>Status line</b> while coolFTP is working, and <code>/coolftp-panel</code> to bring the panel back.</li>
-                <li><b>Your last 20 steps</b> carry over, so a new session opens with what went live recently.</li>
-                <li><b>MCP tools and the CLI</b> are both followed; the mod only watches and never blocks a call. In a plain terminal, where there are no pictures, it tells the same story in words.</li>
-              </ul></div>
-              <div class="group"><b>Install</b><ul>
-                <li>Now part of the <code>coolftp</code> plugin (above).</li>
-              </ul></div>
-            </div>
-            <div class="links"><a href="#claude-mod">See the panel</a><a href="https://github.com/anivdel/coolFTP/tree/main/plugins/coolftp">Source</a><a href="https://github.com/anivdel/coolFTP/blob/main/CHANGELOG.md#claude-code-mod-coolftp-live-021-2026-10-11">Full notes</a></div>
-          </div>
-        </article>
-        <article class="release">
-          <div class="when"><span class="ver">0.1.4</span><span>2026-10-12</span></div>
-          <div>
-            <h3>Single-file uploads from your agent work while the app is open</h3>
-            <p class="what">A fix to the MCP server; the app and the CLI are the same as 0.1.3. Update if your agent uploads or downloads single files with coolFTP.</p>
-            <div class="groups">
-              <div class="group fix"><b>Fixed</b><ul>
-                <li>With the coolFTP app open, an agent uploading <code>index.html</code> by its short name got <b>"Local path not found"</b>, and a download landed in the app's install folder instead of your project. The app was reading the path from its own folder. coolFTP now turns it into a full path from your project first. Deploys were never affected.</li>
-              </ul></div>
-            </div>
-            <div class="links"><a href="#download">Download 0.1.4</a><a href="https://github.com/anivdel/coolFTP/blob/main/CHANGELOG.md#014-2026-10-12">Full notes</a></div>
-          </div>
-        </article>
-        <article class="release">
-          <div class="when"><span class="ver">0.1.3</span><span>2026-10-11</span></div>
-          <div>
-            <h3>A fix for deploys that finished but said they had stopped</h3>
-            <p class="what">The app, CLI and MCP server are the same as 0.1.2 apart from this one fix. Update if you deploy with coolFTP, especially over SFTP.</p>
-            <div class="groups">
-              <div class="group fix"><b>Fixed</b><ul>
-                <li>A deploy, upload or download could land every file and still end with <b>"Deploy stopped after 30 of 30 files"</b>. Two of the parallel workers finishing at the same moment could both reach for the last file, and the one that came up empty failed the run. Each worker now takes a file only when it is ready to send it.</li>
-              </ul></div>
-            </div>
-            <div class="links"><a href="https://github.com/anivdel/coolFTP/blob/main/CHANGELOG.md#013-2026-10-11">Full notes</a></div>
-          </div>
-        </article>
-        <article class="release">
-          <div class="when"><span class="ver">0.1.2</span><span>2026-09-09</span></div>
-          <div>
-            <h3>Undo without git, confirmed uploads, parallel FTP, and output an agent can read</h3>
-            <p class="what">Four days of deploying a 15,000-file site from Claude Code, then fixing what got in the agent's way. Most of this release is for the agent; the app gets a few things to watch it with, and a yeti.</p>
-            <div class="groups">
-              <div class="group new"><b>New</b><ul>
-                <li><b>Undo.</b> Deploys move the files they overwrite into a backup on the server first; <code>coolftp undo</code> puts them back, and is itself undoable. Five backups are kept per project.</li>
-                <li><b>Confirmed uploads.</b> Every file's size is read back from the server; <code>coolftp stat</code> answers "is it there" without downloading.</li>
-                <li><b>Parallel FTP.</b> Up to four connections for big jobs, falling back gracefully on hosts that allow fewer.</li>
-                <li><b><code>coolftp verify</code></b> re-runs the live checks and compares static files byte for byte; stale copies behind a CDN are reported, not mistaken for failures.</li>
-                <li><b>App.</b> A progress card per deploy, Windows notifications, agent calls that expand to show where every file went, live / failed / stale badges, Undo and Re-check buttons.</li>
-              </ul></div>
-              <div class="group fix"><b>Fixed</b><ul>
-                <li>A failed verification now exits with code 3 and names the URL; it used to exit 0.</li>
-                <li>Big deploys print a progress line every few seconds instead of a line per file; long plans are grouped by folder; MCP results are summarised.</li>
-                <li>The MCP server checks for the desktop app on every call instead of once at startup.</li>
-                <li>A pushed file is recorded in the manifest, so the next deploy does not upload it again.</li>
-                <li>Commands report the folders they created and warn when a single file opens a new top-level one.</li>
-                <li>Changed files and the manifest are swapped into place, never half-written.</li>
-              </ul></div>
-              <div class="group new"><b>Added 2026-09-10</b><ul>
-                <li><b>Drag to select.</b> Press in either file list and drag a box over the files you want, the way Explorer and FileZilla select. Ctrl toggles, Shift adds, the list scrolls when you drag past its edge, Ctrl+A selects everything, and the status line counts what is selected. The 0.1.2 installer was rebuilt with this in it.</li>
-                <li><b>Drag and drop between the panes.</b> Grab a file or folder by its name and drop it on the other pane to upload or download it, or onto a folder there to land inside it. The blank part of a row still starts the selection box.</li>
-                <li><b>Pause, resume and cancel</b> a deploy or folder transfer from its card in the Transfers tab, agent-driven ones included, plus a speed graph on every card. A manual upload or download of several files gets a card of its own too.</li>
-                <li><b>Deleting shows its progress</b> on a card of its own, with a message when it is done.</li>
-                <li><b>Claude Desktop extension.</b> A one-click install (<code>.mcpb</code>) gives the Claude Desktop app the same deploy tools Claude Code has, with the approvals in coolFTP.</li>
-              </ul></div>
-            </div>
-            <div class="links"><a href="https://github.com/anivdel/coolFTP/blob/main/CHANGELOG.md#012-2026-09-09">Full notes</a></div>
-          </div>
-        </article>
-        <article class="release">
-          <div class="when"><span class="ver">0.1.1</span><span>2026-09-08</span></div>
-          <div>
-            <h3>Steadier on big sites</h3>
-            <p class="what">Fixes from the first days of deploying a real 15,000-file site with coolFTP.</p>
-            <div class="groups">
-              <div class="group fix"><b>Fixed</b><ul>
-                <li>Single-file pushes and browsing commands follow the project's remote directory, the same place deploy writes to.</li>
-                <li>Projects in a sub-directory get a <code>url</code> in <code>.coolftp.json</code>, so verification hits the real public address instead of the FTP path.</li>
-                <li>A dropped connection during a long scan no longer looks like a missing manifest; the FTP transport reconnects.</li>
-                <li>Git Bash path mangling of arguments starting with <code>/</code> is undone.</li>
-              </ul></div>
-            </div>
-            <div class="links"><a href="https://github.com/anivdel/coolFTP/blob/main/CHANGELOG.md#011-2026-09-08">Full notes</a></div>
-          </div>
-        </article>
-        <article class="release">
-          <div class="when"><span class="ver">0.1.0</span><span>2026-09-05</span></div>
-          <div>
-            <h3>First public build</h3>
-            <p class="what">Desktop SFTP/FTPS/FTP client, the <code>coolftp</code> CLI, and the MCP server for Claude Code.</p>
-            <div class="groups">
-              <div class="group new"><b>New</b><ul>
-                <li>Hash-based deploys with a server-side manifest, deploy history with git commits, one-command rollback.</li>
-                <li>Post-deploy verification, approval dialogs for destructive agent actions, a live agent feed in the app.</li>
-                <li>SSH host key pinning, passwords encrypted with the Windows account, resumable deploys.</li>
-              </ul></div>
-            </div>
-            <div class="links"><a href="https://github.com/anivdel/coolFTP/blob/main/CHANGELOG.md#010-2026-09-05">Full notes</a></div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section id="download">
-      <h2>Download</h2>
-      <p class="sub">The desktop app is optional: the plugin, CLI and MCP server work without it on any OS. It adds a live feed of every agent call and a click to approve deletes, undos and rollbacks. Windows installer and portable build below; macOS and Linux builds come from the same Electron source; run <code>npm run dist</code> to build them yourself until signed builds are published.</p>
-      <div class="cta">
-        <a class="btn primary" href="releases/coolFTP-0.2.0-x64.exe">coolFTP Setup for Windows <small>x64, 0.2.0</small></a>
-        <a class="btn" href="releases/coolFTP-portable.exe">Portable .exe</a>
-        <a class="btn" href="releases/coolFTP-0.2.0.mcpb">Claude Desktop extension <small>.mcpb</small></a>
-        <a class="btn" href="https://github.com/anivdel/coolFTP">Source on GitHub</a>
-      </div>
-      <p class="note" style="margin-top:14px">Not signed yet, so SmartScreen will ask twice. If that matters to you (it should), check the SHA-256 after downloading with <code>certutil -hashfile coolFTP-0.2.0-x64.exe SHA256</code>. What's new is in the <a href="#news">news</a> and the <a href="https://github.com/anivdel/coolFTP/blob/main/CHANGELOG.md">changelog</a>. Previous builds: <a href="releases/coolFTP-0.1.4-x64.exe">0.1.4</a>, <a href="releases/coolFTP-0.1.3-x64.exe">0.1.3</a>, <a href="releases/coolFTP-0.1.2-x64.exe">0.1.2</a>, <a href="releases/coolFTP-0.1.1-x64.exe">0.1.1</a>, <a href="releases/coolFTP-0.1.0-x64.exe">0.1.0</a>.</p>
-      <p class="note" style="margin-top:8px">Using the Claude Desktop app rather than Claude Code? Open <code>coolFTP-0.2.0.mcpb</code> in Claude Desktop and hit Install. The chat gets the same coolftp tools, deploys still show up in the coolFTP app, and deletes, undos and rollbacks still wait for your click there. It is not code-signed yet, which the install dialog points out.</p>
-      <p class="note" style="margin-top:8px;word-break:break-all"><code>coolFTP-0.2.0-x64.exe</code> e28784f3a90243d49d367196ef268801339d7742ad70797e3f0d1bba1145e480<br /><code>coolFTP-portable.exe</code> 8b0a0f792069ecc10cc3320c4e14d7e149b8c37d92ee7b00fa3ac6ba7d861765<br /><code>coolFTP-0.2.0.mcpb</code> c8c8dfb30d3f95c06cd7b70110a826450c47742c1e1bf183523be9dbad2d8b21</p>
-    </section>
-
-    <section id="faq">
-      <h2>Questions a developer would ask</h2>
-      <details open><summary>Where does the manifest live and is it public?</summary><p>At <code>&lt;remote root&gt;/.coolftp/manifest.json</code>, alongside a <code>.htaccess</code> with <code>Require all denied</code>. Apache and LiteSpeed honour it. On nginx add a <code>location ~ /\.coolftp</code> deny rule, or point <code>remoteRoot</code> one level above the web root. The manifest contains file paths and hashes, never contents or credentials.</p></details>
-      <details><summary>What if the server already has files coolFTP did not upload?</summary><p>The first deploy has no manifest, so coolFTP walks the remote tree and compares sizes. Files it has never seen are treated as stale and never deleted unless you pass <code>--delete</code>. After that first deploy, hashes take over.</p></details>
-      <details><summary>How are passwords stored?</summary><p>Encrypted with the Windows Data Protection API under your user account, in <code>sites.json</code> in your profile. Another user on the same PC, or a copy of the file taken elsewhere, cannot decrypt them. SSH keys with the ssh-agent are still the better option, because then nothing secret is stored at all. The app never sends passwords to the interface or to agents. Agents only ever see <code>hasPassword: true</code>.</p></details>
-      <details><summary>Can an agent delete my whole site?</summary><p>Not without you. When an agent asks to delete a path, deploy with <code>--delete</code>, roll back, or undo a deploy, the desktop app shows a dialog and waits for your click; no answer in two minutes counts as no. Deleting the site root is refused outright. A first deploy into a folder that already has files refuses to remove them. Every call is logged with the agent name. And if the worst happens anyway, <code>coolftp rollback</code> restores the previous commit.</p></details>
-      <details><summary>Does it need the desktop app running?</summary><p>No. The CLI and the MCP server run everything in-process when the app is closed. When the app is open they route through it, so you get the live view and share its open connection.</p></details>
-      <details><summary>Why Electron?</summary><p>Because the same TypeScript core runs the CLI, the MCP server and the app, and because ssh2 and basic-ftp are the most battle-tested SFTP and FTP libraries in any language that also ships a GUI toolkit. The bundle is bigger than a native app. The code is smaller.</p></details>
-    </section>
-
-    <div class="family">
-      <div class="sister">
-        <img src="https://woodpeckerdig.com/logo.png" alt="" width="44" height="44" loading="lazy" />
-        <p><b>woodpeckerDig.</b> Did the deploy break something? <a href="https://woodpeckerdig.com">woodpeckerDig</a> shows Claude what your program said: a live error feed per project.</p>
-      </div>
-      <div class="sister">
-        <img src="https://magpiesnap.com/logo.png" alt="" width="44" height="44" loading="lazy" />
-        <p><b>magpieSnap.</b> Show Claude what you see on the live site. <a href="https://magpiesnap.com">magpieSnap</a>: press Print Screen, box it, send it.</p>
-      </div>
-      <div class="sister">
-        <img src="https://owlsql.com/logo.png" alt="" width="44" height="44" loading="lazy" />
-        <p><b>OwlSQL.</b> Files are live, now the data. <a href="https://owlsql.com">OwlSQL</a> lets Claude fix your MySQL database, with every write undoable.</p>
-      </div>
+      <button class="go" id="sayit" type="button">Say “deploy”</button>
     </div>
-
-    <footer>
-      <div>coolFTP · MIT licensed · Justin Ledvina</div>
-      <div><a href="https://github.com/anivdel/coolFTP">GitHub</a> · <a href="https://github.com/anivdel/coolFTP/issues">Issues</a> · <a href="#quickstart">Docs</a></div>
-    </footer>
   </div>
+
+  <section class="band comic" id="how">
+    <div class="in">
+      <h2>How it works, in five pictures</h2>
+      <div class="strip">
+        <figure class="pan" style="background:#9fd4ff">
+          <div class="bub">Add my server.</div>
+          <svg class="art" viewBox="0 0 480 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <path d="M0 250 Q160 215 480 262 V320 H0Z" fill="#fff"/>
+            <g transform="translate(244 92) rotate(4)"><rect width="196" height="176" rx="14" fill="#fff" stroke="#0b1b33" stroke-width="5"/><path d="M0 34 H196" stroke="#0b1b33" stroke-width="5"/><circle cx="18" cy="18" r="5" fill="#2563eb"/><circle cx="35" cy="18" r="5" fill="#38bdf8"/><rect x="18" y="52" width="160" height="26" rx="7" fill="#e9f5ff" stroke="#0b1b33" stroke-width="4"/><path d="M30 65 H104" stroke="#0b1b33" stroke-width="5" stroke-linecap="round"/><rect x="18" y="90" width="160" height="26" rx="7" fill="#e9f5ff" stroke="#0b1b33" stroke-width="4"/><g fill="#0b1b33"><circle cx="34" cy="103" r="5"/><circle cx="50" cy="103" r="5"/><circle cx="66" cy="103" r="5"/><circle cx="82" cy="103" r="5"/><circle cx="98" cy="103" r="5"/><circle cx="114" cy="103" r="5"/></g><rect x="18" y="130" width="92" height="28" rx="14" fill="#2563eb" stroke="#0b1b33" stroke-width="4"/><g transform="translate(142 122)"><path d="M6 18 V10 A11 11 0 0 1 28 10 V18" fill="none" stroke="#0b1b33" stroke-width="5"/><rect y="17" width="34" height="26" rx="6" fill="#38bdf8" stroke="#0b1b33" stroke-width="4"/></g></g>
+            <g transform="translate(34 104) scale(.33)"><g class="breathe"><use href="#y-base"/><use href="#y-teeth"/><use href="#y-brow" transform="translate(0 -14)"/><g transform="translate(196 236) rotate(-10)"><path d="M-74 40 C-92 -14 -62 -62 -30 -58 C-22 -80 12 -82 20 -62 C46 -74 74 -40 66 -12 C84 26 52 70 4 72 C-34 76 -64 66 -74 40Z" fill="#fff" stroke="#000" stroke-width="13" stroke-linejoin="round"/><path d="M-30 -56 C-34 -40 -34 -30 -30 -16 M20 -60 C18 -44 20 -32 25 -18" fill="none" stroke="#000" stroke-width="10" stroke-linecap="round"/></g><g transform="translate(346 236) scale(-1 1) rotate(-10)"><path d="M-74 40 C-92 -14 -62 -62 -30 -58 C-22 -80 12 -82 20 -62 C46 -74 74 -40 66 -12 C84 26 52 70 4 72 C-34 76 -64 66 -74 40Z" fill="#fff" stroke="#000" stroke-width="13" stroke-linejoin="round"/><path d="M-30 -56 C-34 -40 -34 -30 -30 -16 M20 -60 C18 -44 20 -32 25 -18" fill="none" stroke="#000" stroke-width="10" stroke-linecap="round"/></g></g></g>
+          </svg>
+          <figcaption>Type your login in a private window. Claude never sees your password.</figcaption>
+        </figure>
+        <figure class="pan" style="background:#d8edff">
+          <div class="bub">Deploy it.</div>
+          <svg class="art" viewBox="0 0 680 320" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+            <path d="M0 262 Q300 222 680 258 V320 H0Z" fill="#fff"/>
+            <g id="still"><g opacity=".55"><g transform="translate(26 98) rotate(0) scale(1)"><path d="M2 2 H22 L32 12 V42 H2Z" fill="#fff" stroke="#0b1b33" stroke-width="4" stroke-linejoin="round"/><path d="M9 20 H25 M9 29 H25" stroke="#0b1b33" stroke-width="3"/></g><g transform="translate(72 98) rotate(0) scale(1)"><path d="M2 2 H22 L32 12 V42 H2Z" fill="#fff" stroke="#0b1b33" stroke-width="4" stroke-linejoin="round"/><path d="M9 20 H25 M9 29 H25" stroke="#0b1b33" stroke-width="3"/></g><g transform="translate(164 98) rotate(0) scale(1)"><path d="M2 2 H22 L32 12 V42 H2Z" fill="#fff" stroke="#0b1b33" stroke-width="4" stroke-linejoin="round"/><path d="M9 20 H25 M9 29 H25" stroke="#0b1b33" stroke-width="3"/></g><g transform="translate(26 152) rotate(0) scale(1)"><path d="M2 2 H22 L32 12 V42 H2Z" fill="#fff" stroke="#0b1b33" stroke-width="4" stroke-linejoin="round"/><path d="M9 20 H25 M9 29 H25" stroke="#0b1b33" stroke-width="3"/></g><g transform="translate(72 152) rotate(0) scale(1)"><path d="M2 2 H22 L32 12 V42 H2Z" fill="#fff" stroke="#0b1b33" stroke-width="4" stroke-linejoin="round"/><path d="M9 20 H25 M9 29 H25" stroke="#0b1b33" stroke-width="3"/></g><g transform="translate(118 152) rotate(0) scale(1)"><path d="M2 2 H22 L32 12 V42 H2Z" fill="#fff" stroke="#0b1b33" stroke-width="4" stroke-linejoin="round"/><path d="M9 20 H25 M9 29 H25" stroke="#0b1b33" stroke-width="3"/></g><g transform="translate(210 152) rotate(0) scale(1)"><path d="M2 2 H22 L32 12 V42 H2Z" fill="#fff" stroke="#0b1b33" stroke-width="4" stroke-linejoin="round"/><path d="M9 20 H25 M9 29 H25" stroke="#0b1b33" stroke-width="3"/></g><g transform="translate(26 206) rotate(0) scale(1)"><path d="M2 2 H22 L32 12 V42 H2Z" fill="#fff" stroke="#0b1b33" stroke-width="4" stroke-linejoin="round"/><path d="M9 20 H25 M9 29 H25" stroke="#0b1b33" stroke-width="3"/></g><g transform="translate(72 206) rotate(0) scale(1)"><path d="M2 2 H22 L32 12 V42 H2Z" fill="#fff" stroke="#0b1b33" stroke-width="4" stroke-linejoin="round"/><path d="M9 20 H25 M9 29 H25" stroke="#0b1b33" stroke-width="3"/></g><g transform="translate(118 206) rotate(0) scale(1)"><path d="M2 2 H22 L32 12 V42 H2Z" fill="#fff" stroke="#0b1b33" stroke-width="4" stroke-linejoin="round"/><path d="M9 20 H25 M9 29 H25" stroke="#0b1b33" stroke-width="3"/></g><g transform="translate(164 206) rotate(0) scale(1)"><path d="M2 2 H22 L32 12 V42 H2Z" fill="#fff" stroke="#0b1b33" stroke-width="4" stroke-linejoin="round"/><path d="M9 20 H25 M9 29 H25" stroke="#0b1b33" stroke-width="3"/></g><g transform="translate(210 206) rotate(0) scale(1)"><path d="M2 2 H22 L32 12 V42 H2Z" fill="#fff" stroke="#0b1b33" stroke-width="4" stroke-linejoin="round"/><path d="M9 20 H25 M9 29 H25" stroke="#0b1b33" stroke-width="3"/></g></g></g>
+            <path d="M196 150 C270 60 420 40 548 96" fill="none" stroke="#2563eb" stroke-width="6" stroke-dasharray="4 16" stroke-linecap="round"/>
+            <g transform="translate(214 72) rotate(-14) scale(1.35)"><path d="M2 2 H22 L32 12 V42 H2Z" fill="#38bdf8" stroke="#0b1b33" stroke-width="4" stroke-linejoin="round"/><path d="M9 20 H25 M9 29 H25" stroke="#0b1b33" stroke-width="3"/></g><g transform="translate(326 28) rotate(10) scale(1.35)"><path d="M2 2 H22 L32 12 V42 H2Z" fill="#38bdf8" stroke="#0b1b33" stroke-width="4" stroke-linejoin="round"/><path d="M9 20 H25 M9 29 H25" stroke="#0b1b33" stroke-width="3"/></g><g transform="translate(452 34) rotate(-8) scale(1.35)"><path d="M2 2 H22 L32 12 V42 H2Z" fill="#38bdf8" stroke="#0b1b33" stroke-width="4" stroke-linejoin="round"/><path d="M9 20 H25 M9 29 H25" stroke="#0b1b33" stroke-width="3"/></g>
+            <g transform="translate(318 104) scale(.315)"><g class="breathe"><use href="#y-base"/><use href="#y-teeth"/><use href="#y-brow" transform="translate(0 -5)"/><g transform="translate(12 -6)"><use href="#y-eyeL"/><use href="#y-eyeR"/></g></g></g>
+            <g transform="translate(548 92)"><circle cx="54" cy="70" r="60" fill="#38bdf8" stroke="#0b1b33" stroke-width="6"/><path d="M54 10 C22 40 22 100 54 130 M54 10 C86 40 86 100 54 130 M-6 70 H114 M4 38 H104 M4 102 H104" fill="none" stroke="#0b1b33" stroke-width="5"/></g>
+          </svg>
+          <figcaption>Only the files you changed go up. The rest stay put.</figcaption>
+        </figure>
+        <figure class="pan" style="background:#2d6df0">
+          <svg class="art" viewBox="0 0 400 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <g fill="#4a86ff"><path d="M200 170 L-40 -40 L60 -60Z M200 170 L150 -60 L250 -60Z M200 170 L340 -60 L440 -40Z M200 170 L460 90 L460 190Z M200 170 L460 300 L380 360Z M200 170 L-60 90 L-60 190Z M200 170 L-60 300 L20 360Z"/></g>
+            <g transform="translate(92 26) scale(.42)"><g class="breathe"><use href="#y-base"/><use href="#y-teeth"/><use href="#y-brow"/><use href="#y-eyeL" class="lid"/><use href="#y-eyeR" class="lid"/></g></g>
+            <path d="M286 178 L348 262" stroke="#0b1b33" stroke-width="30" stroke-linecap="round"/><path d="M290 184 L346 260" stroke="#93c5fd" stroke-width="16" stroke-linecap="round"/>
+            <circle cx="236" cy="122" r="66" fill="#dff1ff" stroke="#0b1b33" stroke-width="13"/><circle cx="236" cy="122" r="48" fill="#6ba8d6"/><path d="M190 108 A48 48 0 0 0 282 108 Z" fill="#fff"/><path d="M190 108 L282 96 A48 48 0 0 1 236 170 A48 48 0 0 1 190 108Z" fill="#fff" stroke="#0b1b33" stroke-width="6"/><circle cx="238" cy="128" r="24" fill="#0b1b33"/><circle cx="246" cy="119" r="8" fill="#fff"/><path d="M198 88 A52 52 0 0 1 224 76" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+          </svg>
+          <figcaption>Then he opens your site to make sure it is really live.</figcaption>
+        </figure>
+        <figure class="pan" style="background:#10264f">
+          <div class="bub r">Nope.</div>
+          <svg class="art" viewBox="0 0 400 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <path d="M210 0 L330 0 L400 320 L110 320Z" fill="#1d3f7d"/><path d="M0 278 H400 V320 H0Z" fill="#0b1b33"/>
+            <g transform="translate(196 74) scale(.335)"><g class="breathe"><use href="#y-base"/><use href="#y-teeth"/><use href="#y-brow" transform="translate(0 10)"/><g transform="translate(-9 3)"><use href="#y-eyeL"/><use href="#y-eyeR"/></g></g></g>
+            <g transform="translate(24 128) rotate(-7)"><path d="M0 8 A8 8 0 0 1 8 0 H96 L122 26 V136 A8 8 0 0 1 114 144 H8 A8 8 0 0 1 0 136Z" fill="#fff" stroke="#0b1b33" stroke-width="5"/><path d="M96 0 V26 H122" fill="#93c5fd" stroke="#0b1b33" stroke-width="5" stroke-linejoin="round"/><text x="61" y="50" text-anchor="middle" font-family="Consolas,Menlo,monospace" font-weight="700" font-size="15.5" fill="#0b1b33">passwords</text><circle cx="42" cy="80" r="7" fill="#0b1b33"/><circle cx="80" cy="80" r="7" fill="#0b1b33"/><path d="M44 112 Q61 96 78 112" fill="none" stroke="#0b1b33" stroke-width="6" stroke-linecap="round"/></g>
+            <g stroke="#0b1b33" stroke-width="5"><path d="M34 214 V298 M366 214 V298" stroke-width="20" stroke-linecap="round"/><path d="M34 214 V298 M366 214 V298" stroke="#cbe7ff" stroke-width="10" stroke-linecap="round"/><circle cx="34" cy="206" r="13" fill="#38bdf8"/><circle cx="366" cy="206" r="13" fill="#38bdf8"/></g>
+            <path d="M34 226 Q200 326 366 226" fill="none" stroke="#0b1b33" stroke-width="24"/><path d="M34 226 Q200 326 366 226" fill="none" stroke="#38bdf8" stroke-width="13"/>
+          </svg>
+          <figcaption>Files that look private wait at the rope until you say yes.</figcaption>
+        </figure>
+        <figure class="pan" style="background:#bfe3ff">
+          <div class="bub">Oops. Undo that.</div>
+          <svg class="art" viewBox="0 0 400 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <path d="M0 268 Q180 236 400 270 V320 H0Z" fill="#fff"/>
+            <path d="M330 252 A128 128 0 1 0 100 218" fill="none" stroke="#0b1b33" stroke-width="40"/><path d="M330 252 A128 128 0 1 0 100 218" fill="none" stroke="#2563eb" stroke-width="26"/><path d="M58 192 L148 200 L98 270Z" fill="#2563eb" stroke="#0b1b33" stroke-width="7" stroke-linejoin="round"/>
+            <g transform="translate(134 104) scale(.29)"><g class="breathe"><use href="#y-base"/><use href="#y-teeth"/><use href="#y-brow" transform="translate(0 -14)"/><g fill="#fff" stroke="#000" stroke-width="5"><ellipse cx="205" cy="227" rx="25" ry="26"/><ellipse cx="336" cy="227" rx="25" ry="26"/></g><circle cx="207" cy="220" r="12"/><circle cx="334" cy="220" r="12"/></g></g>
+          </svg>
+          <figcaption>Two words bring back the version you had before.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="then" id="since">
+    <div class="y01">
+      <h2>We’ve moved files since 2001.</h2>
+      <p class="sub">It used to look like this. Go on, click Yes.</p>
+      <div class="desk">
+        <ul class="junk" aria-hidden="true"><li><svg viewBox="0 0 48 40"><path d="M3 9 V35 H45 V13 H23 L18 6 H6Z" fill="#7fb0e6" stroke="#0a246a" stroke-width="2"/><path d="M3 35 L10 18 H48 L42 35Z" fill="#cfe3fb" stroke="#0a246a" stroke-width="2" stroke-linejoin="round"/></svg>site_old</li><li><svg viewBox="0 0 48 40"><path d="M3 9 V35 H45 V13 H23 L18 6 H6Z" fill="#7fb0e6" stroke="#0a246a" stroke-width="2"/><path d="M3 35 L10 18 H48 L42 35Z" fill="#cfe3fb" stroke="#0a246a" stroke-width="2" stroke-linejoin="round"/></svg>site_new</li><li><svg viewBox="0 0 48 40"><path d="M3 9 V35 H45 V13 H23 L18 6 H6Z" fill="#7fb0e6" stroke="#0a246a" stroke-width="2"/><path d="M3 35 L10 18 H48 L42 35Z" fill="#cfe3fb" stroke="#0a246a" stroke-width="2" stroke-linejoin="round"/></svg>site_new2</li><li><svg viewBox="0 0 48 40"><path d="M3 9 V35 H45 V13 H23 L18 6 H6Z" fill="#7fb0e6" stroke="#0a246a" stroke-width="2"/><path d="M3 35 L10 18 H48 L42 35Z" fill="#cfe3fb" stroke="#0a246a" stroke-width="2" stroke-linejoin="round"/></svg>site_FINAL</li></ul>
+        <div id="desk"></div>
+      </div>
+    </div>
+    <div class="y26">
+      <h2>Now you just ask.</h2>
+      <p class="sub">No dragging. No “overwrite?” No guessing what changed.</p>
+      <div class="one"><div class="bub">deploy</div>
+        <svg class="yeti" viewBox="-10 -10 558 630" aria-hidden="true"><g class="breathe"><use href="#y-base"/><use href="#y-teeth" transform="translate(0 618) scale(1 -1)"/><use href="#y-brow" transform="translate(0 -14)"/><g fill="none" stroke="#000" stroke-width="12" stroke-linecap="round"><path d="M182 236 Q205 204 228 236"/><path d="M313 236 Q336 204 359 236"/></g></g></svg></div>
+    </div>
+  </section>
+
+  <section class="band films" id="watch">
+    <div class="in">
+      <div><h2>Rather watch?</h2><p class="sub">The real thing, or the cartoon. Turn the sound on.</p></div>
+      <figure class="film"><video src="plugin-4x5-sound.mp4?v=snow" poster="plugin-poster.jpg?v=snow" preload="none" playsinline aria-label="The coolFTP plugin in 30 seconds"></video><button type="button" aria-label="Play the 30 second demo"><svg viewBox="0 0 40 44"><path d="M4 3 L37 22 L4 41Z" fill="#0b1b33"/></svg></button><figcaption>The real thing, 30 seconds</figcaption></figure>
+      <figure class="film"><video src="yeti-4x5-sound.mp4" poster="yeti-poster.jpg" preload="none" playsinline aria-label="The coolFTP yeti cartoon, 38 seconds"></video><button type="button" aria-label="Play the 38 second cartoon"><svg viewBox="0 0 40 44"><path d="M4 3 L37 22 L4 41Z" fill="#0b1b33"/></svg></button><figcaption>The cartoon, 38 seconds</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="hosts">
+    <div class="in">
+      <h2>Keep the web host you have</h2>
+      <ul>
+        <li><img src="hosts/hostinger.png" alt="Hostinger" width="439" height="89" loading="lazy" /></li>
+        <li><img src="hosts/godaddy.png" alt="GoDaddy" width="518" height="107" loading="lazy" /></li>
+        <li><img src="hosts/bluehost.png" alt="Bluehost" width="738" height="123" loading="lazy" /></li>
+        <li><img src="hosts/hostgator.png" alt="HostGator" width="690" height="123" loading="lazy" /></li>
+        <li><img class="tall" src="hosts/namecheap.png" alt="Namecheap" width="376" height="212" loading="lazy" /></li>
+        <li><img src="hosts/cpanel.png" alt="cPanel" width="553" height="117" loading="lazy" /></li>
+        <li><img class="tall" src="hosts/dreamhost.png" alt="DreamHost" width="353" height="395" loading="lazy" /></li>
+        <li><img src="hosts/ionos.png" alt="IONOS" width="738" height="216" loading="lazy" /></li>
+      </ul>
+      <p>And any other host that has FTP or SFTP, which is nearly all of them.</p>
+    </div>
+  </section>
+
+  <section class="band price" id="pro">
+    <div class="in">
+      <h2>One website is free. More is $49, once.</h2>
+      <div class="tix">
+        <div class="tik">
+          <h3>Free <b>$0</b></h3>
+          <div class="shelf"><svg viewBox="0 0 80 62" aria-hidden="true"><use href="#mini" style="color:#38bdf8"/></svg></div>
+          <p>One website, every feature, no account.</p>
+          <a class="go white" href="#download">Get it free</a>
+        </div>
+        <div class="tik pro">
+          <h3>Pro <span><b>$49</b> <small>one time</small></span></h3>
+          <div class="shelf" id="shelf" aria-hidden="true"></div>
+          <p>All the websites you want. Updates for life. Up to three computers.</p>
+          <a class="go" id="buyPro" href="upgrade.html">Get Pro</a>
+        </div>
+      </div>
+      <details class="lost"><summary>Lost your license key?</summary>
+        <form id="resendForm"><label for="lostEmail" hidden>Email</label><input id="lostEmail" name="email" type="email" required placeholder="the email you bought with" /><button type="submit">Send it again</button><span role="status"></span></form>
+      </details>
+    </div>
+  </section>
+
+  <section class="band get" id="download">
+    <div class="in">
+      <h2>Get coolFTP</h2>
+      <div class="doors">
+        <div class="door main">
+          <h3>In Claude Code</h3>
+          <p>Paste this and press Enter:</p>
+          <div class="cmd"><code id="cmd">/plugin install coolftp --marketplace anivdel/coolFTP</code><button type="button" id="copy">Copy</button></div>
+          <p>Then just talk:</p>
+          <ul class="steps"><li><span class="bub">Add my server.</span></li><li><span class="bub">Deploy my site.</span></li></ul>
+          <small>Mac, Windows and Linux. Needs <a href="https://nodejs.org">Node.js</a> 18 or newer.</small>
+        </div>
+        <div class="door">
+          <h3>In the Claude app</h3>
+          <ol class="taps">
+            <li><i>+</i> next to the message box</li>
+            <li><i>Plugins</i></li>
+            <li><i>Add marketplace</i></li>
+            <li>type <i>anivdel/coolFTP</i></li>
+            <li>add <i>coolftp</i></li>
+          </ol>
+          <small>For chat instead of code, open the <a href="releases/coolFTP-0.3.0.mcpb">desktop extension</a>.</small>
+        </div>
+        <div class="door">
+          <h3>For Windows</h3>
+          <svg viewBox="0 0 220 128" aria-hidden="true"><rect x="4" y="4" width="212" height="120" rx="12" fill="#0b1730" stroke="#0b1b33" stroke-width="6"/><path d="M4 28 H216" stroke="#28477c" stroke-width="4"/><circle cx="19" cy="17" r="4" fill="#38bdf8"/><circle cx="32" cy="17" r="4" fill="#93c5fd"/><rect x="16" y="40" width="82" height="70" rx="6" fill="#1c355f"/><rect x="122" y="40" width="82" height="70" rx="6" fill="#1c355f"/><path d="M26 54 H84 M26 70 H70 M26 86 H78 M132 54 H190 M132 70 H176" stroke="#93c5fd" stroke-width="7" stroke-linecap="round"/><path d="M88 88 H130 M116 74 L132 88 L116 102" fill="none" stroke="#38bdf8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <p>An extra app to watch every file move.</p>
+          <a class="go" href="releases/coolFTP-0.3.0-x64.exe">Download</a>
+          <small>Windows may warn you because the app isn’t signed yet. <a href="docs.html#files">How to check it</a></small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="peek" aria-hidden="true"><svg class="yeti" viewBox="-10 -10 558 630"><g class="breathe"><use href="#y-base"/><use href="#y-teeth"/><use href="#y-brow"/><use href="#y-eyeL" class="lid"/><use href="#y-eyeR" class="lid"/></g></svg></div>
+    <div class="in">
+      <div class="kin">
+        <a href="https://woodpeckerdig.com"><img src="https://woodpeckerdig.com/logo.png" alt="" loading="lazy" /><span><b>woodpeckerDig</b>Shows Claude what broke.</span></a>
+        <a href="https://magpiesnap.com"><img src="https://magpiesnap.com/logo.png" alt="" loading="lazy" /><span><b>magpieSnap</b>Shows Claude what you see.</span></a>
+        <a href="https://owlsql.com"><img src="https://owlsql.com/logo.png" alt="" loading="lazy" /><span><b>OwlSQL</b>Lets Claude fix your database.</span></a>
+      </div>
+      <div class="foot"><span>coolFTP by Justin Ledvina. Open source, MIT.</span><a href="docs.html">Docs</a><a href="news.html">News</a><a href="https://github.com/anivdel/coolFTP">GitHub</a><a href="https://github.com/anivdel/coolFTP/issues">Report a problem</a></div>
+    </div>
+  </footer>
+
+  <!-- The yeti, drawn from logo.png by scripts/plugin-yeti.py. Every yeti on the page reuses these shapes. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <g id="y-base" transform="translate(0 0)"><path d="M0 0 C1.25 -0.69 2.5 -1.37 3.75 -2.06 C4.58 -2.52 5.41 -2.98 6.26 -3.45 C8.1 -4.49 9.93 -5.57 11.74 -6.68 C35.67 -21.27 66.49 -27.91 94.12 -21.5 C107.69 -18.01 120.06 -10.61 130.56 -1.5 C130.87 -1.24 130.87 -1.24 132.41 0.08 C135.42 2.67 138.35 5.3 141.17 8.1 C147.64 14.49 154.08 19.03 162.13 23.29 C183.93 34.83 202.96 51.5 218 71 C218.78 72 219.56 73 220.36 74.04 C240.88 101.13 251.55 132.39 254 166 C254.09 167.23 254.18 168.46 254.27 169.72 C254.57 173.81 254.85 177.91 255.12 182 C255.21 183.3 255.3 184.6 255.39 185.94 C255.88 193.64 256.11 201.29 256 209 C252.08 205.8 248.56 202.62 245.25 198.78 C244.64 198.07 244.03 197.36 243.39 196.63 C242.93 196.09 242.47 195.55 242 195 C242.13 195.34 242.13 195.34 242.79 197.05 C255.03 228.95 264.16 260.96 268 295 C268.1 295.77 268.19 296.53 268.29 297.32 C271.15 323.23 270.43 351.35 266 377 C265.82 378.09 265.65 379.18 265.46 380.3 C260.69 408.84 250.7 436.19 240 463 C236.3 461.53 234.8 459.68 232.64 456.38 C232.03 455.45 231.41 454.52 230.77 453.56 C230.13 452.57 229.48 451.58 228.81 450.56 C217.48 433.63 204.88 420.66 189 408 C187.15 409.85 187.25 412.95 186.81 415.44 C183.07 434.97 175.54 453.18 162 468 C161.54 468.51 161.08 469.01 160.61 469.54 C150.85 480.17 139.7 488.63 128 497 C127.64 497.25 127.64 497.25 125.85 498.54 C124.23 499.7 122.62 500.85 121 502 C120.34 501.67 119.68 501.34 119 501 C118.41 499.05 118.41 499.05 117.93 496.53 C117.76 495.63 117.58 494.73 117.4 493.8 C117.23 492.86 117.05 491.91 116.88 490.94 C116.69 489.99 116.51 489.04 116.32 488.06 C115.88 485.71 115.43 483.35 115 481 C110.92 484.42 107.04 487.89 103.38 491.75 C91.02 504.19 75.83 513.36 61.06 522.62 C19.76 548.61 19.76 548.61 8.57 562.21 C5.99 565.15 3.03 567.53 0 570 C-1.92 568.11 -3.84 566.21 -5.75 564.31 C-6.29 563.78 -6.83 563.25 -7.38 562.71 C-9.75 560.35 -11.96 558.05 -14.02 555.42 C-16.38 552.53 -19.07 550.28 -22 548 C-22.6 547.53 -23.2 547.06 -23.82 546.58 C-32.18 540.18 -41.11 534.61 -50 529 C-50.42 528.73 -50.42 528.73 -52.56 527.38 C-55.84 525.31 -59.12 523.24 -62.4 521.17 C-80.26 509.91 -96.52 497.84 -111.29 482.65 C-113 481 -113 481 -114 481 C-114.11 481.6 -114.22 482.2 -114.34 482.82 C-114.84 485.53 -115.36 488.23 -115.88 490.94 C-116.05 491.88 -116.22 492.83 -116.4 493.8 C-116.58 494.7 -116.75 495.6 -116.93 496.53 C-117.09 497.36 -117.24 498.19 -117.41 499.05 C-117.6 499.69 -117.8 500.34 -118 501 C-118.66 501.33 -119.32 501.66 -120 502 C-152.25 478.53 -179.36 455.19 -186.35 413.92 C-186.59 412.28 -186.8 410.64 -187 409 C-190.52 409 -192.89 412.14 -195.44 414.38 C-196.07 414.92 -196.69 415.47 -197.34 416.04 C-198.62 417.16 -199.91 418.29 -201.19 419.41 C-202.77 420.8 -204.37 422.15 -205.98 423.5 C-215.06 431.27 -221.4 440.66 -228.03 450.48 C-228.53 451.22 -229.03 451.95 -229.54 452.71 C-230.5 454.13 -231.44 455.55 -232.38 456.98 C-235.67 461.89 -235.67 461.89 -239 463 C-258.3 411.66 -258.3 411.66 -263.31 386.31 C-263.56 385.09 -263.8 383.87 -264.05 382.61 C-267.39 364.78 -268.38 347.04 -268.31 328.94 C-268.31 327.96 -268.31 326.98 -268.31 325.97 C-268.17 280.44 -257.84 237.17 -241 195 C-241.19 195.21 -241.19 195.21 -242.18 196.29 C-243.93 198.19 -245.68 200.1 -247.44 202 C-248.05 202.67 -248.66 203.34 -249.29 204.02 C-249.87 204.66 -250.46 205.29 -251.06 205.94 C-251.33 206.23 -251.33 206.23 -252.69 207.71 C-254 209 -254 209 -255 209 C-255.24 198.77 -254.61 188.6 -253.94 178.39 C-253.75 175.53 -253.58 172.67 -253.42 169.81 C-252.4 153.63 -250.12 137.62 -244.75 122.25 C-244.45 121.38 -244.16 120.52 -243.85 119.63 C-240.94 111.37 -237.21 103.67 -233 96 C-232.67 95.39 -232.35 94.78 -232.01 94.15 C-215.04 62.48 -187.87 36.61 -155.94 20.31 C-151.05 17.76 -147.53 15 -143.8 10.96 C-141.46 8.42 -138.92 6.21 -136.3 3.97 C-134.57 2.49 -132.88 0.97 -131.2 -0.57 C-94.32 -33.92 -38.43 -28.18 0 0 Z " fill="#FEFEFE" transform="translate(269,23)"/><path d="M0 0 C1.25 -0.69 2.5 -1.37 3.75 -2.06 C4.58 -2.52 5.41 -2.98 6.26 -3.45 C8.1 -4.49 9.93 -5.57 11.74 -6.68 C35.67 -21.27 66.49 -27.91 94.12 -21.5 C107.69 -18.01 120.06 -10.61 130.56 -1.5 C130.87 -1.24 130.87 -1.24 132.41 0.08 C135.42 2.67 138.35 5.3 141.17 8.1 C147.64 14.49 154.08 19.03 162.13 23.29 C183.93 34.83 202.96 51.5 218 71 C218.78 72 219.56 73 220.36 74.04 C240.88 101.13 251.55 132.39 254 166 C254.09 167.23 254.18 168.46 254.27 169.72 C254.57 173.81 254.85 177.91 255.12 182 C255.21 183.3 255.3 184.6 255.39 185.94 C255.88 193.64 256.11 201.29 256 209 C252.08 205.8 248.56 202.62 245.25 198.78 C244.64 198.07 244.03 197.36 243.39 196.63 C242.93 196.09 242.47 195.55 242 195 C242.13 195.34 242.13 195.34 242.79 197.05 C255.03 228.95 264.16 260.96 268 295 C268.1 295.77 268.19 296.53 268.29 297.32 C271.15 323.23 270.43 351.35 266 377 C265.82 378.09 265.65 379.18 265.46 380.3 C260.69 408.84 250.7 436.19 240 463 C236.3 461.53 234.8 459.68 232.64 456.38 C232.03 455.45 231.41 454.52 230.77 453.56 C230.13 452.57 229.48 451.58 228.81 450.56 C217.48 433.63 204.88 420.66 189 408 C187.15 409.85 187.25 412.95 186.81 415.44 C183.07 434.97 175.54 453.18 162 468 C161.54 468.51 161.08 469.01 160.61 469.54 C150.85 480.17 139.7 488.63 128 497 C127.64 497.25 127.64 497.25 125.85 498.54 C124.23 499.7 122.62 500.85 121 502 C120.34 501.67 119.68 501.34 119 501 C118.41 499.05 118.41 499.05 117.93 496.53 C117.76 495.63 117.58 494.73 117.4 493.8 C117.23 492.86 117.05 491.91 116.88 490.94 C116.69 489.99 116.51 489.04 116.32 488.06 C115.88 485.71 115.43 483.35 115 481 C110.92 484.42 107.04 487.89 103.38 491.75 C91.02 504.19 75.83 513.36 61.06 522.62 C19.76 548.61 19.76 548.61 8.57 562.21 C5.99 565.15 3.03 567.53 0 570 C-1.92 568.11 -3.84 566.21 -5.75 564.31 C-6.29 563.78 -6.83 563.25 -7.38 562.71 C-9.75 560.35 -11.96 558.05 -14.02 555.42 C-16.38 552.53 -19.07 550.28 -22 548 C-22.6 547.53 -23.2 547.06 -23.82 546.58 C-32.18 540.18 -41.11 534.61 -50 529 C-50.42 528.73 -50.42 528.73 -52.56 527.38 C-55.84 525.31 -59.12 523.24 -62.4 521.17 C-80.26 509.91 -96.52 497.84 -111.29 482.65 C-113 481 -113 481 -114 481 C-114.11 481.6 -114.22 482.2 -114.34 482.82 C-114.84 485.53 -115.36 488.23 -115.88 490.94 C-116.05 491.88 -116.22 492.83 -116.4 493.8 C-116.58 494.7 -116.75 495.6 -116.93 496.53 C-117.09 497.36 -117.24 498.19 -117.41 499.05 C-117.6 499.69 -117.8 500.34 -118 501 C-118.66 501.33 -119.32 501.66 -120 502 C-152.25 478.53 -179.36 455.19 -186.35 413.92 C-186.59 412.28 -186.8 410.64 -187 409 C-190.52 409 -192.89 412.14 -195.44 414.38 C-196.07 414.92 -196.69 415.47 -197.34 416.04 C-198.62 417.16 -199.91 418.29 -201.19 419.41 C-202.77 420.8 -204.37 422.15 -205.98 423.5 C-215.06 431.27 -221.4 440.66 -228.03 450.48 C-228.53 451.22 -229.03 451.95 -229.54 452.71 C-230.5 454.13 -231.44 455.55 -232.38 456.98 C-235.67 461.89 -235.67 461.89 -239 463 C-258.3 411.66 -258.3 411.66 -263.31 386.31 C-263.56 385.09 -263.8 383.87 -264.05 382.61 C-267.39 364.78 -268.38 347.04 -268.31 328.94 C-268.31 327.96 -268.31 326.98 -268.31 325.97 C-268.17 280.44 -257.84 237.17 -241 195 C-241.19 195.21 -241.19 195.21 -242.18 196.29 C-243.93 198.19 -245.68 200.1 -247.44 202 C-248.05 202.67 -248.66 203.34 -249.29 204.02 C-249.87 204.66 -250.46 205.29 -251.06 205.94 C-251.33 206.23 -251.33 206.23 -252.69 207.71 C-254 209 -254 209 -255 209 C-255.24 198.77 -254.61 188.6 -253.94 178.39 C-253.75 175.53 -253.58 172.67 -253.42 169.81 C-252.4 153.63 -250.12 137.62 -244.75 122.25 C-244.45 121.38 -244.16 120.52 -243.85 119.63 C-240.94 111.37 -237.21 103.67 -233 96 C-232.67 95.39 -232.35 94.78 -232.01 94.15 C-215.04 62.48 -187.87 36.61 -155.94 20.31 C-151.05 17.76 -147.53 15 -143.8 10.96 C-141.46 8.42 -138.92 6.21 -136.3 3.97 C-134.57 2.49 -132.88 0.97 -131.2 -0.57 C-94.32 -33.92 -38.43 -28.18 0 0 Z M-69 3 C-64.31 8.18 -58.69 11.98 -53 16 C-52.07 16.67 -51.13 17.34 -50.17 18.04 C-43.38 22.87 -43.38 22.87 -40 24 C-40 24.66 -40 25.32 -40 26 C-40.3 25.99 -40.3 25.99 -41.81 25.94 C-75.11 24.93 -110.38 31.21 -138 51 C-138.29 51.21 -138.29 51.21 -139.79 52.26 C-153.83 62.26 -166.59 73.17 -177 87 C-177.23 87.3 -177.23 87.3 -178.36 88.79 C-183.79 95.93 -188.92 102.98 -193 111 C-188.93 109.72 -185.19 108.21 -181.39 106.28 C-128.74 80 -128.74 80 -109 80 C-109.74 80.55 -110.48 81.09 -111.24 81.65 C-133.56 98.25 -153.28 116.74 -170 139 C-170.41 139.55 -170.83 140.09 -171.26 140.66 C-189.54 164.92 -203.25 192.29 -213 221 C-213.32 221.95 -213.65 222.89 -213.98 223.87 C-219.06 238.99 -222.47 254.26 -225 270 C-225.17 271 -225.33 272 -225.5 273.04 C-227.84 287.78 -228.26 302.36 -228.25 317.25 C-228.25 318.14 -228.25 319.02 -228.25 319.94 C-228.24 322.49 -228.23 325.03 -228.2 327.58 C-228.2 328.34 -228.19 329.1 -228.19 329.89 C-228.14 334.02 -227.8 337.94 -227 342 C-224.96 339.96 -224.39 338.78 -223.37 336.14 C-210.09 302.55 -210.09 302.55 -197 296 C-197.22 296.61 -197.43 297.21 -197.66 297.84 C-206.31 322.36 -214.47 349.67 -213 376 C-209.38 374.46 -207.01 372.27 -204.19 369.56 C-188.25 354.73 -169.68 344.94 -150 336 C-150.16 336.61 -150.16 336.61 -150.96 339.7 C-157.9 367.58 -151.74 401.3 -140 427 C-138.25 424.38 -137.56 422.9 -136.77 419.96 C-136.55 419.16 -136.33 418.36 -136.1 417.54 C-135.86 416.68 -135.62 415.82 -135.38 414.94 C-132.08 403.51 -127.79 392.4 -121.76 382.11 C-120 379 -120 379 -120 377 C-119.34 377 -118.68 377 -118 377 C-118.04 378.13 -118.09 379.27 -118.13 380.43 C-118.13 385.21 -117.14 389.48 -115.88 394.06 C-115.65 394.89 -115.42 395.72 -115.19 396.58 C-107.38 424.47 -92.02 449.85 -72.62 471.19 C-72.13 471.74 -71.63 472.29 -71.11 472.86 C-68.62 475.54 -66.44 477.67 -63 479 C-62.96 477.76 -62.93 476.51 -62.89 475.23 C-62.58 466.88 -62.27 459.03 -59.62 451.03 C-59 449 -59 449 -59 446 C-58.34 446 -57.68 446 -57 446 C-56.91 447 -56.81 447.99 -56.72 449.02 C-56.1 453.33 -54.48 456.84 -52.5 460.69 C-52.14 461.39 -51.78 462.09 -51.41 462.81 C-42.88 478.96 -29.51 491.6 -15.81 503.43 C-12.62 506.19 -9.51 509.05 -6.39 511.89 C-3.99 514.01 -1.52 516.02 1 518 C1.7 517.29 2.4 516.57 3.12 515.84 C8.57 510.33 14.11 505.04 20 500 C23.38 497.05 26.7 494.04 30 491 C30.48 490.56 30.96 490.12 31.46 489.67 C43.44 478.6 52.87 465.63 58 450 C58 448.68 58 447.36 58 446 C58.66 446 59.32 446 60 446 C60.13 446.68 60.27 447.35 60.4 448.05 C60.58 448.94 60.76 449.83 60.94 450.75 C61.11 451.63 61.29 452.51 61.46 453.42 C61.77 454.92 62.11 456.41 62.51 457.88 C63.03 460.13 63.21 462.24 63.32 464.55 C63.36 465.39 63.4 466.24 63.44 467.11 C63.48 467.98 63.52 468.85 63.56 469.75 C63.61 470.64 63.65 471.53 63.69 472.44 C63.8 474.63 63.9 476.81 64 479 C83.49 469.63 98.38 439.87 107 421 C107.54 419.84 108.09 418.68 108.64 417.49 C113.58 406.53 119.27 392.91 119.06 380.69 C119.05 380.08 119.05 380.08 119 377 C119.66 377 120.32 377 121 377 C121.25 377.84 121.51 378.69 121.77 379.56 C122.85 382.59 124.15 385.32 125.67 388.15 C132.23 400.43 136.26 413.63 140 427 C142.17 424.83 142.65 423.56 143.62 420.7 C143.92 419.83 144.21 418.96 144.51 418.07 C144.82 417.14 145.12 416.21 145.44 415.25 C145.75 414.3 146.06 413.34 146.39 412.36 C153.79 389.4 158.85 359.56 151 336 C170.18 344.79 187.27 353.88 203 368 C204.54 369.38 206.08 370.75 207.62 372.12 C207.92 372.39 207.92 372.39 209.41 373.76 C211 375 211 375 214 376 C213.34 348.16 207.35 321.18 198 295 C212.48 307.91 219.99 324.28 227 342 C227.33 342 227.66 342 228 342 C228.77 336.5 229.17 331.15 229.2 325.6 C229.21 325.21 229.21 325.21 229.22 323.23 C229.35 304.96 229.03 287.06 226 269 C225.82 267.9 225.65 266.8 225.46 265.67 C220.12 233.73 209.21 203.52 194 175 C193.51 174.07 193.01 173.15 192.5 172.19 C182.26 153.28 169.6 136.23 155.12 120.34 C153.18 118.19 151.27 116.01 149.38 113.81 C141.54 104.84 132.63 97.26 123.38 89.81 C122.74 89.3 122.11 88.79 121.46 88.26 C117.75 85.3 113.99 82.57 110 80 C138.06 85.44 164.92 96.7 190.02 110.17 C190.68 110.45 191.33 110.72 192 111 C192.66 110.67 193.32 110.34 194 110 C185.13 96.26 175.92 83.29 164 72 C163.6 71.59 163.6 71.59 161.56 69.5 C153.61 61.74 145.31 55.05 136 49 C135.54 48.7 135.54 48.7 133.21 47.16 C105.07 29.66 72.46 25.21 40 26 C46.97 20.66 54.01 15.61 61.35 10.8 C64.43 8.71 67.22 6.47 70 4 C65.18 2.49 61.29 3.77 56.5 4.94 C55.58 5.16 54.65 5.39 53.7 5.62 C35.72 10.19 19.79 17.17 6.19 29.98 C4.21 31.81 2.18 33.43 0 35 C-0.56 34.38 -1.12 33.77 -1.7 33.13 C-18.33 15.56 -41.41 6.79 -65 3 C-66.32 3 -67.64 3 -69 3 Z " fill="#E9E9E9" transform="translate(269,23)"/><path d="M0 0 C1.25 -0.69 2.5 -1.37 3.75 -2.06 C4.58 -2.52 5.41 -2.98 6.26 -3.45 C8.1 -4.49 9.93 -5.57 11.74 -6.68 C35.67 -21.27 66.49 -27.91 94.12 -21.5 C107.69 -18.01 120.06 -10.61 130.56 -1.5 C130.87 -1.24 130.87 -1.24 132.41 0.08 C135.42 2.67 138.35 5.3 141.17 8.1 C147.64 14.49 154.08 19.03 162.13 23.29 C183.93 34.83 202.96 51.5 218 71 C218.78 72 219.56 73 220.36 74.04 C240.88 101.13 251.55 132.39 254 166 C254.09 167.23 254.18 168.46 254.27 169.72 C254.57 173.81 254.85 177.91 255.12 182 C255.21 183.3 255.3 184.6 255.39 185.94 C255.88 193.64 256.11 201.29 256 209 C252.08 205.8 248.56 202.62 245.25 198.78 C244.64 198.07 244.03 197.36 243.39 196.63 C242.93 196.09 242.47 195.55 242 195 C242.13 195.34 242.13 195.34 242.79 197.05 C255.03 228.95 264.16 260.96 268 295 C268.1 295.77 268.19 296.53 268.29 297.32 C271.15 323.23 270.43 351.35 266 377 C265.82 378.09 265.65 379.18 265.46 380.3 C260.69 408.84 250.7 436.19 240 463 C236.3 461.53 234.8 459.68 232.64 456.38 C232.03 455.45 231.41 454.52 230.77 453.56 C230.13 452.57 229.48 451.58 228.81 450.56 C217.48 433.63 204.88 420.66 189 408 C187.15 409.85 187.25 412.95 186.81 415.44 C183.07 434.97 175.54 453.18 162 468 C161.54 468.51 161.08 469.01 160.61 469.54 C150.85 480.17 139.7 488.63 128 497 C127.64 497.25 127.64 497.25 125.85 498.54 C124.23 499.7 122.62 500.85 121 502 C120.34 501.67 119.68 501.34 119 501 C118.41 499.05 118.41 499.05 117.93 496.53 C117.76 495.63 117.58 494.73 117.4 493.8 C117.23 492.86 117.05 491.91 116.88 490.94 C116.69 489.99 116.51 489.04 116.32 488.06 C115.88 485.71 115.43 483.35 115 481 C110.92 484.42 107.04 487.89 103.38 491.75 C91.02 504.19 75.83 513.36 61.06 522.62 C19.76 548.61 19.76 548.61 8.57 562.21 C5.99 565.15 3.03 567.53 0 570 C-1.92 568.11 -3.84 566.21 -5.75 564.31 C-6.29 563.78 -6.83 563.25 -7.38 562.71 C-9.75 560.35 -11.96 558.05 -14.02 555.42 C-16.38 552.53 -19.07 550.28 -22 548 C-22.6 547.53 -23.2 547.06 -23.82 546.58 C-32.18 540.18 -41.11 534.61 -50 529 C-50.42 528.73 -50.42 528.73 -52.56 527.38 C-55.84 525.31 -59.12 523.24 -62.4 521.17 C-80.26 509.91 -96.52 497.84 -111.29 482.65 C-113 481 -113 481 -114 481 C-114.11 481.6 -114.22 482.2 -114.34 482.82 C-114.84 485.53 -115.36 488.23 -115.88 490.94 C-116.05 491.88 -116.22 492.83 -116.4 493.8 C-116.58 494.7 -116.75 495.6 -116.93 496.53 C-117.09 497.36 -117.24 498.19 -117.41 499.05 C-117.6 499.69 -117.8 500.34 -118 501 C-118.66 501.33 -119.32 501.66 -120 502 C-152.25 478.53 -179.36 455.19 -186.35 413.92 C-186.59 412.28 -186.8 410.64 -187 409 C-190.52 409 -192.89 412.14 -195.44 414.38 C-196.07 414.92 -196.69 415.47 -197.34 416.04 C-198.62 417.16 -199.91 418.29 -201.19 419.41 C-202.77 420.8 -204.37 422.15 -205.98 423.5 C-215.06 431.27 -221.4 440.66 -228.03 450.48 C-228.53 451.22 -229.03 451.95 -229.54 452.71 C-230.5 454.13 -231.44 455.55 -232.38 456.98 C-235.67 461.89 -235.67 461.89 -239 463 C-258.3 411.66 -258.3 411.66 -263.31 386.31 C-263.56 385.09 -263.8 383.87 -264.05 382.61 C-267.39 364.78 -268.38 347.04 -268.31 328.94 C-268.31 327.96 -268.31 326.98 -268.31 325.97 C-268.17 280.44 -257.84 237.17 -241 195 C-241.19 195.21 -241.19 195.21 -242.18 196.29 C-243.93 198.19 -245.68 200.1 -247.44 202 C-248.05 202.67 -248.66 203.34 -249.29 204.02 C-249.87 204.66 -250.46 205.29 -251.06 205.94 C-251.33 206.23 -251.33 206.23 -252.69 207.71 C-254 209 -254 209 -255 209 C-255.24 198.77 -254.61 188.6 -253.94 178.39 C-253.75 175.53 -253.58 172.67 -253.42 169.81 C-252.4 153.63 -250.12 137.62 -244.75 122.25 C-244.45 121.38 -244.16 120.52 -243.85 119.63 C-240.94 111.37 -237.21 103.67 -233 96 C-232.67 95.39 -232.35 94.78 -232.01 94.15 C-215.04 62.48 -187.87 36.61 -155.94 20.31 C-151.05 17.76 -147.53 15 -143.8 10.96 C-141.46 8.42 -138.92 6.21 -136.3 3.97 C-134.57 2.49 -132.88 0.97 -131.2 -0.57 C-94.32 -33.92 -38.43 -28.18 0 0 Z " fill="none" stroke="#000000" stroke-width="18" stroke-linejoin="round" transform="translate(269,23)"/><path d="M0 0 C1.02 0 2.03 0.01 3.08 0.01 C14.08 0.17 24.85 1.46 35.69 3.31 C36.39 3.43 37.1 3.55 37.83 3.67 C48.66 5.58 59 9.32 69.38 12.88 C70.09 13.12 70.8 13.36 71.53 13.61 C73.59 14.32 75.64 15.04 77.7 15.75 C78.9 16.17 80.1 16.59 81.34 17.03 C84.69 18.31 84.69 18.31 87.75 19.97 C92 21.91 95.05 21.8 99.49 20.47 C100.44 20.09 101.38 19.7 102.36 19.3 C103.43 18.87 104.5 18.45 105.59 18.01 C106.72 17.55 107.84 17.1 109 16.62 C133.74 6.87 176.21 -9.28 202.51 1.56 C205.27 3.26 207.41 5.02 209.69 7.31 C210.48 8.01 211.26 8.71 212.07 9.43 C237.09 32.67 248.01 70.89 253.69 103.31 C253.82 104.03 253.95 104.74 254.09 105.48 C257.31 123.52 257.06 143.31 253.69 161.31 C249.3 160.77 246.09 159.71 242.23 157.58 C241.21 157.03 240.19 156.48 239.13 155.91 C238.06 155.32 236.98 154.73 235.88 154.12 C224.35 147.97 212.76 142.16 199.69 140.31 C200.18 141.53 200.68 142.74 201.19 143.99 C209.02 163.57 214.17 183.57 218.06 204.25 C218.19 204.92 218.32 205.6 218.45 206.29 C219.95 214.28 221.14 222.2 221.69 230.31 C216.61 228.74 211.72 226.93 206.84 224.85 C197.61 220.93 188.36 217.91 178.69 215.31 C177.44 214.96 176.19 214.62 174.91 214.26 C167.03 212.16 159.1 210.57 151.06 209.19 C150.61 209.11 150.61 209.11 148.34 208.71 C130.13 205.71 111.8 204.9 93.38 204.94 C92.86 204.94 92.86 204.94 90.24 204.94 C65.38 204.98 40.85 207.17 16.69 213.31 C15.96 213.49 15.23 213.68 14.47 213.86 C-0.59 217.65 -15.39 222.68 -29.38 229.46 C-31.31 230.31 -31.31 230.31 -33.31 230.31 C-30.16 199.6 -23.47 168.78 -11.31 140.31 C-25.48 142.88 -37.56 148.83 -50.31 155.31 C-51.02 155.67 -51.73 156.03 -52.46 156.4 C-53.08 156.72 -53.7 157.04 -54.34 157.36 C-55.41 157.9 -56.47 158.44 -57.56 159 C-58.43 159.46 -59.31 159.92 -60.2 160.39 C-62.31 161.31 -62.31 161.31 -65.31 161.31 C-67.1 152.45 -67.66 143.9 -67.62 134.88 C-67.62 133.56 -67.62 132.25 -67.61 130.89 C-67.51 119.81 -66.37 109.18 -64.31 98.31 C-64.25 97.93 -64.25 97.93 -63.91 95.97 C-58.1 62.48 -44.31 24.87 -16.36 3.69 C-10.84 -0.02 -6.52 -0.04 0 0 Z " fill="#6AA9D3" transform="translate(175.3125,143.6875)"/><path d="M0 0 C1.25 -0.69 2.5 -1.37 3.75 -2.06 C4.58 -2.52 5.41 -2.98 6.26 -3.45 C8.1 -4.49 9.93 -5.57 11.74 -6.68 C35.67 -21.27 66.49 -27.91 94.12 -21.5 C107.69 -18.01 120.06 -10.61 130.56 -1.5 C130.87 -1.24 130.87 -1.24 132.41 0.08 C135.42 2.67 138.35 5.3 141.17 8.1 C147.64 14.49 154.08 19.03 162.13 23.29 C183.93 34.83 202.96 51.5 218 71 C218.78 72 219.56 73 220.36 74.04 C240.88 101.13 251.55 132.39 254 166 C254.09 167.23 254.18 168.46 254.27 169.72 C254.57 173.81 254.85 177.91 255.12 182 C255.21 183.3 255.3 184.6 255.39 185.94 C255.88 193.64 256.11 201.29 256 209 C252.08 205.8 248.56 202.62 245.25 198.78 C244.64 198.07 244.03 197.36 243.39 196.63 C242.93 196.09 242.47 195.55 242 195 C242.13 195.34 242.13 195.34 242.79 197.05 C255.03 228.95 264.16 260.96 268 295 C268.1 295.77 268.19 296.53 268.29 297.32 C271.15 323.23 270.43 351.35 266 377 C265.82 378.09 265.65 379.18 265.46 380.3 C260.69 408.84 250.7 436.19 240 463 C236.3 461.53 234.8 459.68 232.64 456.38 C232.03 455.45 231.41 454.52 230.77 453.56 C230.13 452.57 229.48 451.58 228.81 450.56 C217.48 433.63 204.88 420.66 189 408 C187.15 409.85 187.25 412.95 186.81 415.44 C183.07 434.97 175.54 453.18 162 468 C161.54 468.51 161.08 469.01 160.61 469.54 C150.85 480.17 139.7 488.63 128 497 C127.64 497.25 127.64 497.25 125.85 498.54 C124.23 499.7 122.62 500.85 121 502 C120.34 501.67 119.68 501.34 119 501 C118.41 499.05 118.41 499.05 117.93 496.53 C117.76 495.63 117.58 494.73 117.4 493.8 C117.23 492.86 117.05 491.91 116.88 490.94 C116.69 489.99 116.51 489.04 116.32 488.06 C115.88 485.71 115.43 483.35 115 481 C110.92 484.42 107.04 487.89 103.38 491.75 C91.02 504.19 75.83 513.36 61.06 522.62 C19.76 548.61 19.76 548.61 8.57 562.21 C5.99 565.15 3.03 567.53 0 570 C-1.92 568.11 -3.84 566.21 -5.75 564.31 C-6.29 563.78 -6.83 563.25 -7.38 562.71 C-9.75 560.35 -11.96 558.05 -14.02 555.42 C-16.38 552.53 -19.07 550.28 -22 548 C-22.6 547.53 -23.2 547.06 -23.82 546.58 C-32.18 540.18 -41.11 534.61 -50 529 C-50.42 528.73 -50.42 528.73 -52.56 527.38 C-55.84 525.31 -59.12 523.24 -62.4 521.17 C-80.26 509.91 -96.52 497.84 -111.29 482.65 C-113 481 -113 481 -114 481 C-114.11 481.6 -114.22 482.2 -114.34 482.82 C-114.84 485.53 -115.36 488.23 -115.88 490.94 C-116.05 491.88 -116.22 492.83 -116.4 493.8 C-116.58 494.7 -116.75 495.6 -116.93 496.53 C-117.09 497.36 -117.24 498.19 -117.41 499.05 C-117.6 499.69 -117.8 500.34 -118 501 C-118.66 501.33 -119.32 501.66 -120 502 C-152.25 478.53 -179.36 455.19 -186.35 413.92 C-186.59 412.28 -186.8 410.64 -187 409 C-190.52 409 -192.89 412.14 -195.44 414.38 C-196.07 414.92 -196.69 415.47 -197.34 416.04 C-198.62 417.16 -199.91 418.29 -201.19 419.41 C-202.77 420.8 -204.37 422.15 -205.98 423.5 C-215.06 431.27 -221.4 440.66 -228.03 450.48 C-228.53 451.22 -229.03 451.95 -229.54 452.71 C-230.5 454.13 -231.44 455.55 -232.38 456.98 C-235.67 461.89 -235.67 461.89 -239 463 C-258.3 411.66 -258.3 411.66 -263.31 386.31 C-263.56 385.09 -263.8 383.87 -264.05 382.61 C-267.39 364.78 -268.38 347.04 -268.31 328.94 C-268.31 327.96 -268.31 326.98 -268.31 325.97 C-268.17 280.44 -257.84 237.17 -241 195 C-241.19 195.21 -241.19 195.21 -242.18 196.29 C-243.93 198.19 -245.68 200.1 -247.44 202 C-248.05 202.67 -248.66 203.34 -249.29 204.02 C-249.87 204.66 -250.46 205.29 -251.06 205.94 C-251.33 206.23 -251.33 206.23 -252.69 207.71 C-254 209 -254 209 -255 209 C-255.24 198.77 -254.61 188.6 -253.94 178.39 C-253.75 175.53 -253.58 172.67 -253.42 169.81 C-252.4 153.63 -250.12 137.62 -244.75 122.25 C-244.45 121.38 -244.16 120.52 -243.85 119.63 C-240.94 111.37 -237.21 103.67 -233 96 C-232.67 95.39 -232.35 94.78 -232.01 94.15 C-215.04 62.48 -187.87 36.61 -155.94 20.31 C-151.05 17.76 -147.53 15 -143.8 10.96 C-141.46 8.42 -138.92 6.21 -136.3 3.97 C-134.57 2.49 -132.88 0.97 -131.2 -0.57 C-94.32 -33.92 -38.43 -28.18 0 0 Z M-116 9 C-116 9.66 -116 10.32 -116 11 C-114.89 11.15 -113.77 11.29 -112.62 11.45 C-101.76 13 -92.11 15.74 -82 20 C-82.53 20.01 -82.53 20.01 -85.23 20.08 C-123.1 21.36 -158.27 36.19 -185.53 62.58 C-187.01 64.01 -188.52 65.42 -190.03 66.84 C-215.2 90.77 -233.18 126.18 -235 161 C-232.39 159.81 -231.08 159.1 -229.25 156.81 C-226.22 153.02 -222.74 150.09 -219 147 C-218.53 146.61 -218.53 146.61 -216.15 144.61 C-208.61 138.44 -200.74 134.02 -191.93 129.91 C-188.92 128.49 -185.97 126.99 -183 125.5 C-181.33 124.67 -179.67 123.83 -178 123 C-178.76 123.99 -179.53 124.98 -180.31 126 C-231.63 194.71 -261.3 281.51 -249.04 367.69 C-246.16 385.87 -242 403.61 -236 421 C-235.33 423 -234.66 425 -234 427 C-231.19 424.2 -228.39 421.38 -225.62 418.55 C-218.41 411.21 -211.15 404.3 -203 398 C-201.6 396.9 -200.21 395.8 -198.81 394.7 C-189.72 387.54 -180.49 380.62 -171 374 C-171.02 374.63 -171.03 375.26 -171.05 375.9 C-171.76 409.05 -165.92 438.2 -142.44 462.94 C-138.69 466.52 -134.39 469.28 -130 472 C-129.62 470.74 -129.25 469.48 -128.86 468.19 C-125.65 457.43 -122.38 446.7 -119 436 C-117.12 438.82 -116.08 441.23 -114.88 444.38 C-102.59 474.01 -75.53 492.83 -49.1 509 C-31.46 519.81 -14.54 531.31 1 545 C1.39 544.56 1.78 544.12 2.19 543.67 C17.05 527.91 36.96 517.03 55.23 505.77 C71.47 495.72 87.7 484.77 100 470 C100.64 469.27 101.28 468.54 101.94 467.79 C109.8 458.54 115.71 447.71 119 436 C120.82 439.34 121.95 442.75 123.09 446.38 C123.48 447.61 123.87 448.84 124.28 450.11 C124.89 452.06 125.5 454.01 126.11 455.96 C126.71 457.85 127.31 459.74 127.91 461.62 C128.26 462.75 128.61 463.88 128.98 465.04 C129.83 467.5 130.76 469.72 132 472 C153.9 455.14 166.87 433.54 171.25 406.12 C172.54 395.48 172.17 384.71 172 374 C192.84 389.06 213.05 404.55 231 423 C232.33 424.34 233.66 425.67 235 427 C242.97 405 248.1 382.55 250.73 359.3 C250.9 357.86 251.08 356.42 251.29 354.99 C252.36 347.02 252.2 338.96 252.19 330.94 C252.19 330.14 252.19 329.34 252.19 328.52 C252.14 306.99 250.33 286.11 246 265 C245.84 264.2 245.67 263.41 245.51 262.58 C235.58 215.79 214.33 170.6 185.78 132.39 C183.47 129.29 181.24 126.15 179 123 C195.25 130.39 209.68 137.71 222.84 150 C224.66 151.68 226.5 153.26 228.44 154.81 C230.71 156.75 232.24 158.62 234 161 C234.66 161 235.32 161 236 161 C233.05 126.21 217.68 94.53 193.42 69.47 C191.99 67.99 190.58 66.48 189.16 64.97 C161.04 35.39 122.94 22.15 83 20 C94.38 15.56 104.79 12.16 117 11 C117 10.34 117 9.68 117 9 C114.93 7.43 112.88 6.01 110.69 4.62 C110.05 4.22 109.41 3.82 108.76 3.4 C91.81 -7.09 70.85 -8.62 51.62 -4.38 C33.52 -0.02 18.44 8.49 4 20 C2.67 21.01 1.34 22.01 0 23 C-0.27 22.73 -0.27 22.73 -1.66 21.35 C-20.61 3.32 -46.71 -6.72 -72.8 -6.41 C-88.9 -5.87 -103.3 -1.08 -116 9 Z " fill="#020202" transform="translate(269,23)"/><path d="M0 0 C1.02 0 2.03 0.01 3.08 0.01 C26.8 0.36 48.83 5.63 71.06 13.51 C71.9 13.81 72.75 14.11 73.62 14.41 C75.69 15.31 75.69 15.31 77.69 17.31 C72.32 16.75 67.18 15.8 61.92 14.6 C40.81 9.83 14.24 4.3 -7.31 9.31 C-36.01 32.31 -49.47 78.53 -53.31 113.31 C-54.27 123.96 -54.81 134.64 -55.31 145.31 C-55 145.18 -55 145.18 -53.43 144.49 C-4.9 123.45 -4.9 123.45 6.69 127.31 C6.51 127.56 6.51 127.56 5.62 128.83 C-10.19 153.07 -14.33 185.51 -20.31 213.31 C-19.54 212.84 -18.77 212.37 -17.98 211.89 C-12.16 208.42 -6.6 205.22 -0.12 203.19 C0.62 202.95 1.36 202.71 2.13 202.46 C45.26 189.22 94.1 188.52 138.69 193.31 C139.64 193.41 140.6 193.51 141.58 193.6 C164.84 196.01 188.99 199.99 208.69 213.31 C194.83 148.31 194.83 148.31 181.69 126.31 C203.03 128.39 224.56 135.75 243.69 145.31 C241.38 96.18 232.21 48.91 198.01 11.38 C194.76 8.49 191.86 8.41 187.69 8.31 C186.77 8.27 185.85 8.24 184.9 8.2 C166.87 7.8 149.05 10.1 131.42 13.72 C130.34 13.94 129.26 14.16 128.14 14.39 C127.66 14.49 127.66 14.49 125.24 15 C122.7 15.31 121.09 15.12 118.69 14.31 C119.69 12.31 119.69 12.31 123.32 10.98 C124.96 10.48 126.6 9.98 128.25 9.5 C129.13 9.24 130.01 8.98 130.92 8.71 C183.31 -6.36 183.31 -6.36 202.51 1.56 C205.27 3.26 207.41 5.02 209.69 7.31 C210.48 8.01 211.26 8.71 212.07 9.43 C237.09 32.67 248.01 70.89 253.69 103.31 C253.82 104.03 253.95 104.74 254.09 105.48 C257.31 123.52 257.06 143.31 253.69 161.31 C249.3 160.77 246.09 159.71 242.23 157.58 C241.21 157.03 240.19 156.48 239.13 155.91 C238.06 155.32 236.98 154.73 235.88 154.12 C224.35 147.97 212.76 142.16 199.69 140.31 C200.18 141.53 200.68 142.74 201.19 143.99 C209.02 163.57 214.17 183.57 218.06 204.25 C218.19 204.92 218.32 205.6 218.45 206.29 C219.95 214.28 221.14 222.2 221.69 230.31 C216.61 228.74 211.72 226.93 206.84 224.85 C197.61 220.93 188.36 217.91 178.69 215.31 C177.44 214.96 176.19 214.62 174.91 214.26 C167.03 212.16 159.1 210.57 151.06 209.19 C150.61 209.11 150.61 209.11 148.34 208.71 C130.13 205.71 111.8 204.9 93.38 204.94 C92.86 204.94 92.86 204.94 90.24 204.94 C65.38 204.98 40.85 207.17 16.69 213.31 C15.96 213.49 15.23 213.68 14.47 213.86 C-0.59 217.65 -15.39 222.68 -29.38 229.46 C-31.31 230.31 -31.31 230.31 -33.31 230.31 C-30.16 199.6 -23.47 168.78 -11.31 140.31 C-25.48 142.88 -37.56 148.83 -50.31 155.31 C-51.02 155.67 -51.73 156.03 -52.46 156.4 C-53.08 156.72 -53.7 157.04 -54.34 157.36 C-55.41 157.9 -56.47 158.44 -57.56 159 C-58.43 159.46 -59.31 159.92 -60.2 160.39 C-62.31 161.31 -62.31 161.31 -65.31 161.31 C-67.1 152.45 -67.66 143.9 -67.62 134.88 C-67.62 133.56 -67.62 132.25 -67.61 130.89 C-67.51 119.81 -66.37 109.18 -64.31 98.31 C-64.25 97.93 -64.25 97.93 -63.91 95.97 C-58.1 62.48 -44.31 24.87 -16.36 3.69 C-10.84 -0.02 -6.52 -0.04 0 0 Z " fill="#558FB6" transform="translate(175.3125,143.6875)"/></g>
+    <g id="y-brow" transform="translate(186 235)"><path d="M0 0 C2.89 2.51 4.7 5.1 6.56 8.44 C6.25 8.36 6.25 8.36 4.68 7.96 C2.01 7.28 -0.66 6.62 -3.33 5.96 C-4.83 5.59 -6.33 5.21 -7.83 4.84 C-40.02 -3.24 -69.94 -3.67 -101.98 5.54 C-102.89 5.8 -103.81 6.06 -104.75 6.33 C-105.16 6.45 -105.16 6.45 -107.21 7.05 C-109.63 7.47 -111.13 7.21 -113.44 6.44 C-84.12 -22.75 -32.36 -27.12 0 0 Z " fill="#538EB5" transform="translate(137.4375,24.5625)"/><path d="" fill="#538EB5" transform="translate(0,0)"/><path d="" fill="#538EB5" transform="translate(0,0)"/><path d="" fill="#538EB5" transform="translate(0,0)"/><path d="" fill="#538EB5" transform="translate(0,0)"/><path d="" fill="#538EB5" transform="translate(0,0)"/><path d="" fill="#538EB5" transform="translate(0,0)"/><path d="" fill="#538EB5" transform="translate(0,0)"/><path d="" fill="#538EB5" transform="translate(0,0)"/><path d="" fill="#538EB5" transform="translate(0,0)"/></g>
+    <g id="y-teeth" transform="translate(182 284)"><path d="M0 0 C3.13 0.58 3.79 0.71 5.78 3.4 C6.06 3.89 6.06 3.89 7.5 6.38 C11.7 13.61 11.7 13.61 15 15 C18.09 14.52 20.94 13.43 23.88 12.38 C57.55 1.42 93.69 4.38 127 15 C130.23 11.34 133.37 7.77 135.88 3.56 C136.28 2.88 136.69 2.2 137.12 1.5 C137.26 1.26 137.26 1.26 138 0 C138.66 0.17 138.66 0.17 142 1 C143.59 5.71 144.14 9.65 144.12 14.61 C144.12 24.62 144.12 24.62 146.8 28.84 C149 30.94 149 30.94 151.19 32.59 C153 34 153 34 154 37 C148.9 35.49 143.82 33.95 138.77 32.32 C120.12 26.35 100.99 21.91 81.33 21.8 C80.93 21.79 80.93 21.79 78.92 21.78 C76.36 21.76 73.81 21.75 71.25 21.75 C70.38 21.75 69.5 21.75 68.6 21.75 C55.5 21.76 42.85 22.25 30 25 C29.15 25.17 28.31 25.34 27.44 25.52 C16.38 27.8 5.78 30.87 -4.78 34.85 C-5.57 35.15 -6.36 35.44 -7.17 35.74 C-7.86 36.01 -8.56 36.28 -9.27 36.55 C-11 37 -11 37 -13 36 C-11.88 34.71 -10.75 33.42 -9.62 32.12 C-9 31.41 -8.37 30.69 -7.73 29.95 C-6.53 28.59 -5.28 27.28 -4 26 C-3.71 22.32 -3.59 18.69 -3.52 15 C-3.33 9.4 -2.21 5.16 0 0 Z " fill="#FFFFFF" transform="translate(17,6)"/></g>
+    <g id="y-eyeL" transform="translate(172 204)"><path d="M0 0 C7.88 1.35 15.39 3.54 23 6 C23.05 6.31 23.05 6.31 23.33 7.86 C23.49 8.67 23.65 9.48 23.81 10.31 C23.96 11.11 24.11 11.91 24.27 12.74 C25.09 15.27 25.96 16.33 28 18 C31.33 19.66 34.66 19.38 38.19 18.38 C40.8 16.4 41.71 13.96 43 11 C44.98 11.5 44.98 11.5 55 14 C54.38 22.67 52.13 28.31 45.69 34.31 C38.13 40.52 32.65 41.7 22.86 41.47 C14.78 40.49 8.29 37.01 2.94 30.88 C-2.05 23.58 -3.61 16.06 -2.25 7.38 C-1.7 4.7 -1.22 2.44 0 0 Z " fill="#000000" transform="translate(7,5)"/></g>
+    <g id="y-eyeR" transform="translate(303 204)"><path d="M0 0 C3.6 7.69 3.6 15.05 1 23 C-2.75 31.6 -8.02 36.1 -16.33 40.13 C-23.46 42.46 -32.59 42.15 -39.44 39.06 C-47.29 34.43 -52.66 27.78 -55 19 C-55.19 16 -55.19 16 -55 14 C-52.03 13.34 -49.06 12.68 -46 12 C-45.59 12.78 -45.17 13.57 -44.75 14.38 C-42.9 17.15 -42.13 18.02 -39 19 C-35.12 19.32 -32.23 19.31 -29 17 C-27.29 14.43 -26.97 12.69 -26.63 9.57 C-25 6 -25 6 -22.82 4.87 C-19.92 3.95 -17.03 3.23 -14.06 2.56 C-13.55 2.44 -13.55 2.44 -10.99 1.79 C-3.69 0 -3.69 0 0 0 Z " fill="#000000" transform="translate(60,5)"/></g>
+    <g id="mini"><rect x="3" y="3" width="74" height="56" rx="8" fill="#fff" stroke="#0b1b33" stroke-width="5"/><path d="M3 19 H77" stroke="#0b1b33" stroke-width="4"/><circle cx="13" cy="11" r="3" fill="#0b1b33"/><circle cx="22" cy="11" r="3" fill="#0b1b33"/><rect x="11" y="26" width="58" height="13" rx="3" fill="currentColor"/><path d="M12 49 H40 M50 49 H66" stroke="#93c5fd" stroke-width="6" stroke-linecap="round"/></g>
+  </defs></svg>
+
+  <script>
+  {
+    const $ = (id) => document.getElementById(id);
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const wait = (ms) => new Promise((r) => setTimeout(r, still ? 0 : ms));
+
+    /* ---------- the scene: say deploy, the yeti sends the files, say undo, they come back ---------- */
+    const stage = $("stage"), chat = $("chat"), yeti = $("yeti"), site = $("site"), now = $("now"), stamp = $("stamp"), btn = $("sayit");
+    const FILES = ["index.html", "cake.jpg", "menu.html", "style.css"];
+    let live = false, touched = false;
+
+    const mood = (m) => yeti.setAttribute("class", "yeti " + m);
+    const say = (text, me) => {
+      const d = document.createElement("div");
+      d.className = me ? "msg me" : "msg";
+      d.textContent = text;
+      chat.append(d);
+      while (chat.children.length > 4) chat.firstChild.remove();
+    };
+    const spot = (el) => { const a = el.getBoundingClientRect(), b = stage.getBoundingClientRect(); return [a.left + a.width / 2 - b.left, a.top + a.height / 2 - b.top]; };
+
+    async function fly(name, from, to, i) {
+      if (still) return;
+      const el = document.createElement("div");
+      el.className = "file"; el.textContent = name;
+      stage.append(el);
+      const [ax, ay] = spot(from), [bx, by] = spot(to), w = el.offsetWidth / 2, h = el.offsetHeight / 2;
+      const up = innerWidth > 760 ? 190 + (i % 2) * 40 : 60, turn = (i % 2 ? 1 : -1) * 14, frames = [];
+      for (let k = 0; k <= 20; k++) {
+        const t = k / 20;
+        frames.push({ transform: `translate(${ax + (bx - ax) * t - w}px, ${ay + (by - ay) * t - up * 4 * t * (1 - t) - h}px) rotate(${turn * Math.sin(t * 6)}deg) scale(${Math.min(1, .3 + t * 4, .3 + (1 - t) * 4)})` });
+      }
+      await el.animate(frames, { duration: 1000, easing: "cubic-bezier(.4,.1,.6,.9)" }).finished;
+      el.remove();
+    }
+
+    async function run(undo) {
+      btn.disabled = true;
+      btn.textContent = undo ? "Putting it back…" : "Sending your files…";
+      say(undo ? "undo that" : "deploy", true);
+      await wait(450);
+      mood(undo ? "worry" : "send");
+      stamp.classList.remove("on");
+      const list = undo ? [...FILES].reverse() : FILES;
+      await Promise.all(list.map(async (name, i) => {
+        await wait(i * 330);
+        if (undo) now.style.setProperty("--r", FILES.length - 1 - i);
+        await fly(name, undo ? site : chat, undo ? chat : site, i);
+        if (!undo) { now.style.setProperty("--r", i + 1); site.classList.remove("bump"); void site.offsetWidth; site.classList.add("bump"); }
+      }));
+      live = !undo;
+      if (live) { say("Done. Your site is live."); stamp.classList.add("on"); mood("happy"); await wait(1700); }
+      else { say("Your old page is back."); await wait(700); }
+      mood("");
+      btn.textContent = live ? "Say “undo that”" : "Say “deploy”";
+      btn.disabled = false;
+    }
+    btn.onclick = () => { touched = true; run(live); };
+    if (still) { now.style.setProperty("--r", 4); live = true; stamp.classList.add("on"); btn.textContent = "Say “undo that”"; }
+    else setTimeout(() => { if (!touched && !document.hidden) run(false); }, 1500);
+
+    /* the yeti watches your pointer */
+    const eyes = yeti.querySelector(".en");
+    if (!still) addEventListener("pointermove", (e) => {
+      const r = yeti.getBoundingClientRect();
+      if (r.bottom < 0) return;
+      const x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height * .38), d = Math.hypot(x, y) || 1, m = Math.min(1, d / 160);
+      eyes.setAttribute("transform", `translate(${(x / d * 13 * m).toFixed(1)} ${(y / d * 9 * m).toFixed(1)})`);
+    }, { passive: true });
+
+    if (!still) for (let i = 0; i < 26; i++) {
+      const f = document.createElement("i"), s = 4 + Math.random() * 8;
+      f.className = "flake";
+      f.style.cssText = `position:absolute;left:${Math.random() * 100}%;width:${s}px;height:${s}px;animation-duration:${9 + Math.random() * 12}s;animation-delay:${-Math.random() * 20}s`;
+      $("hero").append(f);
+    }
+
+    /* ---------- 2001: every Yes opens another question ---------- */
+    const desk = $("desk");
+    const ASK = [
+      ["Confirm File Replace", "This folder already contains a file named “index.html”. Replace it?"],
+      ["Confirm File Replace", "This folder already contains a file named “logo.gif”. Replace it?"],
+      ["Confirm File Replace", "The file on the server is newer. Replace “guestbook.html” anyway?"],
+      ["Confirm File Replace", "Are you sure? “counter.cgi” may be in use."],
+      ["Error", "Connection timed out. 211 files were not sent."],
+    ];
+    const ask = (n, focus) => {
+      const [title, text] = ASK[n], last = n === ASK.length - 1;
+      const d = document.createElement("div");
+      d.className = "dlg";
+      d.style.left = n * 7 + "%"; d.style.top = n * 50 + "px";
+      d.innerHTML = '<div class="t"><span></span><i>×</i></div><p></p><div class="b"></div>';
+      d.querySelector("span").textContent = title;
+      d.querySelector("p").textContent = text;
+      for (const label of last ? ["Start over"] : ["Yes", "No"]) {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = label;
+        b.onclick = () => {
+          if (last) { desk.replaceChildren(); ask(0, true); }
+          else { d.querySelectorAll("button").forEach((x) => (x.disabled = true)); ask(n + 1, true); }
+        };
+        d.querySelector(".b").append(b);
+      }
+      desk.append(d);
+      if (focus) d.querySelector("button").focus({ preventScroll: true });
+    };
+    ask(0);
+
+    /* ---------- films, copy, key ---------- */
+    for (const f of document.querySelectorAll(".film")) {
+      const v = f.querySelector("video");
+      f.querySelector("button").onclick = (e) => {
+        document.querySelectorAll(".film video").forEach((o) => o !== v && o.pause());
+        e.currentTarget.remove(); f.classList.add("on"); v.controls = true; v.play();
+      };
+    }
+    $("shelf").innerHTML = Array.from({ length: 18 }, (_, i) => `<svg viewBox="0 0 80 62"><use href="#mini" style="color:${["#38bdf8", "#2563eb", "#6cc0ff", "#1a49c4", "#93c5fd"][(i * 3) % 5]}"/></svg>`).join("");
+    $("copy").onclick = async (e) => {
+      const b = e.currentTarget;
+      try { await navigator.clipboard.writeText($("cmd").textContent); b.textContent = "Copied"; }
+      catch { getSelection().selectAllChildren($("cmd")); b.textContent = "Selected"; }
+      setTimeout(() => (b.textContent = "Copy"), 2000);
+    };
+    $("resendForm").onsubmit = (e) => {
+      e.preventDefault();
+      const out = e.target.querySelector("span");
+      fetch("api/resend.php", { method: "POST", body: new FormData(e.target) }).then((r) => r.json())
+        .then((j) => { out.textContent = j.message || j.error || "Sent."; })
+        .catch(() => { out.textContent = "Could not reach the server. Try again in a minute."; });
+    };
+  }
+  </script>
 </body>
 </html>

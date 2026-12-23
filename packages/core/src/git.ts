@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import type { GitInfo } from "./types.js";
 
 function git(cwd: string, args: string[]): string {
@@ -24,6 +24,26 @@ export function gitRevParse(cwd: string, ref: string): string | undefined {
     return git(cwd, ["rev-parse", "--verify", `${ref}^{commit}`]);
   } catch {
     return undefined;
+  }
+}
+
+/**
+ * Of these files (relative to dir), the ones git is told to ignore and does not track. Empty when
+ * dir is outside a repo, or is ignored as a whole: a build folder is ignored and still the site.
+ */
+export function gitIgnored(root: string, dir: string, files: string[]): string[] {
+  const run = (cwd: string, args: string[], input?: string) => {
+    const r = spawnSync("git", args, { cwd, input, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, windowsHide: true });
+    return { code: r.status, out: r.stdout ?? "" };
+  };
+  try {
+    if (dir !== root && run(root, ["check-ignore", "-q", dir]).code === 0) return [];
+    const r = run(dir, ["check-ignore", "--stdin", "-z"], files.join("\0") + "\0");
+    if (r.code !== 0) return [];
+    const hit = new Set(r.out.split("\0").filter(Boolean));
+    return files.filter((f) => hit.has(f));
+  } catch {
+    return [];
   }
 }
 

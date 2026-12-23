@@ -126,7 +126,7 @@ export function activateLicense(rawKey: string, build = buildDate()): LicenseSta
   const key = normaliseLicenseKey(rawKey);
   const status = evaluateLicense(key, build);
   if (!status.valid) throw new Error(status.reason || "Invalid license key.");
-  writeJson(licenseFile(), { key, activatedAt: new Date().toISOString() });
+  writeJson(licenseFile(), { key, activatedAt: new Date().toISOString() }, 0o600);
   return status;
 }
 

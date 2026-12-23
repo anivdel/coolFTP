@@ -5,11 +5,21 @@
 // copy missing from the plugin falls back to a coolftp on PATH, then to npx. stdio is passed
 // straight through.
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const bundled = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "server", "coolftp.js");
+const plugin = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const bundled = path.join(plugin, "server", "coolftp.js");
+
+// Lets the server say when a newer plugin is out. Only its own copy updates with the plugin.
+function pluginVersion() {
+  try {
+    return JSON.parse(readFileSync(path.join(plugin, ".claude-plugin", "plugin.json"), "utf8")).version;
+  } catch {
+    return undefined;
+  }
+}
 
 const win = process.platform === "win32";
 
@@ -39,7 +49,7 @@ const shell = win && !script;
 const child = spawn(shell && /\s/.test(cmd) ? `"${cmd}"` : cmd, args, {
   stdio: "inherit",
   shell,
-  env: { ...process.env, npm_config_update_notifier: "false" },
+  env: { ...process.env, npm_config_update_notifier: "false", ...(installed === bundled ? { COOLFTP_PLUGIN_VERSION: pluginVersion() ?? "" } : {}) },
 });
 
 child.on("error", (err) => {

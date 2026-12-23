@@ -73,9 +73,20 @@ console.log("config: migration from %APPDATA% with a stale sandboxed copy");
   check("sandboxed copy is moved aside", !fs.existsSync(t.shadow) && baks.length === 1, fs.readdirSync(pkgCache).join(","));
   check("migration marker is written", fs.existsSync(path.join(t.config, "migrated.json")));
 
-  // A later change to the old folder (an old app still writing there) does not re-run migration.
-  write(path.join(t.legacy, "sites.json"), { sites: [site("coolFTP"), site("Blog"), site("Later")] });
-  check("migration runs once", names(t.cli(["site", "list"])) === "Blog,SandboxOnly,coolFTP");
+  // An older app or plugin that was not updated keeps writing to the old folder: pick up what it adds.
+  write(path.join(t.legacy, "sites.json"), { sites: [site("coolFTP"), { ...site("Blog"), host: "new.example.com" }, site("Later")] });
+  write(path.join(t.legacy, "history", "coolftp.json"), [{ id: "newer", at: "2026-12-01T00:00:00Z" }, { id: "real", at: "2026-10-01T00:00:00Z" }]);
+  const later = t.cli(["site", "list"]);
+  check("a site added to the old folder after the move is picked up", names(later) === "Blog,Later,SandboxOnly,coolFTP", names(later));
+  check("an edit made there is followed when nothing changed here", later.find((s) => s.name === "Blog").host === "new.example.com", JSON.stringify(later));
+  const merged = JSON.parse(fs.readFileSync(path.join(t.config, "history", "coolftp.json"), "utf8"));
+  check("deploys recorded there join the history, newest first", merged.map((r) => r.id).join(",") === "newer,real", JSON.stringify(merged));
+  t.cli(["site", "remove", "Later"]);
+  t.cli(["site", "add", "Blog", "--host", "mine.example.com", "--user", "u"]);
+  write(path.join(t.legacy, "sites.json"), { sites: [site("coolFTP"), { ...site("Blog"), host: "theirs.example.com" }, site("Later")] });
+  const kept = t.cli(["site", "list"]);
+  check("a site removed here does not come back", names(kept) === "Blog,SandboxOnly,coolFTP", names(kept));
+  check("an edit made here wins over one made there", kept.find((s) => s.name === "Blog").host === "mine.example.com", JSON.stringify(kept));
 
   const status = t.cli(["status"]);
   check("status reports the new config folder", status.configDir === t.config, status.configDir);
@@ -86,7 +97,21 @@ console.log("config: migration from %APPDATA% with a stale sandboxed copy");
   const again = t.cli(["status"]);
   check("a new sandboxed copy gets a note", typeof again.note === "string" && again.note.includes(t.config), again.note);
   check("the note does not send the user to the app", !/open the app/i.test(again.note || ""), again.note);
-  check("the new sandboxed copy is not read", names(t.cli(["site", "list"])) === "Blog,SandboxOnly,coolFTP");
+  check("a site saved in the new sandboxed copy is picked up", names(t.cli(["site", "list"])) === "Blog,SandboxOnly,Stale,coolFTP");
+  check("the older folders are never written to", JSON.parse(fs.readFileSync(path.join(t.legacy, "sites.json"), "utf8")).sites.length === 3 && fs.existsSync(path.join(t.shadow, "sites.json")));
+}
+
+console.log("config: moved by 0.2.0, then an older plugin kept saving sites to the old folder");
+{
+  const t = sandbox();
+  const moved = new Date(Date.now() - 60 * 86400e3);
+  write(path.join(t.config, "sites.json"), { sites: [site("One"), site("Two")] });
+  fs.utimesSync(path.join(t.config, "sites.json"), moved, moved);
+  write(path.join(t.config, "migrated.json"), { from: t.legacy, sandboxCopies: [], files: 2, at: moved.toISOString() });
+  write(path.join(t.legacy, "sites.json"), { sites: [site("One"), { ...site("Two"), port: 2222 }, site("Three")] });
+  const sites = t.cli(["site", "list"]);
+  check("sites saved since the move appear", names(sites) === "One,Three,Two", names(sites));
+  check("edits since the move are followed", sites.find((s) => s.name === "Two").port === 2222, JSON.stringify(sites));
 }
 
 console.log("config: sandbox-only user (no real %APPDATA% config)");

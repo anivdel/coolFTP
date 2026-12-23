@@ -49,6 +49,10 @@ test('plain words for each step', async () => {
   expect(words({ ...base, action: 'deploy', status: 'ok', isPreview: true, files: 0 }).title).toBe('Everything is already up to date')
   expect(words({ ...base, action: 'upload', status: 'ok', target: 'C:/site/index.html', files: 1 }).title).toBe('index.html is on coolftp.com')
   expect(words({ ...base, action: 'diff', status: 'error', error: 'Error: Unknown site "coolFTP"' }).detail).toContain("doesn't have this site saved")
+  const held = { ...base, action: 'deploy', status: 'error' as const, error: 'Error: Nothing was uploaded, because this deploy needs a yes first.' }
+  expect(words(held).title).toBe('Nothing sent yet: Claude has a question')
+  expect(words(held).detail).toContain('Nothing goes up until you decide')
+  expect(moodOf(held)).toBe('worry')
   expect(heroSvg(undefined)).toContain('Ready when Claude is')
   expect(loadMsOf(['Checking https://x.com', '200 https://x.com/ (252ms)', ''].join('\n'))).toBe(252)
   const tally = tallyOf([{ ...base, action: 'upload', status: 'ok', files: 5, endedAt: 0 }, { ...base, action: 'verify', status: 'ok', live: 'live', loadMs: 1400, isEarlier: true }], 180_000)

@@ -5,7 +5,7 @@ Everything a stranger can install comes from three places: npm (the CLI and MCP 
 ## 0. Bump
 
 1. Set the version in `package.json` and `packages/cli/package.json` (same number).
-2. Add the release to `CHANGELOG.md` and the News section of `site/index.html`.
+2. Add the release to `CHANGELOG.md` and `site/news.html`.
 3. `npm install` so `package-lock.json` carries the new version, then commit.
 
 ## 1. Build and test
@@ -40,7 +40,7 @@ npm run dist              # release/coolFTP-<version>-x64.exe and coolFTP-portab
 npm run mcpb              # release/coolFTP-<version>.mcpb, and updates server.json with its SHA-256
 ```
 
-Copy the three files into `site/releases/`, put their SHA-256s and the download links into `site/index.html`, and deploy the site (`coolftp deploy` from `site/`, or "deploy the site" in Claude Code).
+Copy the three files into `site/releases/`, put their SHA-256s and links into `site/docs.html` (Download files) and the two links into `site/index.html` (Get coolFTP), and deploy the site (`coolftp deploy` from `site/`, or "deploy the site" in Claude Code).
 
 ## 4. Publish to the MCP Registry
 
