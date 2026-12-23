@@ -861,7 +861,7 @@ function renderCallDetail(c: AgentCall): string {
   if (verify) {
     parts.push(
       `<div><b>live checks</b><span class="checks">${verify.checks
-        .map((k) => `<span class="${k.ok ? (k.content === "stale" ? "stale" : "ok") : "bad"}">${k.status || "ERR"} ${esc(k.url)}${k.content === "stale" ? " (stale copy served)" : k.content === "match" ? " (content matches)" : ""}${k.error ? ` ${esc(k.error)}` : ""}</span>`)
+        .map((k) => `<span class="${k.ok ? (k.content === "stale" ? "stale" : "ok") : "bad"}">${k.status || "ERR"} ${esc(k.url)}${k.content === "stale" ? " (stale copy served)" : k.content === "match" ? " (content matches)" : k.content === "repacked" ? " (live, repacked by your host)" : ""}${k.error ? ` ${esc(k.error)}` : ""}</span>`)
         .join("")}</span></div>`,
     );
   }

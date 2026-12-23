@@ -81,15 +81,18 @@ export interface VerifyCheck {
   ok: boolean;
   ms: number;
   error?: string;
-  /** For static files: whether the bytes the public URL serves match the local file. */
-  content?: "match" | "stale";
+  /**
+   * For static files: whether the public URL serves the bytes that were sent. "repacked" is an
+   * image the host recompresses on its way out: the new version is live, in other bytes.
+   */
+  content?: "match" | "repacked" | "stale";
 }
 
 export interface VerifyResult {
   /** Every checked URL answered with a success status. */
   ok: boolean;
   checks: VerifyCheck[];
-  /** Files whose live copy differs from the local one. Usually a cache in front of the server. */
+  /** Files still served from an old copy. Usually a cache in front of the server. */
   stale: number;
   at: string;
 }

@@ -569,6 +569,96 @@ const suites = {
     hub.close();
     await ftp.close();
   },
+
+  "a repacked image is not an old copy": async (check) => {
+    const tmp = tmpDir("repack");
+    const server = path.join(tmp, "server");
+    const web = path.join(server, "public_html");
+    const P = path.join(tmp, "site");
+    const home = path.join(tmp, "home");
+    // Enough of each format for its size in pixels to be read, and a body that differs per version.
+    const png = (w, h, body) => {
+      const b = Buffer.alloc(33);
+      Buffer.from("89504e470d0a1a0a0000000d49484452", "hex").copy(b);
+      b.writeUInt32BE(w, 16);
+      b.writeUInt32BE(h, 20);
+      return Buffer.concat([b, Buffer.from(body)]);
+    };
+    const jpg = (w, h, body) => Buffer.concat([Buffer.from("ffd8ffe000040000ffc0000b08", "hex"), Buffer.from([h >> 8, h & 255, w >> 8, w & 255]), Buffer.from("01011100", "hex"), Buffer.from(body)]);
+    const webp = (w, h, body) => {
+      const b = Buffer.alloc(30);
+      b.write("RIFF", 0, "latin1");
+      b.write("WEBPVP8X", 8, "latin1");
+      b.writeUIntLE(w - 1, 24, 3);
+      b.writeUIntLE(h - 1, 27, 3);
+      return Buffer.concat([b, Buffer.from(body)]);
+    };
+    fs.mkdirSync(web, { recursive: true });
+    put(P, { "index.html": "<h1>v1</h1>", "a.png": png(40, 20, "one"), "b.jpg": jpg(640, 480, "one"), "c.webp": webp(300, 200, "one"), "s.css": "body{color:blue}" });
+
+    // A stand-in for a CDN. `answer` decides what a request gets: (path, file bytes, has a query) => [bytes, headers].
+    let answer = (_p, data) => [data];
+    const cdn = http.createServer((req, res) => {
+      const [p, query] = req.url.split("?");
+      const file = path.join(web, p.endsWith("/") ? p + "index.html" : p);
+      const data = fs.existsSync(file) ? fs.readFileSync(file) : null;
+      if (!data) return res.writeHead(404).end();
+      const [body, headers = {}] = answer(p, data, Boolean(query));
+      res.writeHead(200, headers).end(body);
+    });
+    await new Promise((r) => cdn.listen(0, "127.0.0.1", r));
+    const image = (p) => /\.(png|jpg|webp)$/.test(p);
+    const repack = (data) => Buffer.concat([data, Buffer.from("repacked")]);
+
+    const ftp = await ftpServer(server);
+    const cf = (...a) => run(home, P, ["--json", ...a]);
+    const seen = (r) => Object.fromEntries((r.json?.verify ?? r.json).checks.filter((c) => c.content).map((c) => [path.posix.basename(c.url), c.content]));
+    const stale = (r) => (r.json?.verify ?? r.json).stale;
+    await cf("site", "add", "demo", "--host", "127.0.0.1", "--port", String(ftp.port), "--user", "demo", "--password", "secret", "--protocol", "ftp", "--root", "/public_html");
+    await cf("init", "demo", "--url", `http://127.0.0.1:${cdn.address().port}`);
+
+    answer = (p, data) => [image(p) ? repack(data) : data];
+    const first = await cf("deploy");
+    check("images the host repacks are live, not old", stale(first) === 0 && ["a.png", "b.jpg", "c.webp"].every((f) => seen(first)[f] === "repacked") && seen(first)["s.css"] === "match", JSON.stringify(first.json?.verify) + first.stderr);
+    check("the terminal says so and ends on live", /a\.png.*live, repacked by your host/.test(first.stderr) && !/old copy/.test(first.all), first.all);
+    answer = (p, data, query) => [image(p) ? repack(data) : data, image(p) ? { "x-hcdn-cache-status": query ? "MISS" : "HIT", age: query ? "0" : "89" } : {}];
+    check("also once the repacked image itself sits in the cache", stale(await cf("verify")) === 0);
+    answer = (p, data) => [p.endsWith(".css") ? repack(data) : data];
+    check("a stylesheet with other bytes is still reported", stale(await cf("verify")) === 1);
+
+    // Real old copies, one kind of cache at a time.
+    const v1 = Object.fromEntries(["a.png", "b.jpg", "c.webp"].map((f) => ["/" + f, fs.readFileSync(path.join(P, f))]));
+    put(P, { "a.png": png(40, 20, "two"), "b.jpg": jpg(640, 480, "two"), "c.webp": webp(300, 200, "two") });
+    answer = (p, data, query) => [v1[p] && !query ? repack(v1[p]) : image(p) ? repack(data) : data];
+    const old = await cf("deploy", "a.png", "b.jpg", "c.webp");
+    check("an old repacked copy in a cache is an old copy", stale(old) === 3, JSON.stringify(old.json?.verify));
+    answer = (p, data) => [v1[p] ? repack(v1[p]) : data, { "x-cache": "HIT" }];
+    check("so is one from a cache that ignores the question mark and says it answered", stale(await cf("verify")) === 3);
+    put(P, { "a.png": png(40, 20, "three") });
+    const second = png(40, 20, "two");
+    answer = (p, data) => [p === "/a.png" ? second : data];
+    const silent = await cf("deploy", "a.png");
+    check("and one that says nothing, when it serves the version from before", stale(silent) === 1, JSON.stringify(silent.json?.verify));
+    answer = (p, data) => [p === "/a.png" ? png(80, 40, "other") : data];
+    check("an image of another size is not the one that was sent", stale(await cf("verify")) === 1);
+    answer = (p, data) => [data];
+    await new Promise((r) => setTimeout(r, 1100));
+    put(P, { "a.png": png(40, 20, "edited, not deployed") });
+    check("a local edit that was not deployed is not called repacked", seen(await cf("verify"))["a.png"] === "stale");
+
+    // Undo: the server goes back, the local files do not.
+    put(P, { "a.png": png(40, 20, "three"), "s.css": "body{color:red}" });
+    await cf("deploy", "s.css");
+    const undo = await cf("undo");
+    check("undo is checked against the version it put back", fs.readFileSync(path.join(web, "s.css"), "utf8") === "body{color:blue}" && stale(undo) === 0 && seen(undo)["s.css"] === "match", JSON.stringify(undo.json?.verify));
+    check("a later check does not call the restored version old", stale(await cf("verify")) === 0);
+    answer = (p, data) => [p === "/s.css" ? "body{color:red}" : data];
+    await cf("deploy", "s.css");
+    const undo2 = await cf("undo");
+    check("undo still notices a cache that kept the undone version", stale(undo2) === 1, JSON.stringify(undo2.json?.verify));
+    cdn.close();
+    await ftp.close();
+  },
 };
 
 (async () => {

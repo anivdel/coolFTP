@@ -7,6 +7,7 @@ import { ConnectionPool } from "./connections.js";
 import { Events, silentEvents, CANCELLED_MESSAGE } from "./events.js";
 import { configDir, formatBytes, rdirname, readJson, rjoin, shortId, writeJson, toPosix } from "./paths.js";
 import { PROJECT_FILE, findProjectFile, resolveProject, writeProjectConfig } from "./project.js";
+import { imageSize } from "./image-size.js";
 import { hashFile, scanLocal, walkLocalFiles } from "./scan.js";
 import { reviewPlan, stopMessage } from "./review.js";
 import { selectFiles } from "./select.js";
@@ -1132,7 +1133,7 @@ export class CoolFtp {
     );
     const urls = this.publicUrls(site, project, remoteRoot, uploads);
     const publicBase = project.config.url || site.url;
-    const verify = publicBase && total > 0 ? await this.verifyUrls(publicBase, this.verifyTargets(site, project, remoteRoot, uploads), events) : undefined;
+    const verify = publicBase && total > 0 ? await this.verifyUrls(publicBase, this.verifyTargets(site, project, remoteRoot, uploads, { before: prevFiles }), events) : undefined;
     if (verify) record.verify = verify;
     this.recordLocalHistory(site.name, record, historyRoot);
     events.emit({ type: "deploy", record });
@@ -1294,7 +1295,7 @@ export class CoolFtp {
     events.log(`Undid ${label} in ${(record.durationMs / 1000).toFixed(1)}s: restored ${restored.length}, put back ${putBack.length}, removed ${removed.length}${hasBackup ? " · undo available (redo)" : ""}`, "success");
     const urls = this.publicUrls(site, project, remoteRoot, [...restored, ...putBack]);
     const publicBase = project.config.url || site.url;
-    const verify = publicBase && restored.length + putBack.length + removed.length > 0 ? await this.verifyUrls(publicBase, this.verifyTargets(site, project, remoteRoot, [...restored, ...putBack]), events) : undefined;
+    const verify = publicBase && restored.length + putBack.length + removed.length > 0 ? await this.verifyUrls(publicBase, this.verifyTargets(site, project, remoteRoot, [...restored, ...putBack], { expected: files, before: manifest.files }), events) : undefined;
     if (verify) record.verify = verify;
     this.recordLocalHistory(site.name, record, project.root);
     events.emit({ type: "deploy", record });
@@ -1328,21 +1329,32 @@ export class CoolFtp {
     return out;
   }
 
-  private verifyTargets(site: Site, project: ResolvedProject, remoteRoot: string, rels: string[]): VerifyTarget[] {
+  /**
+   * `expected` is what the server should hold when that is not the local copy (after an undo), and
+   * `before` what it held until now.
+   */
+  private verifyTargets(
+    site: Site,
+    project: ResolvedProject,
+    remoteRoot: string,
+    rels: string[],
+    known: { expected?: Record<string, ManifestFile>; before?: Record<string, ManifestFile> } = {},
+  ): VerifyTarget[] {
     const out: VerifyTarget[] = [];
     for (const rel of rels) {
       const url = this.publicUrlFor(site, project, remoteRoot, rel);
       if (!url) continue;
       const local = path.join(project.localDir, rel);
-      out.push({ url, rel, local: fs.existsSync(local) ? local : undefined });
+      out.push({ url, rel, local: fs.existsSync(local) ? local : undefined, expected: known.expected?.[rel]?.hash, before: known.before?.[rel]?.hash });
     }
     return out;
   }
 
   /**
    * GET the homepage and a few changed URLs so an agent can confirm the deploy is actually live.
-   * Static files are also compared byte for byte with the local copy: a mismatch means something
-   * between the server and the world (a CDN, a cache) is still serving the old version.
+   * Static files are also compared byte for byte with what was sent: a mismatch means something
+   * between the server and the world (a CDN, a cache) is still serving the old version, unless it
+   * is an image the host repacks on its way out.
    */
   private async verifyUrls(publicBase: string, targets: VerifyTarget[], events: Events): Promise<VerifyResult> {
     const home = publicBase.replace(/\/+$/, "") + "/";
@@ -1353,16 +1365,19 @@ export class CoolFtp {
     const checks: VerifyCheck[] = [];
     for (const target of list) {
       const started = Date.now();
-      const compare = Boolean(target.local && isStaticAsset(target.url));
+      const compare = Boolean((target.expected || target.local) && isStaticAsset(target.url));
       try {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 10000);
-        const res = await fetch(target.url, { redirect: "follow", signal: ctrl.signal, headers: { "user-agent": "coolftp-verify", "cache-control": "no-cache", pragma: "no-cache" } });
+        const res = await fetchLive(target.url, ctrl.signal);
         const check: VerifyCheck = { url: target.url, status: res.status, ok: res.ok, ms: 0 };
         if (compare && res.ok) {
           const body = Buffer.from(await res.arrayBuffer());
-          const live = crypto.createHash("sha256").update(body).digest("hex");
-          check.content = live === (await hashFile(target.local!)) ? "match" : "stale";
+          const localHash = target.local ? await hashFile(target.local) : undefined;
+          const live = sha256(body);
+          if (live === (target.expected || localHash)) check.content = "match";
+          else if (live !== target.before && (await isRepacked(target, localHash, body, ctrl.signal))) check.content = "repacked";
+          else check.content = "stale";
         } else await res.body?.cancel().catch(() => undefined);
         clearTimeout(timer);
         check.ms = Date.now() - started;
@@ -1372,7 +1387,7 @@ export class CoolFtp {
       }
     }
     for (const c of checks) {
-      const content = c.content === "match" ? " · content matches" : c.content === "stale" ? " · STALE: the live bytes differ from the local file" : "";
+      const content = c.content === "match" ? " · content matches" : c.content === "repacked" ? " · live, repacked by your host" : c.content === "stale" ? " · STALE: the live bytes differ from what was sent" : "";
       events.log(`${c.status || "ERR"} ${c.url} (${c.ms}ms)${c.error ? `: ${c.error}` : ""}${content}`, c.ok ? (c.content === "stale" ? "warn" : "success") : "error");
     }
     const ok = checks.every((c) => c.ok);
@@ -1396,7 +1411,14 @@ export class CoolFtp {
     const rels = opts.paths?.length
       ? opts.paths.map((p) => toPosix(p).replace(/^\.?\//, ""))
       : (last?.files ?? []).filter((f) => !f.startsWith("-"));
-    const targets = this.verifyTargets(site, project, remoteRoot, rels);
+    // After an undo the server holds the older version on purpose, so the local copy says nothing about it.
+    const undone = new Set(last?.undoOf ? last.files : []);
+    const lastAt = last ? Date.parse(last.at) : 0;
+    const targets = this.verifyTargets(site, project, remoteRoot, rels).map((x) => ({
+      ...x,
+      local: undone.has(x.rel!) ? undefined : x.local,
+      editedSince: Boolean(x.local && fs.statSync(x.local).mtimeMs > lastAt),
+    }));
     events.log(`Checking ${publicBase}${targets.length ? ` and ${targets.length} file${targets.length === 1 ? "" : "s"}` : ""}`);
     const result = await this.verifyUrls(publicBase, targets, events);
     events.emit({ type: "verify", site: site.name, verify: result });
@@ -1509,6 +1531,44 @@ interface VerifyTarget {
   url: string;
   rel?: string;
   local?: string;
+  /** Hash the server should hold, when it is not the local copy's. */
+  expected?: string;
+  /** Hash the server held before this change: seeing it live means an old copy, whatever the file. */
+  before?: string;
+  /** The local file changed after the last deploy, so a difference may just be that edit. */
+  editedSince?: boolean;
+}
+
+const sha256 = (body: Buffer) => crypto.createHash("sha256").update(body).digest("hex");
+
+function fetchLive(url: string, signal: AbortSignal): Promise<Response> {
+  return fetch(url, { redirect: "follow", signal, headers: { "user-agent": "coolftp-verify", "cache-control": "no-cache", pragma: "no-cache" } });
+}
+
+/**
+ * Some hosts recompress images on the way out (Hostinger's CDN does), so the bytes never match the
+ * file that was sent. That is told apart from an old copy by asking again at an address no cache
+ * has seen: the same bytes, not from a cache, with the size in pixels of the file that was sent.
+ * Anything less certain stays "stale".
+ */
+async function isRepacked(target: VerifyTarget, localHash: string | undefined, live: Buffer, signal: AbortSignal): Promise<boolean> {
+  if (!target.local || target.editedSince || (target.expected && target.expected !== localHash)) return false;
+  const sent = imageSize(await fs.promises.readFile(target.local));
+  const got = imageSize(live);
+  if (!sent || !got || sent.width !== got.width || sent.height !== got.height) return false;
+  try {
+    const res = await fetchLive(`${target.url}?coolftp-check=${shortId()}`, signal);
+    const body = Buffer.from(await res.arrayBuffer());
+    return res.ok && !fromCache(res.headers) && body.equals(live);
+  } catch {
+    return false;
+  }
+}
+
+/** Whether a cache says it answered, by the headers the common CDNs send. */
+function fromCache(h: Headers): boolean {
+  if (Number(h.get("age")) > 0) return true;
+  return ["cf-cache-status", "x-cache", "x-cache-status", "x-hcdn-cache-status", "x-proxy-cache", "x-litespeed-cache", "cdn-cache", "cache-status", "x-vercel-cache"].some((k) => /\b(hit|stale|updating|revalidated)\b/i.test(h.get(k) ?? ""));
 }
 
 /** Server-side scripts and config files are not pages: a 403 or 405 there is usually the intended answer. */

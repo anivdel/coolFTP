@@ -39826,6 +39826,42 @@ var import_node_path11 = __toESM(require("node:path"));
 var import_node_crypto4 = __toESM(require("node:crypto"));
 var import_node_child_process3 = require("node:child_process");
 
+// packages/core/src/image-size.ts
+function imageSize(b) {
+  try {
+    if (b.toString("latin1", 1, 4) === "PNG") return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+    if (b.toString("latin1", 0, 4) === "GIF8") return { width: b.readUInt16LE(6), height: b.readUInt16LE(8) };
+    if (b[0] === 255 && b[1] === 216) return jpegSize(b);
+    if (b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP") return webpSize(b);
+  } catch {
+  }
+  return void 0;
+}
+function jpegSize(b) {
+  let at = 2;
+  while (at < b.length) {
+    if (b[at] !== 255) return void 0;
+    const marker = b[at + 1];
+    if (marker === 255) {
+      at++;
+      continue;
+    }
+    if (marker >= 192 && marker <= 207 && ![196, 200, 204].includes(marker)) return { height: b.readUInt16BE(at + 5), width: b.readUInt16BE(at + 7) };
+    at += 2 + b.readUInt16BE(at + 2);
+  }
+  return void 0;
+}
+function webpSize(b) {
+  const kind = b.toString("latin1", 12, 16);
+  if (kind === "VP8X") return { width: b.readUIntLE(24, 3) + 1, height: b.readUIntLE(27, 3) + 1 };
+  if (kind === "VP8 ") return { width: b.readUInt16LE(26) & 16383, height: b.readUInt16LE(28) & 16383 };
+  if (kind === "VP8L") {
+    const bits = b.readUInt32LE(21);
+    return { width: (bits & 16383) + 1, height: (bits >>> 14 & 16383) + 1 };
+  }
+  return void 0;
+}
+
 // packages/core/src/connect.ts
 var import_node_net = __toESM(require("node:net"));
 var import_basic_ftp2 = __toESM(require_dist());
@@ -41047,7 +41083,7 @@ var CoolFtp = class {
     );
     const urls = this.publicUrls(site2, project, remoteRoot, uploads);
     const publicBase = project.config.url || site2.url;
-    const verify = publicBase && total > 0 ? await this.verifyUrls(publicBase, this.verifyTargets(site2, project, remoteRoot, uploads), events) : void 0;
+    const verify = publicBase && total > 0 ? await this.verifyUrls(publicBase, this.verifyTargets(site2, project, remoteRoot, uploads, { before: prevFiles }), events) : void 0;
     if (verify) record2.verify = verify;
     this.recordLocalHistory(site2.name, record2, historyRoot);
     events.emit({ type: "deploy", record: record2 });
@@ -41201,7 +41237,7 @@ var CoolFtp = class {
     events.log(`Undid ${label} in ${(record2.durationMs / 1e3).toFixed(1)}s: restored ${restored.length}, put back ${putBack.length}, removed ${removed.length}${hasBackup ? " \xB7 undo available (redo)" : ""}`, "success");
     const urls = this.publicUrls(site2, project, remoteRoot, [...restored, ...putBack]);
     const publicBase = project.config.url || site2.url;
-    const verify = publicBase && restored.length + putBack.length + removed.length > 0 ? await this.verifyUrls(publicBase, this.verifyTargets(site2, project, remoteRoot, [...restored, ...putBack]), events) : void 0;
+    const verify = publicBase && restored.length + putBack.length + removed.length > 0 ? await this.verifyUrls(publicBase, this.verifyTargets(site2, project, remoteRoot, [...restored, ...putBack], { expected: files, before: manifest.files }), events) : void 0;
     if (verify) record2.verify = verify;
     this.recordLocalHistory(site2.name, record2, project.root);
     events.emit({ type: "deploy", record: record2 });
@@ -41232,20 +41268,25 @@ var CoolFtp = class {
     }
     return out;
   }
-  verifyTargets(site2, project, remoteRoot, rels) {
+  /**
+   * `expected` is what the server should hold when that is not the local copy (after an undo), and
+   * `before` what it held until now.
+   */
+  verifyTargets(site2, project, remoteRoot, rels, known = {}) {
     const out = [];
     for (const rel of rels) {
       const url = this.publicUrlFor(site2, project, remoteRoot, rel);
       if (!url) continue;
       const local = import_node_path11.default.join(project.localDir, rel);
-      out.push({ url, rel, local: import_node_fs10.default.existsSync(local) ? local : void 0 });
+      out.push({ url, rel, local: import_node_fs10.default.existsSync(local) ? local : void 0, expected: known.expected?.[rel]?.hash, before: known.before?.[rel]?.hash });
     }
     return out;
   }
   /**
    * GET the homepage and a few changed URLs so an agent can confirm the deploy is actually live.
-   * Static files are also compared byte for byte with the local copy: a mismatch means something
-   * between the server and the world (a CDN, a cache) is still serving the old version.
+   * Static files are also compared byte for byte with what was sent: a mismatch means something
+   * between the server and the world (a CDN, a cache) is still serving the old version, unless it
+   * is an image the host repacks on its way out.
    */
   async verifyUrls(publicBase, targets, events) {
     const home = publicBase.replace(/\/+$/, "") + "/";
@@ -41256,16 +41297,19 @@ var CoolFtp = class {
     const checks = [];
     for (const target of list) {
       const started = Date.now();
-      const compare = Boolean(target.local && isStaticAsset(target.url));
+      const compare = Boolean((target.expected || target.local) && isStaticAsset(target.url));
       try {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 1e4);
-        const res = await fetch(target.url, { redirect: "follow", signal: ctrl.signal, headers: { "user-agent": "coolftp-verify", "cache-control": "no-cache", pragma: "no-cache" } });
+        const res = await fetchLive(target.url, ctrl.signal);
         const check2 = { url: target.url, status: res.status, ok: res.ok, ms: 0 };
         if (compare && res.ok) {
           const body = Buffer.from(await res.arrayBuffer());
-          const live = import_node_crypto4.default.createHash("sha256").update(body).digest("hex");
-          check2.content = live === await hashFile(target.local) ? "match" : "stale";
+          const localHash = target.local ? await hashFile(target.local) : void 0;
+          const live = sha256(body);
+          if (live === (target.expected || localHash)) check2.content = "match";
+          else if (live !== target.before && await isRepacked(target, localHash, body, ctrl.signal)) check2.content = "repacked";
+          else check2.content = "stale";
         } else await res.body?.cancel().catch(() => void 0);
         clearTimeout(timer);
         check2.ms = Date.now() - started;
@@ -41275,7 +41319,7 @@ var CoolFtp = class {
       }
     }
     for (const c2 of checks) {
-      const content = c2.content === "match" ? " \xB7 content matches" : c2.content === "stale" ? " \xB7 STALE: the live bytes differ from the local file" : "";
+      const content = c2.content === "match" ? " \xB7 content matches" : c2.content === "repacked" ? " \xB7 live, repacked by your host" : c2.content === "stale" ? " \xB7 STALE: the live bytes differ from what was sent" : "";
       events.log(`${c2.status || "ERR"} ${c2.url} (${c2.ms}ms)${c2.error ? `: ${c2.error}` : ""}${content}`, c2.ok ? c2.content === "stale" ? "warn" : "success" : "error");
     }
     const ok = checks.every((c2) => c2.ok);
@@ -41296,7 +41340,13 @@ var CoolFtp = class {
     if (!publicBase) throw new Error(`No public URL for ${site2.name}. Set one with "coolftp init ${site2.name} --url https://example.com" or on the site.`);
     const last = this.history(site2.name, 200).find((h) => h.project === toPosix(project.root));
     const rels = opts.paths?.length ? opts.paths.map((p) => toPosix(p).replace(/^\.?\//, "")) : (last?.files ?? []).filter((f) => !f.startsWith("-"));
-    const targets = this.verifyTargets(site2, project, remoteRoot, rels);
+    const undone = new Set(last?.undoOf ? last.files : []);
+    const lastAt = last ? Date.parse(last.at) : 0;
+    const targets = this.verifyTargets(site2, project, remoteRoot, rels).map((x) => ({
+      ...x,
+      local: undone.has(x.rel) ? void 0 : x.local,
+      editedSince: Boolean(x.local && import_node_fs10.default.statSync(x.local).mtimeMs > lastAt)
+    }));
     events.log(`Checking ${publicBase}${targets.length ? ` and ${targets.length} file${targets.length === 1 ? "" : "s"}` : ""}`);
     const result = await this.verifyUrls(publicBase, targets, events);
     events.emit({ type: "verify", site: site2.name, verify: result });
@@ -41390,6 +41440,27 @@ var CoolFtp = class {
     await this.pool.closeAll();
   }
 };
+var sha256 = (body) => import_node_crypto4.default.createHash("sha256").update(body).digest("hex");
+function fetchLive(url, signal) {
+  return fetch(url, { redirect: "follow", signal, headers: { "user-agent": "coolftp-verify", "cache-control": "no-cache", pragma: "no-cache" } });
+}
+async function isRepacked(target, localHash, live, signal) {
+  if (!target.local || target.editedSince || target.expected && target.expected !== localHash) return false;
+  const sent = imageSize(await import_node_fs10.default.promises.readFile(target.local));
+  const got = imageSize(live);
+  if (!sent || !got || sent.width !== got.width || sent.height !== got.height) return false;
+  try {
+    const res = await fetchLive(`${target.url}?coolftp-check=${shortId()}`, signal);
+    const body = Buffer.from(await res.arrayBuffer());
+    return res.ok && !fromCache(res.headers) && body.equals(live);
+  } catch {
+    return false;
+  }
+}
+function fromCache(h) {
+  if (Number(h.get("age")) > 0) return true;
+  return ["cf-cache-status", "x-cache", "x-cache-status", "x-hcdn-cache-status", "x-proxy-cache", "x-litespeed-cache", "cdn-cache", "cache-status", "x-vercel-cache"].some((k) => /\b(hit|stale|updating|revalidated)\b/i.test(h.get(k) ?? ""));
+}
 function isPage(u) {
   return !/\.(php|phtml|cgi|pl|py|rb|asp|aspx|jsp|env|ini|htaccess)$/i.test(u) && !/\/(api|cgi-bin|includes?|config)\//i.test(u);
 }
@@ -57257,7 +57328,7 @@ async function readStdinSecret() {
 }
 
 // packages/cli/src/coolftp.ts
-var VERSION = true ? "0.3.0" : "0.0.0";
+var VERSION = true ? "0.3.1" : "0.0.0";
 var EXIT_VERIFY_FAILED = 3;
 var useColor = process.stdout.isTTY && !process.env.NO_COLOR;
 var c = {

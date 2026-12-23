@@ -1,5 +1,10 @@
 # Changelog
 
+## coolFTP 0.3.1, Claude Code plugin 0.5.1 (2026-12-22)
+
+- Fixed: images were reported as "an old copy" on hosts that recompress them on the way out, such as Hostinger's CDN. They now read "live, repacked by your host". Real old copies are still reported.
+- Fixed: `coolftp undo` compared the restored files with the newer local ones and called them old. It now checks for the version it put back.
+
 ## Claude Code plugin: coolftp 0.5.0 (2026-12-22)
 
 - **Add your server from Claude Code.** Say "add my server" and a form opens in your browser, served from your own computer. Pick your host, type the login, and coolFTP tests it and finds the web folder. The password never goes through the chat. The `coolftp_add_site` tool does the work; no app, no terminal.

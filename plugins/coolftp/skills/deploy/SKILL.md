@@ -31,6 +31,7 @@ If the `coolftp_*` tools are not available, the same commands exist as a CLI: `c
    - `live`: done. Give the counts and the URL.
    - live checks failed: the files landed but the site did not answer as expected. Say "uploaded, but not verified live", with the URL and the status it answered. Never call it live.
    - `stale`: the upload is complete but a cache or CDN in front of the server still serves the old copy for some files. Say so; do not deploy again to fix it.
+   - `content: "repacked"` on an image: the host recompresses images on the way out. The new version is live; nothing to report.
    - an error before or during the upload: report the message. coolFTP keeps what landed, so running the deploy again continues it.
 
 ## Undo and rollback
