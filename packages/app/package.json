@@ -1,9 +1,0 @@
-{
-  "name": "@coolftp/app",
-  "productName": "coolFTP",
-  "version": "0.3.1",
-  "private": true,
-  "description": "coolFTP desktop",
-  "main": "dist/main.js",
-  "author": "coolFTP"
-}
