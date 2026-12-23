@@ -40,7 +40,7 @@ npm run dist              # release/coolFTP-<version>-x64.exe and coolFTP-portab
 npm run mcpb              # release/coolFTP-<version>.mcpb, and updates server.json with its SHA-256
 ```
 
-Copy the three files into `site/releases/`, put their SHA-256s and links into `site/docs.html` (Download files) and the two links into `site/index.html` (Get coolFTP), and deploy the site (`coolftp deploy` from `site/`, or "deploy the site" in Claude Code).
+Copy the three files into `site/releases/`, put their SHA-256s and links into `site/docs.html` (Download files) and the two links into `site/index.html` (Get coolFTP). The portable app keeps its file name, so put the new version in its link (`?v=<version>`) or the host's cache hands out the old one for up to a week. Then deploy the site (`coolftp deploy` from `site/`, or "deploy the site" in Claude Code).
 
 ## 4. Publish to the MCP Registry
 
